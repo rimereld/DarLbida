@@ -94,7 +94,7 @@ if 'mat' in ONLY:
     col = m.mul(col, m.lerp(m.e('Constant3Vector', constant=ue.LinearColor(1, 1, 1, 1)), m.vp('DirtTint', (.34, .27, .20)), m.mul((vc, 'B'), m.sp('Dirt', .75))))
     nA = m.lerp(AN, A2N, m.sp('PeelNormalMix', .55)); m.out(col, 'BASE_COLOR'); m.out(m.nstr(m.lerp(BN, nA, (vc, 'R')), m.sp('NormalAmt', 1.0)), 'NORMAL')
     m.out(m.lerp((BR, 'G'), m.lerp((AR, 'G'), 1.0, .5), (vc, 'R')), 'ROUGHNESS'); m.out(m.lerp((BR, 'R'), (AR, 'R'), (vc, 'R')), 'AMBIENT_OCCLUSION'); m.out(m.c(.35), 'SPECULAR'); pm = m.done()
-    inst('M_Plaster_Lime', pm, dict(NormalAmt=.65, PeelMix=.35, Dirt=.65, DesatB=.65), dict(Tint=(2.35, 2.12, 1.80), RubbleTint=(2.0, 1.72, 1.38))); inst('M_Plaster_Ochre', pm, dict(PeelMix=.75, DesatPeel=.45, DesatA=.7, PeelNormalMix=.7, NormalAmt=.85, DesatB=0, Dirt=.6), dict(Tint=(1.78, 1.38, .72), RubbleTint=(1.45, 1.14, .84)))
+    inst('M_Plaster_Lime', pm, dict(NormalAmt=.38, PeelMix=.35, Dirt=.9, DesatB=.65), dict(Tint=(2.35, 2.12, 1.80), RubbleTint=(2.0, 1.72, 1.38))); inst('M_Plaster_Ochre', pm, dict(PeelMix=.75, DesatPeel=.45, DesatA=.7, PeelNormalMix=.7, NormalAmt=.85, DesatB=0, Dirt=.6), dict(Tint=(1.78, 1.38, .72), RubbleTint=(1.45, 1.14, .84)))
     # one photoscan, tinted, with per-piece variation from vertex B
     m = Mat('M_ScanMaster'); vc = m.e('VertexColor'); u = m.e('TextureCoordinate'); uv = m.e('AppendVector'); 
     mu = m.e('ComponentMask', r=True, g=False); m.link(u, mu, ''); mv = m.e('ComponentMask', r=False, g=True); m.link(u, mv, ''); m.link(m.mul(mu, m.sp('TileU', .6)), uv, 'A'); m.link(m.mul(mv, m.sp('TileV', .6)), uv, 'B')
@@ -102,8 +102,8 @@ if 'mat' in ONLY:
     col = m.mul(m.desat(D, m.sp('Desat', .3)), m.vp('Tint', (1, 1, 1))); col = m.mul(col, m.lerp(m.sp('VarLo', .7), m.sp('VarHi', 1.25), (vc, 'B'))); col = m.mul(col, m.lerp(m.sp('MacroLo', .65), m.sp('MacroHi', 1.25), (mac, 'R')))
     m.out(col, 'BASE_COLOR'); m.out(m.nstr(N, m.sp('NormalAmt', 1)), 'NORMAL'); m.out(m.sat(m.add(m.mul((R, 'G'), m.sp('RoughMul', 1)), m.sp('RoughAdd', 0))), 'ROUGHNESS'); m.out((R, 'R'), 'AMBIENT_OCCLUSION'); m.out(m.sp('Metal', 0), 'METALLIC'); m.out(m.sp('Spec', .4), 'SPECULAR'); sm = m.done()
     tx = lambda n: dict(Color=n + '_diff', Normal=n + '_nor_dx', ARM=n + '_arm')
-    inst('M_Stone', sm, dict(TileU=.7, TileV=.7, Desat=.8, NormalAmt=.6, MacroLo=.65), dict(Tint=(.74, .64, .45)), tx('sandstone_cracks'))
-    inst('M_Cedar', sm, dict(TileU=1, TileV=1, Desat=.2, RoughMul=.8, NormalAmt=1.3, VarLo=.75, VarHi=1.2), dict(Tint=(.58, .33, .23)), tx('old_planks_02'))
+    inst('M_Stone', sm, dict(TileU=.55, TileV=.55, Desat=.15, NormalAmt=.75, MacroLo=.7, MacroHi=1.2, VarLo=.75, VarHi=1.2, RoughMul=1.05), dict(Tint=(1.45, 1.17, .82)), tx('rough_plasterbrick_05'))
+    inst('M_Cedar', sm, dict(TileU=1, TileV=1, Desat=.2, RoughMul=.8, NormalAmt=1.3, VarLo=.75, VarHi=1.2), dict(Tint=(.52, .27, .17)), tx('old_planks_02'))
     inst('M_WoodDark', sm, dict(TileU=.55, TileV=.55, Desat=.3), dict(Tint=(.85, .62, .46)), tx('old_planks_02'))
     inst('M_BlueWood', sm, dict(TileU=.6, TileV=.6, Desat=1, NormalAmt=.8), dict(Tint=(.42, .85, 1.75)), tx('old_planks_02'))
     inst('M_Terracotta', sm, dict(TileU=2, TileV=2, Desat=.1, VarLo=.55, VarHi=1.2), dict(Tint=(.62, .42, .34)), tx('sandstone_cracks'))
@@ -122,6 +122,11 @@ if 'mat' in ONLY:
     m = Mat('M_LeafMaster', two=True, shading=ue.MaterialShadingModel.MSM_TWO_SIDED_FOLIAGE); vc = m.e('VertexColor'); c = m.lerp(m.vp('ColA', (.05, .11, .02)), m.vp('ColB', (.14, .22, .05)), (vc, 'B')); m.out(c, 'BASE_COLOR'); m.out(m.mul(c, 1.3), 'SUBSURFACE_COLOR'); m.out(m.sp('Rough', .5), 'ROUGHNESS'); lm = m.done()
     inst('M_Leaf', lm); inst('M_Flower', lm, {}, dict(ColA=(.42, .02, .05), ColB=(.65, .06, .12))); inst('M_DryGrass', lm, dict(Rough=.8), dict(ColA=(.16, .13, .05), ColB=(.30, .25, .11))); inst('M_DryLeaf', lm, dict(Rough=.8), dict(ColA=(.06, .03, .015), ColB=(.20, .11, .05)))
     m = Mat('M_Glass', two=True, blend=ue.BlendMode.BLEND_TRANSLUCENT); m.m.set_editor_property('translucency_lighting_mode', ue.TranslucencyLightingMode.TLM_SURFACE_PER_PIXEL_LIGHTING); m.out(m.e('Constant3Vector', constant=ue.LinearColor(.55, .55, .5, 1)), 'BASE_COLOR'); m.out(m.c(.22), 'OPACITY'); m.out(m.c(.12), 'ROUGHNESS'); m.done()
+    # light function: a skewed wedge with a ragged edge, like sun falling between two roofs
+    m = Mat('M_SunWedge', blend=ue.BlendMode.BLEND_OPAQUE); m.m.set_editor_property('material_domain', ue.MaterialDomain.MD_LIGHT_FUNCTION); t = m.e('TextureCoordinate')
+    a = m.e('ComponentMask', r=True, g=False); m.link(t, a, ''); b = m.e('ComponentMask', r=False, g=True); m.link(t, b, ''); n = m.tex('Ragged', 'rough_plaster_broken_disp', m.mul(t, m.c(.35)))
+    x = m.add(m.sub(a, .5), m.mul(m.sub((n, 'R'), .5), .05)); y = m.sub(b, .5); edge = lambda v: m.sat(m.mul(v, m.c(45)))
+    e1 = edge(m.add(m.add(x, m.mul(y, .55)), .17)); e2 = edge(m.sub(.13, m.add(x, m.mul(y, -.25)))); e3 = edge(m.add(y, .30)); e4 = edge(m.sub(.27, m.add(y, m.mul(x, .5)))); m.out(m.mul(m.mul(e1, e2), m.mul(e3, e4)), 'EMISSIVE_COLOR'); m.done()
     m = Mat('M_Bulb'); m.out(m.e('Constant3Vector', constant=ue.LinearColor(.8, .75, .65, 1)), 'BASE_COLOR'); m.out(m.c(.2), 'ROUGHNESS'); m.done()
     m = Mat('M_PersonMaster'); t = m.tex('Color', 'ped3_diff', m.e('TextureCoordinate')); m.out(m.mul(m.desat(t, m.sp('Desat', .1)), m.vp('Tint', (.8, .74, .7))), 'BASE_COLOR'); m.out(m.c(.88), 'ROUGHNESS'); m.out(m.c(.2), 'SPECULAR'); pp = m.done()
     inst('M_Person', pp); inst('M_Person_Grey', pp, dict(Desat=.9), dict(Tint=(1.15, 1.12, 1.05)))

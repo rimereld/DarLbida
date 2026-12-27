@@ -25,12 +25,19 @@ spawn(ue.VolumetricCloud, ue.Vector(0, 0, 0), None, 'R2_Clouds')
 fg = spawn(ue.ExponentialHeightFog, ue.Vector(0, 0, 0), None, 'R2_Haze').component
 for k, v in dict(fog_density=.05, fog_height_falloff=.05, enable_volumetric_fog=True, volumetric_fog_scattering_distribution=.45, volumetric_fog_extinction_scale=1.3, volumetric_fog_distance=6000, volumetric_fog_albedo=ue.Color(r=255, g=240, b=218, a=255), fog_max_opacity=.9).items(): fg.set_editor_property(k, v)
 pp = spawn(ue.PostProcessVolume, ue.Vector(0, 0, 0), None, 'R2_Grade'); pp.set_editor_property('unbound', True); s = pp.get_editor_property('settings')
-EV = float(os.environ.get('R2_EV', '11.05'))
+EV = float(os.environ.get('R2_EV', '11.25'))
 for k, v in dict(auto_exposure_method=ue.AutoExposureMethod.AEM_HISTOGRAM, auto_exposure_min_brightness=EV, auto_exposure_max_brightness=EV, auto_exposure_bias=0.0, bloom_intensity=.35, vignette_intensity=.45, film_slope=.86, film_toe=.54, white_temp=6500.0,
                  color_saturation=ue.Vector4(.88, .88, .88, 1), color_contrast=ue.Vector4(1, 1, 1, 1), lumen_scene_lighting_quality=2.0, lumen_final_gather_quality=2.0, lumen_scene_detail=2.0, ambient_occlusion_intensity=.6, film_grain_intensity=.12, sharpen=.4).items():
     try: s.set_editor_property(k, v); s.set_editor_property('override_' + k, True)
     except Exception as ex: log('PP', k, ex)
 pp.set_editor_property('settings', s)
+
+# cinematic helpers: one shaft of sun onto the step and ground, and a soft fill standing in for the street behind the camera
+def aim(a, b): return ue.MathLibrary.find_look_at_rotation(U(*a), U(*b))
+P0, P1 = (-.55, 9.9, 5.3), (1.75, 8.15, .1); sp = spawn(ue.SpotLight, U(*P0), aim(P0, P1), 'R2_SunShaft').light_component; sp.set_mobility(ue.ComponentMobility.MOVABLE)
+sp.set_editor_property('intensity_units', ue.LightUnits.CANDELAS); sp.set_intensity(1300000); sp.set_editor_property('inner_cone_angle', 20); sp.set_editor_property('outer_cone_angle', 21); sp.set_light_function_material(ue.load_asset('/Game/Materials/M_SunWedge')); sp.set_editor_property('attenuation_radius', 1100); sp.set_editor_property('use_temperature', True); sp.set_editor_property('temperature', 5400); sp.set_editor_property('source_radius', 1.0); sp.set_editor_property('volumetric_scattering_intensity', .5)
+P0, P1 = (.6, -1.8, 2.6), (-.6, 3.2, 1.6); rl = spawn(ue.RectLight, U(*P0), aim(P0, P1), 'R2_Fill').light_component; rl.set_mobility(ue.ComponentMobility.MOVABLE)
+rl.set_editor_property('intensity_units', ue.LightUnits.CANDELAS); rl.set_intensity(16000); rl.set_editor_property('source_width', 260); rl.set_editor_property('source_height', 260); rl.set_editor_property('attenuation_radius', 900); rl.set_editor_property('volumetric_scattering_intensity', 0); rl.set_editor_property('use_temperature', True); rl.set_editor_property('temperature', 5800)
 
 # camera bookmark R2: 28 mm on a 36 mm back, 1.30 m high, tilted up 6 degrees and panned right
 PITCH, YAW, FOC = json.loads(os.environ.get('R2_CAM', '[6.1,11.6,28]'))

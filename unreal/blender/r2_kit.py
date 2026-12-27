@@ -44,6 +44,10 @@ def load_h(name):
     st = max(1, w // 1024); a = a[::st, ::st]; return (a - a.min()) / (a.max() - a.min())
 def samp(H, u, v): n, m = H.shape; return H[(np.floor((v % 1) * n)).astype(int) % n, (np.floor((u % 1) * m)).astype(int) % m]
 H_BRICK = load_h('rough_plaster_brick_02_disp.jpg'); H_COB = load_h('cobblestone_05_disp.jpg')
+def blur(a, k):
+    for ax in (0, 1): a = sum(np.roll(a, i, ax) for i in range(-k, k + 1)) / (2 * k + 1)
+    return a
+H_BLUR = blur(blur(H_BRICK, 4), 4); H_BLUR = (H_BLUR - H_BLUR.min()) / (H_BLUR.max() - H_BLUR.min())
 BRICK_T, COB_T = 2.0, 1.5
 
 # ------------------------------------------------------------ mesh out
@@ -93,16 +97,16 @@ def wall(name, O, U, N, length, z0, z1, mat, res=.03, holes=(), peel=.0, blobs=(
         m = fbm(q * [1, 1, .8], 1.1, 6, seed + 20, .58) + .10 * np.exp(-((z - .1) / .5) ** 2) + peel
         for bu, bz, ru, rz, s in blobs: m = m + s * np.exp(-(((u - bu) / ru) ** 2 + ((z - bz) / rz) ** 2))
         R = 1 - ss(.655, .675, m); edge = np.exp(-((m - .655) / .02) ** 2) * (R > .5)
-        br = samp(H_BRICK, u / BRICK_T, z / BRICK_T)
+        br = samp(H_BLUR, u / BRICK_T, z / BRICK_T)
         d = d + R * .024 + (1 - R) * (br - .5) * .03 + edge * .006
         if crack:
-            cr = cracks(u + seed, z, crack, seed, .034) * ss(.36, .46, fbm(q, 1.6, 3, seed + 40)); d = d - cr * .020 * R
+            cr = cracks(u + seed, z, crack, seed, .016) * ss(.36, .46, fbm(q, 1.6, 3, seed + 40)); d = d - cr * .012 * R
         else: cr = 0
         G = ss(-.02, .02, dado + (fbm(q, 6, 4, seed + 31) - .5) * dado_wob - z) if dado else np.zeros_like(u)
         G = np.ones_like(u) if allblue else G
         G = G * (1 - ss(.66, .69, fbm(q, 4, 5, seed + 33)))   # paint chips
         streak = fbm(np.stack([u * 5, z * .35, u * 0 + seed], 1), 1, 4, seed + 50)
-        B = np.clip(dirt * 1.0 * ss(.45, .75, streak) + .5 * np.exp(-z / .35) + 1.3 * cr + .45 * edge, 0, 1)
+        B = np.clip(dirt * 1.0 * ss(.45, .75, streak) + .5 * np.exp(-z / .35) + 2.5 * cr + .45 * edge, 0, 1)
     if 'a' in pin: d = d * ss(0, .05, u)     # pinned ends meet the neighbouring face exactly at the corner
     if 'b' in pin: d = d * ss(0, .05, length - u)
     V = P0 + N3 * d[:, None]
@@ -200,7 +204,7 @@ def course(y0, y1, x0, x1, z0, z1, hmin=.3, hmax=.52, amp=.012, split=False):
     z = z0
     while z < z1 - .05:
         h = min(rng.uniform(hmin, hmax), z1 - z); h = z1 - z if z1 - z - h < .15 else h
-        dx = rng.uniform(-.012, .012); put_rock(b, (x1 - x0, y1 - y0 - .008, h - .008), ((x0 + x1) / 2 + dx, (y0 + y1) / 2, z + h / 2), res=.02, r=.018, amp=amp); z += h
+        dx = rng.uniform(-.012, .012); put_rock(b, (x1 - x0, y1 - y0 - .008, h - .008), ((x0 + x1) / 2 + dx, (y0 + y1) / 2, z + h / 2), res=.02, r=.009, amp=amp * .8); z += h
 course(PY0, PY0 + .43, 2.17, 2.62, 0, TOP); course(PY1 - .43, PY1, 2.19, 2.62, 0, TOP)                 # piers
 course(PY0 + .43, CY - JW, FX, DX + .06, .16, IMP); course(CY + JW, PY1 - .43, FX, DX + .06, .16, IMP)  # jambs
 for s in (-1, 1):   # imposts: two stacked mouldings
@@ -213,13 +217,13 @@ def ring(r0, r1, x0, x1, n, gap=.006, **kw):
     for i in range(n):
         am = A0 + (i + .5) * da; f = polar(rm, am, (x0 + x1) / 2)
         put_rock(b, (x1 - x0, da * rm - gap, r1 - r0), None, mapf=lambda v, f=f, rm=rm: f(np.stack([v[:, 0], v[:, 1] / rm, v[:, 2]], 1)), **kw)
-ring(R_, R_ + .33, FX - .02, DX + .06, nV, res=.02, r=.016, amp=.010)          # voussoirs, full depth so the intrados reads
-ring(R_ + .335, R_ + .39, FX - .035, FX + .1, 15, res=.018, r=.012, amp=.004)   # fillet
-ring(R_ + .52, R_ + .60, FX - .075, FX + .1, 15, res=.018, r=.018, amp=.005)    # hood mould
-nL = 27
-for i in range(nL):   # scalloped lobes
-    a = A0 + .05 + (i + .5) * (math.pi - 2 * A0 - .1) / nL; rr = R_ + .455; lb = Buf(); sphere(lb, (0, 0, 0), .072, (.55, 1, 1), 10)
-    v = lb.v[0] + (fbm(lb.v[0] + i, 14, 3, i) - .5)[:, None] * .008; v = v + [FX - .015, CY + math.cos(a) * rr, CZ + math.sin(a) * rr]; b.add(v, lb.f[0], lb.uv[0] + i * .31, np.tile([1, 0, .45], (len(v), 1)))
+ring(R_, R_ + .33, FX - .02, DX + .06, nV, res=.02, r=.008, amp=.008)          # voussoirs, full depth so the intrados reads
+# scalloped band: one carved relief in polar coordinates, round notches biting into its inner edge, plain hood outside
+nL = 25; aa = np.linspace(A0, math.pi - A0, 1100); rr = np.linspace(.325, .62, 62); A, Q = [t.ravel() for t in np.meshgrid(aa, rr)]
+st = (math.pi - 2 * A0) / nL; ph = ((A - A0) / st) % 1 - .5; arc = ph * st * (R_ + .42); lobe = .056 - np.hypot(arc, np.maximum(Q - .405, 0) * 1.0)
+q = np.stack([A * 1.5, Q, 0 * A], 1); hgt = .012 + .050 * (1 - ss(-.004, .004, lobe)) * ss(.340, .348, Q) + .030 * ss(.515, .523, Q) * (1 - ss(.600, .612, Q)) - .05 * ss(.612, .62, Q)
+jv = np.floor((A - A0) / st / 2.0); joint = np.abs(((A - A0) / st / 2.0) % 1 - .5) * st * 2 * R_; hgt = hgt - .010 * (1 - ss(.0, .006, (st * R_) - joint)) + (fbm(q, 9, 5, 5, .6) - .5) * .016
+b.add(np.stack([FX + .045 - hgt, CY + np.cos(A) * (R_ + Q), CZ + np.sin(A) * (R_ + Q)], 1), grid_faces(len(aa), len(rr)), np.stack([A * 1.4, Q], 1), np.stack([1 + 0 * A, 0 * A, .3 + .45 * _h(jv, jv * 0, jv * 0, 2)], 1))
 emit('SM_Portal_Stone', b, 'M_Stone')
 def ashlar(ch=.40, bw=.62):
     def f(u, z):
@@ -283,7 +287,7 @@ for i in range(8): box_into(b, (.88 + i * .22, 19.95, 3.12), (.98 + i * .22, 21.
 box_into(b, (.80, 19.9, 3.28), (2.6, 33, 3.38)); emit('SM_Joists_R', b, 'M_WoodDark', smooth=False)
 
 # ============================================================ left side walls
-wall('SM_Wall_L_Pier', (-1.0, 2.80, 0), (0, 1), (1, 0), .78, 0, 6.5, 'M_Plaster_Lime', res=.010, seed=21, crack=.42, dirt=.5, blobs=[(.70, 1.3, .16, .6, .30), (.72, 2.7, .15, .5, .30), (.1, .25, .3, .3, .2), (.3, 2.2, .1, .2, .2)], peel=-.04, bulge=.03, pin='a')
+wall('SM_Wall_L_Pier', (-1.0, 2.80, 0), (0, 1), (1, 0), .78, 0, 4.6, 'M_Plaster_Lime', res=.006, seed=21, crack=.42, dirt=.5, blobs=[(.70, 1.3, .16, .6, .30), (.72, 2.7, .15, .5, .30), (.1, .25, .3, .3, .2), (.3, 2.2, .1, .2, .2)], peel=-.04, bulge=.03, pin='a')
 wall('SM_Wall_L_PierSide', (-1.27, 2.80, 0), (1, 0), (0, -1), .27, 0, 6.5, 'M_Plaster_Lime', res=.02, seed=22, back=False, bulge=.01, pin='b')
 wall('SM_Wall_L_Door', (-1.0, .3, 0), (0, 1), (1, 0), 2.52, 2.92, 6.5, 'M_Plaster_Lime', res=.03, seed=23, bulge=.02)
 wall('SM_Wall_L_DoorNear', (-1.0, .3, 0), (0, 1), (1, 0), 1.36, 0, 2.95, 'M_Plaster_Lime', res=.03, seed=24, bulge=.02)
