@@ -1,0 +1,52 @@
+# Layout, "R2" lighting scenario, camera bookmark, sequence and render preset. Executed by ue_build_r2.py.
+import math
+U = lambda x, y, z: ue.Vector(x * 100, -y * 100, z * 100)      # kit metres -> Unreal centimetres
+old = [a for a in EAS.get_all_level_actors() if a.actor_has_tag('R2')]; EAS.destroy_actors(old)
+def spawn(cls_or_obj, loc, rot=None, label=None, folder='R2/Light'):
+    rot = rot or ue.Rotator(0, 0, 0); f = EAS.spawn_actor_from_class if isinstance(cls_or_obj, type) else EAS.spawn_actor_from_object
+    a = f(cls_or_obj, loc, rot); a.set_editor_property('tags', ['R2']); a.set_folder_path(folder)
+    if label: a.set_actor_label(label)
+    return a
+def put(mesh, loc, rz=0, s=1, mat=None, label=None):
+    a = spawn(ue.load_asset('/Game/Kit/' + mesh), U(*loc), ue.Rotator(roll=0, pitch=0, yaw=-rz), label or mesh, 'R2/Kit'); a.set_actor_scale3d(ue.Vector(s, s, s))
+    if mat: a.static_mesh_component.set_material(0, ue.load_asset('/Game/Materials/' + mat))
+    return a
+for p in K['layout']:
+    if not p['mesh'].startswith('SM_Man'): put(p['mesh'], p['loc'], p['rz'], p['scale'])
+put('SM_Man_StrideA', (-.32, 10.9, .0), 180, 1.0); put('SM_Man_StrideB', (.42, 15.2, .0), 0, 1.0, 'M_Person_Grey'); put('SM_Man_StrideA', (.15, 21.5, .0), 175, .98, 'M_Person_Grey')
+
+# sun: from high on the left, slightly ahead of the camera, so the right wall catches hard light
+SUN = json.loads(os.environ.get('R2_SUN', '[0.52,-0.50,-0.69]'))
+sun = spawn(ue.DirectionalLight, ue.Vector(0, 0, 1500), ue.MathLibrary.conv_vector_to_rotator(ue.Vector(SUN[0], -SUN[1], SUN[2])), 'R2_Sun'); c = sun.light_component
+c.set_mobility(ue.ComponentMobility.MOVABLE); c.set_intensity(46000); c.set_editor_property('use_temperature', True); c.set_editor_property('temperature', 5400); c.set_editor_property('light_source_angle', .55); c.set_editor_property('atmosphere_sun_light', True); c.set_editor_property('volumetric_scattering_intensity', 2.6); c.set_editor_property('indirect_lighting_intensity', 1.35)
+spawn(ue.SkyAtmosphere, ue.Vector(0, 0, 0), None, 'R2_Sky')
+sk = spawn(ue.SkyLight, ue.Vector(0, 0, 800), None, 'R2_SkyLight').light_component; sk.set_mobility(ue.ComponentMobility.MOVABLE); sk.set_editor_property('real_time_capture', True); sk.set_editor_property('intensity', 4.6); sk.set_editor_property('light_color', ue.Color(r=255, g=236, b=212, a=255))
+spawn(ue.VolumetricCloud, ue.Vector(0, 0, 0), None, 'R2_Clouds')
+fg = spawn(ue.ExponentialHeightFog, ue.Vector(0, 0, 0), None, 'R2_Haze').component
+for k, v in dict(fog_density=.05, fog_height_falloff=.05, enable_volumetric_fog=True, volumetric_fog_scattering_distribution=.45, volumetric_fog_extinction_scale=1.3, volumetric_fog_distance=6000, volumetric_fog_albedo=ue.Color(r=255, g=240, b=218, a=255), fog_max_opacity=.9).items(): fg.set_editor_property(k, v)
+pp = spawn(ue.PostProcessVolume, ue.Vector(0, 0, 0), None, 'R2_Grade'); pp.set_editor_property('unbound', True); s = pp.get_editor_property('settings')
+EV = float(os.environ.get('R2_EV', '11.05'))
+for k, v in dict(auto_exposure_method=ue.AutoExposureMethod.AEM_HISTOGRAM, auto_exposure_min_brightness=EV, auto_exposure_max_brightness=EV, auto_exposure_bias=0.0, bloom_intensity=.35, vignette_intensity=.45, film_slope=.86, film_toe=.54, white_temp=6500.0,
+                 color_saturation=ue.Vector4(.88, .88, .88, 1), color_contrast=ue.Vector4(1, 1, 1, 1), lumen_scene_lighting_quality=2.0, lumen_final_gather_quality=2.0, lumen_scene_detail=2.0, ambient_occlusion_intensity=.6, film_grain_intensity=.12, sharpen=.4).items():
+    try: s.set_editor_property(k, v); s.set_editor_property('override_' + k, True)
+    except Exception as ex: log('PP', k, ex)
+pp.set_editor_property('settings', s)
+
+# camera bookmark R2: 28 mm on a 36 mm back, 1.30 m high, tilted up 6 degrees and panned right
+PITCH, YAW, FOC = json.loads(os.environ.get('R2_CAM', '[6.1,11.6,28]'))
+cam = spawn(ue.CineCameraActor, U(0, 0, 1.3), ue.Rotator(roll=0, pitch=PITCH, yaw=-90 + YAW), 'R2', 'R2/Camera'); cc = cam.get_cine_camera_component()
+fb = cc.get_editor_property('filmback'); fb.set_editor_property('sensor_width', 36.0); fb.set_editor_property('sensor_height', 36.0 * 1536 / 2752); cc.set_editor_property('filmback', fb); cc.set_editor_property('current_focal_length', float(FOC)); cc.set_editor_property('current_aperture', 8.0)
+fs = cc.get_editor_property('focus_settings'); fs.set_editor_property('focus_method', ue.CameraFocusMethod.DISABLE); cc.set_editor_property('focus_settings', fs)
+spawn(ue.PlayerStart, U(.6, 1.0, 1.0), ue.Rotator(roll=0, pitch=0, yaw=-90), 'R2_PlayerStart', 'R2/Camera')
+
+for a in ('/Game/Cine/LS_R2', '/Game/Cine/MRQ_R2'):
+    if EAL.does_asset_exist(a): EAL.delete_asset(a)
+ls = AT.create_asset('LS_R2', '/Game/Cine', ue.LevelSequence, ue.LevelSequenceFactoryNew()); ls.set_display_rate(ue.FrameRate(24, 1)); ls.set_playback_start(0); ls.set_playback_end(1)
+bd = ls.add_possessable(cam); cut = ls.add_track(ue.MovieSceneCameraCutTrack).add_section(); cut.set_range(0, 1); cut.set_camera_binding_id(ls.get_binding_id(bd) if hasattr(ls, 'get_binding_id') else ue.MovieSceneSequenceExtensions.get_binding_id(ls, bd))
+q = AT.create_asset('MRQ_R2', '/Game/Cine', ue.MoviePipelinePrimaryConfig, ue.MoviePipelinePrimaryConfigFactory())
+f = lambda c: q.find_or_add_setting_by_class(c)
+f(ue.MoviePipelineDeferredPassBase); f(ue.MoviePipelineImageSequenceOutput_PNG); os_ = f(ue.MoviePipelineOutputSetting); os_.output_directory = ue.DirectoryPath(ROOT + '/renders/ue'); os_.file_name_format = 'R2'; os_.output_resolution = ue.IntPoint(2752, 1536); os_.override_existing_output = True
+aa = f(ue.MoviePipelineAntiAliasingSetting); aa.spatial_sample_count = 8; aa.temporal_sample_count = 1; aa.override_anti_aliasing = True; aa.anti_aliasing_method = ue.AntiAliasingMethod.AAM_NONE; aa.engine_warm_up_count = 40; aa.render_warm_up_count = 64; aa.render_warm_up_frames = True
+cv = f(ue.MoviePipelineConsoleVariableSetting)
+for k, v in {'r.Lumen.DiffuseIndirect.Allow': 1, 'r.VolumetricFog.GridPixelSize': 6, 'r.VolumetricFog.GridSizeZ': 160, 'r.Shadow.Virtual.SMRT.RayCountDirectional': 16, 'r.Shadow.Virtual.ResolutionLodBiasDirectional': -1, 'r.Nanite.MaxPixelsPerEdge': 1, 'r.VolumetricFog.HistoryWeight': .95}.items(): cv.add_or_update_console_variable(k, float(v))
+log('ACTORS', len(EAS.get_all_level_actors()))
