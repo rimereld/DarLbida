@@ -14,17 +14,17 @@ def put(mesh, loc, rz=0, s=1, mat=None, label=None):
 for p in K['layout']:
     if not p['mesh'].startswith('SM_Man'): put(p['mesh'], p['loc'], p['rz'], p['scale'])
 BODIES = []
-def man(loc, rz, drape='A', t=.73, wool='M_Wool_Cream', who='MH_Man1'):      # a MetaHuman frozen at time t of Epic's walk loop, wearing the robe draped for that exact pose
-    rot = ue.Rotator(roll=0, pitch=0, yaw=-rz); a = spawn(ue.load_asset(f'/Game/People/Built/{who}/BP_{who}'), U(*loc), rot, who + '_' + drape, 'R2/People')
+MENCFG = json.load(open(HERE + '/men.json'))
+def man(loc, rz, n):      # a MetaHuman frozen at time t of Epic's walk loop, wearing the robe draped for that exact pose
+    n = str(n); cfg = MENCFG[n]; t = cfg['step']; who = 'MH_Man' + n; rot = ue.Rotator(roll=0, pitch=0, yaw=-rz); a = spawn(ue.load_asset(f'/Game/People/Built/{who}/BP_{who}'), U(*loc), rot, who, 'R2/People')
     b = next(c for c in a.get_components_by_class(ue.SkeletalMeshComponent) if c.get_name() == 'Body'); BODIES.append((a, t))
     for l in a.get_components_by_class(ue.LODSyncComponent): l.set_editor_property('forced_lod', 0)
-    for m, ms in (('SM_Djellaba_' + drape, (wool, 'M_Braid')), ('SM_Babouches_' + drape, ('M_Babouche', 'M_Sole'))):
+    for m, ms in [('SM_Djellaba_' + n, (cfg['wool'], 'M_Braid')), ('SM_Babouches_' + n, ('M_Babouche', 'M_Sole'))] + ([('SM_Taqiyah_' + n, ('M_Knit',))] if cfg['cap'] else []):
         s = spawn(ue.load_asset('/Game/People/Clothes/' + m), U(*loc), rot, m, 'R2/People')
         for i, x in enumerate(ms): s.static_mesh_component.set_material(i, ue.load_asset('/Game/Materials/' + x))
     return a
-MEN = json.loads(os.environ.get('R2_MEN', '[[-0.32, 10.9, 0]]'))
-for x, y, rz in MEN: man((x, y, 0), rz)
-if not os.environ.get('R2_MEN'): put('SM_Man_StrideB', (.42, 15.2, .0), 0, 1.0, 'M_Person_Grey'); put('SM_Man_StrideA', (.15, 21.5, .0), 175, .98, 'M_Person_Grey')
+MEN = json.loads(os.environ.get('R2_MEN', '[[-0.32, 10.9, 180, 3], [0.42, 15.2, 0, 1], [0.15, 21.5, 4, 2]]'))      # x, y, turn, who
+for x, y, rz, n in MEN: man((x, y, 0), rz, n)
 
 # sun: from high on the left, slightly ahead of the camera, so the right wall catches hard light
 SUN = json.loads(os.environ.get('R2_SUN', '[0.52,-0.50,-0.69]'))
@@ -52,7 +52,7 @@ rl.set_editor_property('intensity_units', ue.LightUnits.CANDELAS); rl.set_intens
 
 # soft bounce on the nearest man's face, like light coming back off the sunlit wall opposite him
 P0, P1 = (1.75, 9.35, 2.25), (-.32, 10.8, 1.6); bl = spawn(ue.RectLight, U(*P0), aim(P0, P1), 'R2_FaceBounce').light_component; bl.set_mobility(ue.ComponentMobility.MOVABLE)
-bl.set_editor_property('intensity_units', ue.LightUnits.CANDELAS); bl.set_intensity(float(os.environ.get('R2_BOUNCE', '15000'))); bl.set_editor_property('source_width', 140); bl.set_editor_property('source_height', 140); bl.set_editor_property('attenuation_radius', 420); bl.set_editor_property('volumetric_scattering_intensity', 0); bl.set_editor_property('use_temperature', True); bl.set_editor_property('temperature', 6300)
+bl.set_editor_property('intensity_units', ue.LightUnits.CANDELAS); bl.set_intensity(float(os.environ.get('R2_BOUNCE', '3000'))); bl.set_editor_property('source_width', 140); bl.set_editor_property('source_height', 140); bl.set_editor_property('attenuation_radius', 420); bl.set_editor_property('volumetric_scattering_intensity', 0); bl.set_editor_property('use_temperature', True); bl.set_editor_property('temperature', 6300)
 
 # camera bookmark R2: 28 mm on a 36 mm back, 1.30 m high, tilted up 6 degrees and panned right
 PITCH, YAW, FOC = json.loads(os.environ.get('R2_CAM', '[6.1,11.6,28]'))

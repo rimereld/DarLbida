@@ -4,6 +4,18 @@ import bpy, bmesh, sys, os, json, math, numpy as np
 NAME = sys.argv[-1]; ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); D = ROOT + '/people/'
 bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; Z = np.load(D + f'drape_{NAME}.npz', allow_pickle=True)
 V, F, UV, T = Z['v'], [list(map(int, f)) for f in Z['faces']], Z['uv'], [eval(t) for t in Z['tag']]; nx, nzl, nzu, ns, nr, nh = (int(Z[k]) for k in ('nx', 'nzl', 'nzu', 'ns', 'nr', 'nh')); J = nzl + nzu
+# keep the cloth a finger's width off the skin, so muscles that Unreal bulges out never show through
+from mathutils.bvhtree import BVHTree
+from mathutils import Vector
+SK = BVHTree.FromPolygons(Z['body'].tolist(), json.load(open(D + f'body_faces_{NAME}.json')))
+sh0, cx0 = [(p[2], p[0]) for p in [np.load(D + f'pose_{NAME}.npy')[json.load(open(D + f'walk{NAME}.json'))['names'].index('neck_01'), :3, 3]]][0]
+for _ in range(2):
+    for i, v in enumerate(V):
+        p, n, _f, dist = SK.find_nearest(Vector(v), .05)
+        if p is None or v[2] < .35: continue
+        d = (Vector(v) - p).dot(n)
+        gap = .013 + .019 * min(1, max(0, (v[2] / sh0 - .66) / .08)) * min(1, max(0, (.93 - v[2] / sh0) / .06)) * min(1, max(0, (.24 - abs(v[0] - cx0)) / .06))      # more over the chest
+        if d < gap: V[i] = v + np.array(n) * (gap - d)
 wool, braid = bpy.data.materials.new('wool'), bpy.data.materials.new('braid')
 def mk(name, v, f, uv=None, mats=(wool,)):
     m = bpy.data.meshes.new(name); m.from_pydata(np.asarray(v).tolist(), [], f); o = bpy.data.objects.new(name, m); sc.collection.objects.link(o)
@@ -25,12 +37,12 @@ for i, t in enumerate(T):
     if t[0] == 'h' and t[1] in (0, nr - 1): pick.add(i)
 nm = np.zeros((len(V), 3))
 bm.verts.ensure_lookup_table(); bm.normal_update()
-bm.to_mesh(g.data); bm.free(); g.data.update(); s = g.modifiers.new('s', 'SUBSURF'); s.levels = 1; s.render_levels = 1; s.uv_smooth = 'NONE' if hasattr(s, 'uv_smooth') else s.uv_smooth
+bm.to_mesh(g.data); bm.free(); g.data.update(); s = g.modifiers.new('s', 'SUBSURF'); s.levels = 2; s.render_levels = 2; s.uv_smooth = 'NONE' if hasattr(s, 'uv_smooth') else s.uv_smooth
 apply(g); so = g.modifiers.new('t', 'SOLIDIFY'); so.thickness = .0035; so.offset = 1
 trim = mk('trim', V, F, UV, (braid,)); bm = bmesh.new(); bm.from_mesh(trim.data)
 if out < 0: bmesh.ops.reverse_faces(bm, faces=bm.faces[:])
 bm.faces.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.index not in pick], context='FACES'); bm.to_mesh(trim.data); bm.free()
-ts = trim.modifiers.new('s', 'SUBSURF'); ts.levels = 2; tt = trim.modifiers.new('t', 'SOLIDIFY'); tt.thickness = .0055; tt.offset = 1; apply(trim)
+ts = trim.modifiers.new('s', 'SUBSURF'); ts.levels = 3; tt = trim.modifiers.new('t', 'SOLIDIFY'); tt.thickness = .0055; tt.offset = 1; apply(trim)
 # knots down the placket
 f0 = [i for i, t in enumerate(T) if t[0] == 't' and t[3] < 0 and t[1] == mid and t[2] >= J - pl]; pts = [];
 for i in sorted(f0, key=lambda i: T[i][2]): pts.append((V[F[i][0]], i))
@@ -45,7 +57,7 @@ def join(obs, name):
     bpy.context.view_layer.objects.active = obs[0]; bpy.ops.object.transform_apply(location=True, rotation=True, scale=True); bpy.ops.object.join(); obs[0].name = name; obs[0].data.name = name; return obs[0]
 apply(g); g = join([g, trim] + kn, 'SM_Djellaba_' + NAME)
 # babouches: a hull around each bare foot, pointed at the toe, open at the heel
-body = Z['body']; faces = json.load(open(D + 'body_faces.json')); W = json.load(open(D + 'walk.json')); ix = {n: i for i, n in enumerate(W['names'])}; PM = np.load(D + f'pose_{NAME}.npy')
+body = Z['body']; faces = json.load(open(D + f'body_faces_{NAME}.json')); W = json.load(open(D + f'walk{NAME}.json')); ix = {n: i for i, n in enumerate(W['names'])}; PM = np.load(D + f'pose_{NAME}.npy')
 def refm(b): return None
 shoes = []; lea, sole = bpy.data.materials.new('leather'), bpy.data.materials.new('sole')
 REFR = np.asarray(W['ref'])
@@ -72,9 +84,30 @@ for s in 'lr':
     for l in o.data.loops: w0 = (vs[l.vertex_index] - foot) @ Rf; ul.data[l.index].uv = (w0[0] + w0[2] * .6, w0[1])
     a = o.modifiers.new('t', 'SOLIDIFY'); a.thickness = .003; a.offset = 0; b = o.modifiers.new('s', 'SUBSURF'); b.levels = 2; apply(o); shoes.append(o)
 sh = join(shoes, 'SM_Babouches_' + NAME)
-for o in (g, sh):
+# knitted taqiyah, fitted to his own skull by casting rays out from the middle of the head
+from mathutils.bvhtree import BVHTree
+from mathutils import Vector
+hb = PM[ix['head']]; q = Quaternion((REFR[ix['head'], 6], *REFR[ix['head'], 3:6])).to_matrix(); S3 = np.diag([1., -1, 1]); RH = hb[:3, :3] @ (S3 @ np.array(q) @ S3).T
+hv = (body - hb[:3, 3]) @ RH; top = hv[:, 2].max(); k = top / .198; tree = BVHTree.FromPolygons(body.tolist(), faces); c0 = np.array((0, .012, .098)) * k; nt, npz = 72, 16; cv = []
+for i in range(npz + 1):
+    for a in range(nt):
+        th = 2 * math.pi * a / nt; fr = -math.cos(th); rim = math.radians(9 * max(fr, 0) - 13 * max(-fr, 0) + 4); el = rim + (math.pi / 2 - rim) * (i / npz) ** .92; d = np.array((math.sin(th) * math.cos(el), math.cos(th) * math.cos(el), math.sin(el))); dw = RH @ d
+        o0 = RH @ c0 + hb[:3, 3]; hit = tree.ray_cast(Vector(o0), Vector(dw)); r = 0; 
+        while hit[0] is not None: r += hit[3] + 1e-4; hit = tree.ray_cast(Vector(o0 + dw * r), Vector(dw))
+        cv.append((r or .1 * k) + .0065 + .004 * math.sin(el) ** 3)
+R0 = np.array(cv).reshape(npz + 1, nt)
+for _ in range(4): R0 = (R0 + np.roll(R0, 1, 1) + np.roll(R0, -1, 1) + np.r_[R0[:1], R0[:-1]] + np.r_[R0[1:], R0[-1:]]) / 5
+vs = []
+for i in range(npz + 1):
+    for a in range(nt):
+        th = 2 * math.pi * a / nt; fr = -math.cos(th); rim = math.radians(9 * max(fr, 0) - 13 * max(-fr, 0) + 4); el = rim + (math.pi / 2 - rim) * (i / npz) ** .92
+        vs.append(RH @ (c0 + R0[i, a] * np.array((math.sin(th) * math.cos(el), math.cos(th) * math.cos(el), math.sin(el)))) + hb[:3, 3])
+fs = [[i * nt + a, i * nt + (a + 1) % nt, (i + 1) * nt + (a + 1) % nt, (i + 1) * nt + a] for i in range(npz) for a in range(nt)]
+cap = mk('SM_Taqiyah_' + NAME, vs, fs, [(((a + da) / nt) * .58, ((i + di) / npz) * .15) for i in range(npz) for a in range(nt) for da, di in ((0, 0), (1, 0), (1, 1), (0, 1))], (bpy.data.materials.new('knit'),))
+a = cap.modifiers.new('t', 'SOLIDIFY'); a.thickness = .003; a.offset = 0; a = cap.modifiers.new('s', 'SUBSURF'); a.levels = 1; apply(cap)
+for o in (g, sh, cap):
     bm = bmesh.new(); bm.from_mesh(o.data); 
-    if o is sh: bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    if o is not g: bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
     bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4]); bm.to_mesh(o.data); bm.free(); print('OUT', o.name, len(o.data.vertices), [m.name for m in o.data.materials], [tuple(round(x, 2) for x in b) for b in (o.bound_box[0], o.bound_box[6])])
     bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
     bpy.ops.export_scene.fbx(filepath=D + o.name + '.fbx', use_selection=True, apply_unit_scale=True, apply_scale_options='FBX_SCALE_UNITS', axis_forward='-Y', axis_up='Z', mesh_smooth_type='OFF', use_mesh_modifiers=False, bake_anim=False)
