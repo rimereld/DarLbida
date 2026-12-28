@@ -111,7 +111,7 @@ def yucca(name, seed, n, L, w):
     for i in range(n):
         az, th = r.uniform(0, 6.283), 1.5 * r.random() ** .7; d = np.array([math.cos(az) * math.cos(th), math.sin(az) * math.cos(th), math.sin(th)]); s = np.array([-math.sin(az), math.cos(az), 0]) * w; l = L * r.uniform(.75, 1.1); o = np.array([0, 0, .35]); m = o + d * l * .5; t = o + d * l - np.array([0, 0, .12 * l]); c = (1, 0, r.random()); B.poly([o - s * .6, o + s * .6, m + s, m - s], [(0, 0), (1, 0), (1, 1), (0, 1)], c); B.poly([m - s, m + s, t], [(0, 0), (1, 0), (.5, 1)], c)
     emit(name, B, 'M_PalmLeaf')
-yucca('P_Yucca1', 1, 150, .85, .022); yucca('P_Yucca2', 2, 110, 1.1, .03); TT = Buf(); zz = np.linspace(0, 1, 40); tube(TT, np.stack([.012 * np.sin(zz * 3), 0 * zz, zz], 1), .021 + .008 * np.exp(-zz * 14) + .001 * (np.arange(40) % 2), 14); emit('P_FanTrunk', TT, 'M_FanTrunk')
+yucca('P_Yucca1', 1, 150, .85, .022); yucca('P_Yucca2', 2, 110, 1.1, .03); TT = Buf(); zz = np.linspace(0, 1, 40); tube(TT, np.stack([.012 * np.sin(zz * 3), 0 * zz, zz], 1), .021 + .008 * np.exp(-zz * 14) + .0004 * (np.arange(40) % 2), 28); emit('P_FanTrunk', TT, 'M_FanTrunk')
 
 # ------------------------------------------------ street lamps: tapered galvanised masts with flat LED heads
 def ring_loft(B, R_, c=(1, 0, .5), cap=True):      # closed skin through rings with the same number of points
@@ -187,7 +187,7 @@ for t, u_, v_, a in (('taxi_a', 559, 882, A_ + 171), ('taxi_b', 806, 862, A_ + 1
 for k in range(12): put('X_' + ('sedan', 'van', 'sedan', 'taxi_a', 'truck', 'sedan', 'taxi_b')[k % 7], CAM + np.array([math.sin(HEAD), math.cos(HEAD)]) * (63 if k < 7 else 74) + np.array([math.cos(HEAD), -math.sin(HEAD)]) * (20 + (k % 7) * 7.2 + (k * 5 % 3) * .5), (toR if k < 7 else toL) + (k * 7 % 5 - 2))
 PEOPLE = []      # [who, x, y, z, turn] in scene metres; turn 0 = facing south, like the MetaHumans
 def person(n, p_, a, z=.16): PEOPLE.append([n, float(p_[0]), float(p_[1]), z, float(a + 180)])
-for n, u_, v_, a, z in ((4, 206, 877, toR - 25, .16), (6, 305, 868, toL + 12, .16), (9, 403, 867.5, toL + 25, .16), (5, 480, 864, toR + 22, .16), (3, 615, 855, A_ - 10, .16), (10, 946, 868.5, toR - 8, 0.), (7, 972, 867.5, toL + 15, 0.), (8, 1212, 851, A_ + 160, .16), (4, 1238, 846, A_ + 20, .16), (2, 1300, 842.5, A_ + 195, .16), (8, 60, 852, toR + 10, .16), (1, 560, 852, toL, .16)): person(n, px(u_, v_), a, z)
+for n, u_, v_, a, z in ((4, 206, 877, toR - 25, .16), (6, 305, 868, toL + 12, .16), (9, 403, 867.5, toL + 25, .16), (5, 480, 864, toR + 22, .16), (3, 615, 855, A_ - 10, .16), (10, 936, 870.5, toR - 8, .15), (7, 974, 867.2, toL + 15, .15), (8, 1212, 851, A_ + 160, .16), (4, 1238, 846, A_ + 20, .16), (2, 1300, 842.5, A_ + 195, .16), (8, 60, 852, toR + 10, .16), (1, 560, 852, toL, .16)): person(n, px(u_, v_), a, z)
 put('X_ficus', at(1955, 27), 20, 5.0, -1.2); put('X_ficus', at(2040, 30), 90, 5.5, -1.0); put('X_ficus', at(15, 57), 0, 6); put('X_kiosk', at(1560, 89), 0, 3.0); put('X_busstop', at(1380, 84), 120, 4.0)
 CARS_ = dict(taxi_a=(1.66, 3.74), taxi_b=(2.0, 4.04), sedan=(2.0, 4.26), van=(2.0, 4.06), truck=(2.66, 5.91)); CROSSING = {6, 7}      # the two who are walking across the end of the pointed island
 def CHECK():      # nothing may stand in the road except cars, and no car may stand on a pavement or in another car

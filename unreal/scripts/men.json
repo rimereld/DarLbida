@@ -199,7 +199,7 @@
    0.9,
    0.14
   ],
-  "hair": "WI_Hair_S_HairLoss",
+  "hair": "WI_Hair_S_BuzzCut",
   "beard": null,
   "mustache": "WI_Mustache_L_Full",
   "step": 0.6,
@@ -347,9 +347,9 @@
    "scarf": [
     "crepe_georgette",
     [
-     0.55,
-     0.46,
-     0.38
+     0.33,
+     0.26,
+     0.2
     ]
    ],
    "shoe": [
@@ -413,9 +413,9 @@
    "scarf": [
     "crepe_georgette",
     [
-     0.6,
-     0.5,
-     0.42
+     0.2,
+     0.075,
+     0.055
     ]
    ],
    "shoe": [
@@ -479,9 +479,9 @@
    "scarf": [
     "crepe_georgette",
     [
-     0.42,
-     0.42,
-     0.44
+     0.12,
+     0.14,
+     0.19
     ]
    ],
    "shoe": [
