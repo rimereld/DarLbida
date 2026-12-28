@@ -1,0 +1,112 @@
+{
+ "nations_unies": {
+  "name": "Avenue des Forces Armées Royales at Place des Nations Unies",
+  "center": [
+   420,
+   270
+  ],
+  "radius": 215,
+  "drop_infill_near_tram": 14,
+  "eye": [
+   393.3,
+   341.6,
+   1.6
+  ],
+  "look": [
+   448.10239367918734,
+   257.9537350084813,
+   1.6
+  ],
+  "focal": 31.45,
+  "sun": [
+   165,
+   42
+  ],
+  "photo": {
+   "eye": [
+    393.3,
+    341.6
+   ],
+   "heading": 0.58,
+   "f": 1747,
+   "horizon": 791,
+   "height": 1.6
+  },
+  "photos": "Wikimedia Commons: Place-ON Casablanca.jpg (Radouane, public domain); P1020171, Q7Y1162, P1020157 (mustapha ennaimi, CC BY 2.0)",
+  "vshift": 4.11,
+  "cirrus": true,
+  "fog": 0.02,
+  "lux": 95000,
+  "sky": 1.0,
+  "ev": 13.45,
+  "cut": [
+   [
+    5.57,
+    40.51
+   ],
+   [
+    1.92,
+    17.8
+   ],
+   [
+    1.82,
+    16.06
+   ],
+   [
+    45,
+    -0.09
+   ],
+   [
+    45,
+    -14
+   ],
+   [
+    -25,
+    -14
+   ],
+   [
+    -25,
+    45
+   ]
+  ],
+  "mie": 0.006,
+  "temp": 6700.0,
+  "tile": 9.0,
+  "skylum": [
+   1.75,
+   2.0,
+   2.1
+  ],
+  "falloff": 0.06,
+  "inscatter": [
+   700,
+   720,
+   730
+  ],
+  "contrast": 1.14
+ },
+ "mkhanet": {
+  "name": "Rue Abderrahmane Ben M'khanet",
+  "center": [
+   -205,
+   130
+  ],
+  "radius": 190,
+  "drop_infill_near_tram": 0,
+  "eye": [
+   -215,
+   226,
+   4.5
+  ],
+  "look": [
+   -208,
+   120,
+   5.0
+  ],
+  "focal": 24,
+  "sun": [
+   225,
+   38
+  ]
+ }
+}

@@ -14,7 +14,7 @@ def imp(path, dest, name, options=None):
 
 # ---------------------------------------------------------------- textures
 if 'tex' in ONLY:
-    fs = [f for f in sorted(os.listdir(ROOT + '/textures')) if f.endswith(('.jpg', '.png')) and not f.endswith('_rough.jpg')]
+    fs = [f for f in sorted(os.listdir(ROOT + '/textures')) if f.endswith(('.jpg', '.png')) and not f.endswith('_rough.jpg') and (not os.environ.get('R2_TEX') or os.environ['R2_TEX'] in f)]
     AT.import_asset_tasks([imp(f'{ROOT}/textures/{f}', '/Game/Textures', 'T_' + f.rsplit('.', 1)[0]) for f in fs])
     for f in fs:
         n = f.rsplit('.', 1)[0]; t = ue.load_asset('/Game/Textures/T_' + n)
@@ -94,7 +94,7 @@ if 'mat' in ONLY:
     col = m.mul(col, m.lerp(m.e('Constant3Vector', constant=ue.LinearColor(1, 1, 1, 1)), m.vp('DirtTint', (.34, .27, .20)), m.mul((vc, 'B'), m.sp('Dirt', .75))))
     nA = m.lerp(AN, A2N, m.sp('PeelNormalMix', .55)); m.out(col, 'BASE_COLOR'); m.out(m.nstr(m.lerp(BN, nA, (vc, 'R')), m.sp('NormalAmt', 1.0)), 'NORMAL')
     m.out(m.lerp((BR, 'G'), m.lerp((AR, 'G'), 1.0, .5), (vc, 'R')), 'ROUGHNESS'); m.out(m.lerp((BR, 'R'), (AR, 'R'), (vc, 'R')), 'AMBIENT_OCCLUSION'); m.out(m.c(.35), 'SPECULAR'); pm = m.done()
-    inst('M_Plaster_Lime', pm, dict(NormalAmt=.38, PeelMix=.35, Dirt=.9, DesatB=.65), dict(Tint=(2.35, 2.12, 1.80), RubbleTint=(2.0, 1.72, 1.38))); inst('M_Plaster_Ochre', pm, dict(PeelMix=.75, DesatPeel=.45, DesatA=.7, PeelNormalMix=.7, NormalAmt=.85, DesatB=0, Dirt=.6), dict(Tint=(1.78, 1.38, .72), RubbleTint=(1.45, 1.14, .84)))
+    inst('M_Plaster_Lime', pm, dict(NormalAmt=.8, PeelMix=.12, PeelNormalMix=.25, Dirt=.9, DesatB=.65, TileA=.5), dict(Tint=(1.62, 1.50, 1.32), BlueTint=(.50, .76, 1.12), RubbleTint=(2.0, 1.72, 1.38)), dict(PlasterColor='painted_plaster_wall_diff', PlasterNormal='painted_plaster_wall_nor_dx', PlasterARM='painted_plaster_wall_arm')); inst('M_Plaster_Ochre', pm, dict(PeelMix=.75, DesatPeel=.45, DesatA=.7, PeelNormalMix=.7, NormalAmt=.85, DesatB=0, Dirt=.6), dict(Tint=(1.78, 1.38, .72), RubbleTint=(1.45, 1.14, .84)))
     # one photoscan, tinted, with per-piece variation from vertex B
     m = Mat('M_ScanMaster'); vc = m.e('VertexColor'); u = m.e('TextureCoordinate'); uv = m.e('AppendVector'); 
     mu = m.e('ComponentMask', r=True, g=False); m.link(u, mu, ''); mv = m.e('ComponentMask', r=False, g=True); m.link(u, mv, ''); m.link(m.mul(mu, m.sp('TileU', .6)), uv, 'A'); m.link(m.mul(mv, m.sp('TileV', .6)), uv, 'B')
@@ -104,6 +104,7 @@ if 'mat' in ONLY:
     tx = lambda n: dict(Color=n + '_diff', Normal=n + '_nor_dx', ARM=n + '_arm')
     inst('M_Stone', sm, dict(TileU=.55, TileV=.55, Desat=.15, NormalAmt=.75, MacroLo=.7, MacroHi=1.2, VarLo=.75, VarHi=1.2, RoughMul=1.05), dict(Tint=(1.45, 1.17, .82)), tx('rough_plasterbrick_05'))
     inst('M_Cedar', sm, dict(TileU=1, TileV=1, Desat=.2, RoughMul=.8, NormalAmt=1.3, VarLo=.75, VarHi=1.2), dict(Tint=(.52, .27, .17)), tx('old_planks_02'))
+    inst('M_CedarWorn', sm, dict(TileU=1, TileV=1, Desat=.15, RoughMul=.8, NormalAmt=1.3, VarLo=.75, VarHi=1.2), dict(Tint=(1.25, .62, .38)), tx('old_planks_02'))
     inst('M_WoodDark', sm, dict(TileU=.55, TileV=.55, Desat=.3), dict(Tint=(.85, .62, .46)), tx('old_planks_02'))
     inst('M_BlueWood', sm, dict(TileU=.6, TileV=.6, Desat=1, NormalAmt=.8), dict(Tint=(.42, .85, 1.75)), tx('old_planks_02'))
     inst('M_Terracotta', sm, dict(TileU=2, TileV=2, Desat=.1, VarLo=.55, VarHi=1.2), dict(Tint=(.62, .42, .34)), tx('sandstone_cracks'))

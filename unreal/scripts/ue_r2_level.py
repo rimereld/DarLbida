@@ -12,7 +12,7 @@ def put(mesh, loc, rz=0, s=1, mat=None, label=None):
     if mat: a.static_mesh_component.set_material(0, ue.load_asset('/Game/Materials/' + mat))
     return a
 for p in K['layout']:
-    if not p['mesh'].startswith('SM_Man'): put(p['mesh'], p['loc'], p['rz'], p['scale'])
+    if not p['mesh'].startswith('SM_Man'): put(p['mesh'], p['loc'], p['rz'], p['scale'], 'M_CedarWorn' if p['mesh'] in ('SM_Door_Left', 'SM_DoorFrame_Left') else None)      # the near door stands in deep shade, so its wood is sun-bleached
 BODIES = []
 MENCFG = json.load(open(HERE + '/men.json'))
 def man(loc, rz, n):      # a MetaHuman frozen at time t of Epic's walk loop, wearing the robe draped for that exact pose

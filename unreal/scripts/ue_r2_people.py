@@ -22,3 +22,7 @@ fs = [f[:-4] for f in sorted(os.listdir(ROOT + '/people')) if f.startswith('SM_'
 AT.import_asset_tasks([imp(f'{ROOT}/people/{f}.fbx', '/Game/People/Clothes', f, o) for f in fs])
 for f in fs:
     s = ue.load_asset('/Game/People/Clothes/' + f); b = s.get_bounding_box(); log('CLOTHES', f, b.min, b.max); EAL.save_loaded_asset(s)
+# skin: MetaHuman tones come out a little red in the alley's warm shade, so pull red down slightly
+for n in json.load(open(HERE + '/men.json')):
+    for p in (f'/Game/People/Built/MH_Man{n}/Face/Materials/MI_Face_Skin_Baked_LOD0_VT', f'/Game/People/Built/MH_Man{n}/Body/Materials/MI_Body_Baked_VT'):
+        i = ue.load_asset(p); MEL.set_material_instance_vector_parameter_value(i, 'Basecolor Global Multiply Post-Bake', ue.LinearColor(.84, .97, .98, 1)); MEL.update_material_instance(i); EAL.save_loaded_asset(i, False)

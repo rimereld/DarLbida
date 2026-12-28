@@ -265,10 +265,10 @@ b = Buf()
 sphere(b, (-.05, 0, .085), .05, (.8, 1, 1.05), 10); sphere(b, (-.02, 0, .085), .075, (.3, 1, 1), 10); a = np.linspace(0, 2 * np.pi, 41); tube(b, np.stack([0 * a - .055, np.sin(a) * .08, np.cos(a) * .09], 1), .012 + .004 * np.cos(a + np.pi), 10); emit('SM_Knocker', b, 'M_Iron', place=((DX - .02, 4.86, 1.70), 0, 1.15))
 # left foreground door, set deep in its frame, facing +X
 door('SM_Door_Left', 1.02, 2.75, plank=.2, studs=(.25, .30), seed=5)
-for n in ('SM_Door_Left', 'SM_Door_Left_Studs'): place(n, (-1.08, 2.73, 0), 180)
-place('SM_Knocker', (-1.05, 2.38, 1.62), 180, 1.1)
+for n in ('SM_Door_Left', 'SM_Door_Left_Studs'): place(n, (-1.035, 2.90, 0), 180)
+place('SM_Knocker', (-1.015, 2.80, 1.66), 180, 1.1)
 b = Buf()
-for (y0, y1, z0, z1) in ((2.68, 2.80, 0, 2.95), (1.62, 1.74, 0, 2.95), (1.62, 2.80, 2.75, 2.95)): box_into(b, (-1.12, y0, z0), (-.985, y1, z1), (1, 0, .3))
+for (y0, y1, z0, z1) in ((2.88, 2.98, 0, 2.95), (1.76, 1.88, 0, 2.95), (1.76, 2.98, 2.75, 2.95)): box_into(b, (-1.12, y0, z0), (-.985, y1, z1), (1, 0, .3))
 emit('SM_DoorFrame_Left', b, 'M_Cedar', smooth=False)
 
 # ============================================================ right side walls
@@ -287,8 +287,8 @@ for i in range(8): box_into(b, (.88 + i * .22, 19.95, 3.12), (.98 + i * .22, 21.
 box_into(b, (.80, 19.9, 3.28), (2.6, 33, 3.38)); emit('SM_Joists_R', b, 'M_WoodDark', smooth=False)
 
 # ============================================================ left side walls
-wall('SM_Wall_L_Pier', (-1.0, 2.80, 0), (0, 1), (1, 0), .78, 0, 4.6, 'M_Plaster_Lime', res=.006, seed=21, crack=.42, dirt=.5, blobs=[(.70, 1.3, .16, .6, .30), (.72, 2.7, .15, .5, .30), (.1, .25, .3, .3, .2), (.3, 2.2, .1, .2, .2)], peel=-.04, bulge=.03, pin='a')
-wall('SM_Wall_L_PierSide', (-1.27, 2.80, 0), (1, 0), (0, -1), .27, 0, 6.5, 'M_Plaster_Lime', res=.02, seed=22, back=False, bulge=.01, pin='b')
+wall('SM_Wall_L_Pier', (-1.0, 2.98, 0), (0, 1), (1, 0), .60, 0, 4.6, 'M_Plaster_Lime', res=.006, seed=21, crack=.42, dirt=.5, blobs=[(.54, 1.3, .15, .6, .30), (.55, 2.7, .14, .5, .30), (.1, .25, .3, .3, .2)], peel=-.04, bulge=.03, pin='a')
+wall('SM_Wall_L_PierSide', (-1.27, 2.98, 0), (1, 0), (0, -1), .27, 0, 6.5, 'M_Plaster_Lime', res=.02, seed=22, back=False, bulge=.01, pin='b')
 wall('SM_Wall_L_Door', (-1.0, .3, 0), (0, 1), (1, 0), 2.52, 2.92, 6.5, 'M_Plaster_Lime', res=.03, seed=23, bulge=.02)
 wall('SM_Wall_L_DoorNear', (-1.0, .3, 0), (0, 1), (1, 0), 1.36, 0, 2.95, 'M_Plaster_Lime', res=.03, seed=24, bulge=.02)
 b = Buf(); box_into(b, (-1.7, .3, 0), (-1.33, 3.6, 6.5)); emit('SM_Wall_L_DoorCore', b, 'M_Plaster_Lime', smooth=False)
@@ -457,23 +457,6 @@ for i in range(170):
     p = np.concatenate([np.stack([t, w * k, .25 * t * t + .35 * abs(k) * w], 1) for k in (-1, 0, 1)]) * s; c, sn = math.cos(a), math.sin(a); p = np.stack([p[:, 0] * c - p[:, 1] * sn + x, p[:, 0] * sn + p[:, 1] * c + y, p[:, 2] + .012 + .012 * ((x - .8) / 1.8) ** 2], 1)
     b.add(p, grid_faces(5, 3), np.stack([np.tile(t, 3), np.repeat([0, .5, 1], 5)], 1), np.tile([1, 0, rng.uniform(0, 1)], (15, 1)))
 emit('SM_FallenLeaves', b, 'M_DryLeaf')
-
-# ------------------------------------------------------------ people: the game's own djellaba passer-by, frozen mid-stride
-def person(frame_t, name):
-    before = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=os.path.join(ROOT, '..', 'src', 'models', 'ped3', 'model.glb')); new = [o for o in bpy.data.objects if o not in before]
-    arm = next(o for o in new if o.type == 'ARMATURE'); act = next((a for a in bpy.data.actions if 'walk' in a.name.lower()), None); print('ACTIONS', [a.name for a in bpy.data.actions])
-    for t in (arm.animation_data.nla_tracks if arm.animation_data else []): t.mute = True
-    arm.animation_data.action = act
-    if getattr(act, 'slots', None): arm.animation_data.action_slot = act.slots[0]
-    f0, f1 = act.frame_range; f = f0 + (f1 - f0) * frame_t; bpy.context.scene.frame_set(int(f), subframe=f % 1); dg = bpy.context.evaluated_depsgraph_get()
-    m = max((o for o in new if o.type == 'MESH'), key=lambda o: len(o.data.polygons)); me = bpy.data.meshes.new_from_object(m.evaluated_get(dg)); me.transform(m.matrix_world)
-    co = np.empty(len(me.vertices) * 3); me.vertices.foreach_get('co', co); co = co.reshape(-1, 3); k = 1.74 / (co[:, 2].max() - co[:, 2].min()); co *= k; co -= [(co[:, 0].max() + co[:, 0].min()) / 2, (co[:, 1].max() + co[:, 1].min()) / 2, co[:, 2].min()]; me.vertices.foreach_set('co', co.ravel()); me.update()
-    img = [n.image for n in me.materials[0].node_tree.nodes if n.type == 'TEX_IMAGE' and n.image]; print('PERSON', name, [i.name for i in img], co.min(0), co.max(0))
-    if not os.path.exists(os.path.join(ROOT, 'textures', 'ped3_diff.png')):
-        bsdf = next(n for n in me.materials[0].node_tree.nodes if n.type == 'BSDF_PRINCIPLED'); im = bsdf.inputs['Base Color'].links[0].from_node; im = im.image if im.type == 'TEX_IMAGE' else img[0]; im.filepath_raw = os.path.join(ROOT, 'textures', 'ped3_diff.png'); im.file_format = 'PNG'; im.save()
-    me.materials.clear(); me.materials.append(bpy.data.materials.get('M_Person') or bpy.data.materials.new('M_Person')); o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); objs[name] = (o, 'M_Person')
-    for x in new: bpy.data.objects.remove(x)
-person(.12, 'SM_Man_StrideA'); person(.62, 'SM_Man_StrideB')
 
 # ============================================================ export
 tot = 0

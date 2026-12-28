@@ -11,7 +11,7 @@ Rebuild from nothing:
 3. `unreal/scripts/ue.sh build` imports everything and builds the level (`ue.sh light` only redoes layout, light and camera)
 4. `unreal/scripts/ue.sh render` writes `unreal/renders/ue/R2.png` through Movie Render Queue
 
-`blender/r2_alley.py` is the first blockout, kept for reference. The walking men are the web game's `ped3` character, frozen mid-stride.
+`blender/r2_alley.py` is the first blockout, kept for reference.
 
 ## People (MetaHumans)
 Needs the Launcher component "MetaHuman Creator Core Data" and one Epic sign-in (`Sign in to Epic.command`, saved for later runs). The men are described in `scripts/men.json`; `WHO=1|2|3` picks one.
@@ -20,3 +20,15 @@ Needs the Launcher component "MetaHuman Creator Core Data" and one Epic sign-in 
 3. `WHO=n` with `scripts/ue_mh_export.py` colours the hair and exports the body and exact walk poses to `people/` (not committed: Epic's assets).
 4. `blender -b --python blender/djellaba.py -- 2.4 <step from men.json> n` drapes the robe; `blender/djellaba_finish.py -- n` adds trim, knots, babouches and cap.
 5. `R2_ONLY=people,light scripts/ue.sh build`, then `scripts/ue.sh render`. `R2_MEN`, `R2_EYE`, `R2_CAM` and `R2_OUT` move the men and the camera and name the picture; without them it is the R2 view.
+
+## Real places in Casablanca
+
+Each place is its own level, built at real scale (1 unit = 1 cm, origin = the place's centre) with collision, so the places can be joined into one city later. Map data © OpenStreetMap contributors (ODbL).
+
+1. `python3 scripts/fetch_textures.py`, `python3 scripts/cirrus.py`, `python3 -m pip install --target .pydeps shapely` (once)
+2. `Blender -b -P scripts/place_props.py` (once: shared cars, people, palms, street props)
+3. `Blender -b -P blender/casa_layout.py -- nations_unies` (roads, pavements, facades, plus the landmarks in `blender/place_nations_unies.py`)
+4. `PLACE=nations_unies PLACE_STEPS=tex,mat,shared,mesh,level scripts/ue.sh place`, then `PLACE=nations_unies scripts/ue.sh render`
+5. `scripts/bench.sh nations_unies` measures frame times in a 1920x1080 window from the player start
+
+`scripts/places.json` holds the centre, photo camera, sun, haze and roads missing from the map. In Place des Nations Unies 47 buildings stand on mapped footprints; the other 332 are infill whose shape is a guess. No real business names are used.
