@@ -28,7 +28,9 @@ Each place is its own level, built at real scale (1 unit = 1 cm, origin = the pl
 1. `python3 scripts/fetch_textures.py`, `python3 scripts/cirrus.py`, `python3 -m pip install --target .pydeps shapely` (once)
 2. `Blender -b -P scripts/place_props.py` (once: shared cars, people, palms, street props)
 3. `Blender -b -P blender/casa_layout.py -- nations_unies` (roads, pavements, facades, plus the landmarks in `blender/place_nations_unies.py`)
-4. `PLACE=nations_unies PLACE_STEPS=tex,mat,shared,mesh,level scripts/ue.sh place`, then `PLACE=nations_unies scripts/ue.sh render`
-5. `scripts/bench.sh nations_unies` measures frame times in a 1920x1080 window from the player start
+4. `PLACE=nations_unies PLACE_STEPS=tex,mat,shared,mesh,level scripts/ue.sh place`, then `scripts/render_place.sh nations_unies` (it also stops Unreal when it hangs on closing). Close-ups: `PLACE_SHOTS='[[[eye],[look],focal]]'` in scene metres with the `level` step, at most three at a time
+5. Vehicles: `python3 scripts/car_decals.py`, `Blender -b -P blender/cars.py`, step `cars`. People (`scripts/men.json`): `ue_mh_man.py` and `ue_mh_export.py`, then per person `blender/streetwear.py`, `blender/clothes_fit.py`, `blender/scarf.py -- <who>`, steps `wear,trim` (`trim` cuts away the skin hidden under the clothes)
+6. `casa_layout.py` prints `CHECK ... 0 wrong` when nothing stands in the road
+7. `scripts/bench.sh nations_unies` measures frame times in a 1920x1080 window from the player start
 
 `scripts/places.json` holds the centre, photo camera, sun, haze and roads missing from the map. In Place des Nations Unies 47 buildings stand on mapped footprints; the other 332 are infill whose shape is a guess. No real business names are used.

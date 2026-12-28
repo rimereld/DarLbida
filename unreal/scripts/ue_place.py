@@ -24,7 +24,7 @@ if 'mat' in STEPS:
     m = Mat('M_Kerb'); t = m.e('TextureCoordinate'); u = m.e('ComponentMask', r=True, g=False); m.link(t, u, ''); f = m.e('Frac'); m.link(m.mul(u, .5), f, ''); alt = m.sat(m.mul(m.sub(f, .5), m.c(400.))); C = m.tex('Color', 'painted_plaster_wall_diff', m.mul(t, m.c(.7))); W = m.tex('Wear', 'rough_plaster_broken_disp', m.mul(t, m.c(1.9)))
     fj = m.e('Frac'); m.link(u, fj, ''); joint = m.sat(m.mul(fj, m.c(60.))); paint = m.lerp(m.e('Constant3Vector', constant=ue.LinearColor(.62, .58, .52, 1)), m.e('Constant3Vector', constant=ue.LinearColor(.27, .022, .016, 1)), alt); wear = m.sat(m.mul(m.sub((W, 'R'), m.sp('Worn', .58)), m.c(5.)))
     m.out(m.mul(m.lerp(paint, m.mul(m.desat(C, m.c(1.)), .75), wear), m.lerp(.3, 1.0, joint)), 'BASE_COLOR'); m.out(m.c(.82), 'ROUGHNESS'); m.done()
-    m = Mat('M_RoadPaint'); W = m.tex('Wear', 'rough_plaster_broken_disp', m.uv(m.c(.45))); m.out(m.lerp(.62, .10, m.sat(m.mul(m.sub((W, 'R'), .48), m.c(4.)))), 'BASE_COLOR'); m.out(m.c(.7), 'ROUGHNESS'); m.done()
+    m = Mat('M_RoadPaint'); W = m.tex('Wear', 'rough_plaster_broken_disp', m.uv(m.c(1.7))); m.out(m.lerp(.62, .10, m.sat(m.mul(m.sub((W, 'R'), .48), m.c(4.)))), 'BASE_COLOR'); m.out(m.c(.7), 'ROUGHNESS'); m.done()
     flat = Mat('M_Flat'); vc = flat.e('VertexColor'); n = flat.tex('Break', 'rough_plasterbrick_05_disp', flat.uv(flat.sp('Tile', .6))); flat.out(flat.mul(flat.mul(flat.vp('Tint', (.5, .5, .5)), flat.lerp(flat.sp('VarLo', .85), flat.sp('VarHi', 1.1), (vc, 'B'))), flat.lerp(flat.sp('MacroLo', .8), 1.15, (n, 'R'))), 'BASE_COLOR'); flat.out(flat.sp('Metal', 0), 'METALLIC'); flat.out(flat.sp('Rough', .6), 'ROUGHNESS'); flat.out(flat.sp('Spec', .4), 'SPECULAR'); fm = flat.done()
     for n, t, q in (('M_WindowGlass', (.022, .027, .032), dict(Rough=.06, Spec=.9, VarLo=.4, VarHi=2.4, MacroLo=1)), ('M_FrameWhite', (.55, .54, .5), dict(Rough=.5, VarLo=.35, VarHi=1.2)), ('M_ShutterPaint', (.52, .49, .42), dict(Rough=.6, VarLo=.45, VarHi=1.15)), ('M_DarkInside', (.02, .018, .016), dict(Rough=.9)), ('M_GreyMetal', (.17, .18, .18), dict(Rough=.45, Metal=.3)), ('M_SignalBlack', (.018, .018, .018), dict(Rough=.45)), ('M_GlobeRed', (.17, .022, .016), dict(Rough=.55)), ('M_TowerWhite', (.62, .57, .48), dict(Rough=.7)), ('M_Tyre', (.02, .02, .021), dict(Rough=.9)), ('M_Rim', (.5, .5, .51), dict(Rough=.35, Metal=.9)), ('M_WhiteBox', (.62, .61, .58), dict(Rough=.55, MacroLo=.5, Tile=.25))): inst(n, fm, q, dict(Tint=t))
     m = Mat('M_ShopFront', two=True); vc = m.e('VertexColor'); n = m.tex('Break', 'rough_plasterbrick_05_disp', m.uv(m.c(.7))); a = m.lerp(m.vp('A', (.62, .58, .50)), m.vp('B', (.30, .045, .035)), m.sat(m.mul(m.sub((vc, 'R'), .55), m.c(30)))); a = m.lerp(a, m.vp('C', (.03, .12, .20)), m.sat(m.mul(m.sub((vc, 'G'), .72), m.c(30)))); m.out(m.mul(a, m.lerp(.6, 1.15, (n, 'R'))), 'BASE_COLOR'); m.out(m.c(.6), 'ROUGHNESS'); m.done()
@@ -107,6 +107,23 @@ if 'wear' in STEPS:      # everyday clothes from blender/streetwear.py
             i = ue.load_asset(p)
             if i: MEL.set_material_instance_vector_parameter_value(i, 'Basecolor Global Multiply Post-Bake', ue.LinearColor(.90, .97, .98, 1)); MEL.update_material_instance(i); EAL.save_loaded_asset(i, False)
             else: log('NO SKIN', p)
+if 'trim' in STEPS:      # cuts away the skin that lies under tops and trousers, so it can never show through; hands, neck, ankles and feet stay
+    AU, QU, ED, LI = ue.GeometryScript_AssetUtils, ue.GeometryScript_MeshQueries, ue.GeometryScript_MeshEdits, ue.GeometryScript_List; V = ue.Vector
+    for w, c in MEN.items():
+        if 'cloth' not in c: continue
+        sk = ue.load_asset(f'/Game/People/Built/MH_Man{w}/Body/SKM_MH_Man{w}_BodyMesh'); W = json.load(open(f'{ROOT}/people/walk{w}.json')); J = {n: V(*W['ref'][i][:3]) for i, n in enumerate(W['names'])}; top = J['neck_01'].z - 5.5; low = 26.0
+        def hidden(p):
+            if not low < p.z < top: return False
+            s_ = 'l' if (p.x > 0) == (J['hand_l'].x > 0) else 'r'; a, b = J['lowerarm_' + s_], J['hand_' + s_]; d = b.subtract(a); t = p.subtract(a).dot(d) / d.dot(d); return not (t > .74 and p.subtract(b).length() < 32)
+        for lod in range(4):
+            l_ = ue.GeometryScriptMeshReadLOD(); l_.set_editor_property('lod_type', ue.GeometryScriptLODType.SOURCE_MODEL); l_.set_editor_property('lod_index', lod); r = AU.copy_mesh_from_skeletal_mesh(sk, ue.DynamicMesh(), ue.GeometryScriptCopyMeshFromAssetOptions(), l_); dm, ok = (r[0], r[1]) if isinstance(r, tuple) else (r, None)
+            if 'SUCCESS' not in str(ok).upper(): log('TRIM', w, 'lod', lod, ok); break
+            n = QU.get_num_triangle_i_ds(dm); kill = []
+            for t in range(n):
+                q = QU.get_triangle_positions(dm, t); q = [x for x in q if isinstance(x, ue.Vector)]
+                if len(q) == 3 and all(hidden(x) for x in q): kill.append(t)
+            r = ED.delete_triangles_from_mesh(dm, LI.convert_array_to_index_list(kill, ue.GeometryScriptIndexType.TRIANGLE)); wl = ue.GeometryScriptMeshWriteLOD(); wl.set_editor_property('lod_index', lod); r = AU.copy_mesh_to_skeletal_mesh(dm, sk, ue.GeometryScriptCopyMeshToAssetOptions(), wl); log('TRIM', w, 'lod', lod, 'triangles', n, 'removed', len(kill), r[1:] if isinstance(r, tuple) else r)
+        EAL.save_loaded_asset(sk, False)
 if 'mesh' in STEPS:
     o = ue.FbxImportUI(); o.set_editor_property('import_mesh', True); o.set_editor_property('import_as_skeletal', False); o.set_editor_property('import_materials', False); o.set_editor_property('import_textures', False); o.set_editor_property('mesh_type_to_import', ue.FBXImportType.FBXIT_STATIC_MESH)
     d = o.static_mesh_import_data; d.set_editor_property('combine_meshes', True); d.set_editor_property('vertex_color_import_option', ue.VertexColorImportOption.REPLACE); d.set_editor_property('generate_lightmap_u_vs', False); d.set_editor_property('auto_generate_collision', False); d.set_editor_property('normal_import_method', ue.FBXNormalImportMethod.FBXNIM_IMPORT_NORMALS)
@@ -164,6 +181,10 @@ if 'level' in STEPS:
     for a, t in WALK:
         b = next(c for c in a.get_components_by_class(ue.SkeletalMeshComponent) if c.get_name() == 'Body'); tk = ls.add_possessable(b).add_track(ue.MovieSceneSkeletalAnimationTrack); r_ = ls.get_tick_resolution()
         for i_ in range(len(CAMS)): x = tk.add_section(); x.set_range(i_, i_ + (1 if i_ < len(CAMS) - 1 else 2)); pr = x.get_editor_property('params'); pr.set_editor_property('animation', WL); pr.set_editor_property('start_frame_offset', ue.FrameNumber(int(t * r_.numerator / r_.denominator))); x.set_editor_property('params', pr)
+    go = f(ue.MoviePipelineGameOverrideSetting)
+    try: go.set_editor_property('texture_streaming', ue.MoviePipelineTextureStreamingMethod.NONE)      # keep streaming on: with twelve MetaHumans fully loaded the 16 GB run out
+    except Exception as ex: log('STREAMING', ex, [x for x in dir(ue.MoviePipelineTextureStreamingMethod) if x.isupper()])
+    [f(ue.MoviePipelineConsoleVariableSetting).add_or_update_console_variable(k_, float(v_)) for k_, v_ in (('r.Streaming.PoolSize', 2500), ('r.Streaming.FullyLoadUsedTextures', 0))]
     f(ue.MoviePipelineConsoleVariableSetting).add_or_update_console_variable('r.HairStrands.Simulation', 0.0)      # still picture: the hair keeps its combed shape
     LES.save_current_level(); EAL.save_directory('/Game/Cine', False, True); log('ACTORS', len(EAS.get_all_level_actors()))
 log('PLACE DONE')

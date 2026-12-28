@@ -35,7 +35,7 @@
   "photos": "Wikimedia Commons: Place-ON Casablanca.jpg (Radouane, public domain); P1020171, Q7Y1162, P1020157 (mustapha ennaimi, CC BY 2.0)",
   "vshift": 4.11,
   "cirrus": true,
-  "fog": 0.03,
+  "fog": 0.021,
   "lux": 95000,
   "sky": 1.0,
   "ev": 13.45,
@@ -69,8 +69,8 @@
     45
    ]
   ],
-  "mie": 0.009,
-  "temp": 6700.0,
+  "mie": 0.007,
+  "temp": 7300.0,
   "tile": 9.0,
   "skylum": [
    1.75,
@@ -83,7 +83,7 @@
    720,
    730
   ],
-  "contrast": 1.08,
+  "contrast": 1.17,
   "fill": [
    [
     [
