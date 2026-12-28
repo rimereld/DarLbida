@@ -7,6 +7,7 @@ def log(*a): ue.log('MHT: '+' '.join(map(str,a)))
 L=ue.EditorAssetLibrary; sub=ue.get_editor_subsystem(ue.MetaHumanCharacterEditorSubsystem)
 G='/MetaHumanCharacter/Optional/Grooms/Bindings/'
 GROOMS={'Hair':('Hair',C['hair'],0),'Beard':('Beards',C['beard'],0),'Mustache':('Mustaches',C['mustache'],0),'Eyebrows':('Eyebrows',C['brows'],0),'Eyelashes':('Eyelashes','WI_Eyelashes_S_Thin',0),'Peachfuzz':('Peachfuzz','WI_Peachfuzz_M_Thin',0)}      # colours are set on the built materials by ue_mh_export.py
+GROOMS={k:v for k,v in GROOMS.items() if v[1]}; EMPTY=[k for k in ('Hair','Beard','Mustache') if k not in GROOMS]
 def find(n):
     r=[str(a.package_name) for a in ue.AssetRegistryHelpers.get_asset_registry().get_assets_by_path('/MetaHumanCharacter/Optional/Grooms/Bindings',True) if str(a.asset_name)==n]; return r[0] if r else None
 if 'look' in STEPS:
@@ -31,6 +32,9 @@ if 'groom' in STEPS:
         except Exception as ex: log(slot,f,'EXC',ex)
     try: inst.set_single_slot_selection('Outfits',ue.MetaHumanPaletteItemKey())      # no T-shirt: the djellaba is made in Blender
     except Exception as ex: log('outfit',ex)
+    for slot in EMPTY:
+        try: inst.set_single_slot_selection(slot,ue.MetaHumanPaletteItemKey())
+        except Exception as ex: log(slot,'empty',ex)
     log('slots',[(str(d.selection.slot_name),str(d.selection.selected_item)[-90:]) for d in inst.get_slot_selection_data()])
     sub.assemble_for_preview(character=c)
     for slot,(k,w) in keys.items():

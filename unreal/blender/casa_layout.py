@@ -10,7 +10,6 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); PLACE = s
 P = json.load(open(ROOT + '/scripts/places.json'))[PLACE]; D = json.load(open(ROOT + '/../src/realcasa/casablanca.json')); OUT = f'{ROOT}/kit/places/{PLACE}'; os.makedirs(OUT, exist_ok=True)
 CX, CZ = P['center']; R = P['radius']; KERB, SHOP, FLOOR = .16, 4.2, 3.2
 def pts(a): a = np.array(a, float).reshape(-1, 2) / 10; return np.stack([a[:, 0] - CX, CZ - a[:, 1]], 1)
-def area(p): x, y = p[:, 0], p[:, 1]; return .5 * float(np.sum(x * np.roll(y, -1) - np.roll(x, -1) * y))
 def clip(p, r=R):
     for ax, sg in ((0, 1), (0, -1), (1, 1), (1, -1)):
         q = []
@@ -23,30 +22,7 @@ def clip(p, r=R):
     return p
 def clean(p):
     p = np.array([a for a, b in zip(p, np.roll(p, 1, 0)) if np.hypot(*(a - b)) > .03]); return p if len(p) > 2 and abs(area(p)) > .5 else None
-class Buf:
-    def __init__(s): s.v, s.f, s.uv, s.c = [], [], [], []
-    def poly(s, co, uv, c=(1, 0, .5)): n = len(s.v); s.v += [tuple(x) for x in co]; s.f.append(tuple(range(n, n + len(co)))); s.uv += [tuple(x) for x in uv]; s.c += [(*c, 1)] * len(co)
-    def flat(s, rings, z, c=(1, 0, .5)):
-        al = np.concatenate(rings)
-        for t in tessellate_polygon([[Vector((*q, 0)) for q in r] for r in rings]):
-            q = al[list(t)]
-            if area(q) < 0: q = q[::-1]
-            s.poly([(*a, z) for a in q], q, c)
-    def wall(s, p, z0, z1, c=(1, 0, .5), u0=0.):      # p counter-clockwise, faces outwards
-        u = u0
-        for a, b in zip(p, np.roll(p, -1, 0)):
-            l = np.hypot(*(b - a)); s.poly([(*a, z0), (*b, z0), (*b, z1), (*a, z1)], [(u, z0), (u + l, z0), (u + l, z1), (u, z1)], c); u += l
-    def strip(s, l, w, z, c=(1, 0, .5), off=0.):
-        l = np.asarray(l); t = np.gradient(l, axis=0); t /= np.maximum(np.hypot(t[:, 0], t[:, 1]), 1e-6)[:, None]; n = np.stack([-t[:, 1], t[:, 0]], 1); a, b = l + n * (off - w / 2), l + n * (off + w / 2); u = np.r_[0, np.cumsum(np.hypot(*np.diff(l, axis=0).T))]
-        for i in range(len(l) - 1): s.poly([(*a[i], z), (*a[i + 1], z), (*b[i + 1], z), (*b[i], z)], [(u[i], 0), (u[i + 1], 0), (u[i + 1], w), (u[i], w)], c)
-def offset(p, d):      # inwards for a counter-clockwise ring
-    e = np.roll(p, -1, 0) - p; e /= np.hypot(e[:, 0], e[:, 1])[:, None]; n = np.stack([-e[:, 1], e[:, 0]], 1); m = n + np.roll(n, 1, 0); k = np.maximum((m * n).sum(1), .35); return p + m * (d / k)[:, None]
-meshes, info = {}, {}
-def emit(name, b, mat):
-    if not b.f: return
-    me = bpy.data.meshes.new(name); me.from_pydata(b.v, [], b.f); me.uv_layers.new(name='UVMap').data.foreach_set('uv', np.array(b.uv, 'f').ravel()); a = me.color_attributes.new('Col', 'FLOAT_COLOR', 'CORNER'); a.data.foreach_set('color', np.array(b.c, 'f').ravel()); me.color_attributes.active_color = a
-    o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); meshes[name] = (o, mat)
-bpy.ops.wm.read_factory_settings(use_empty=True)
+exec(open(f'{ROOT}/blender/place_lib.py').read())
 rnd = random.Random(36)
 
 b = Buf(); g = np.linspace(-R - 40, R + 40, 13)      # asphalt under everything
@@ -54,18 +30,19 @@ for i in range(12):
     for j in range(12): q = [(g[i], g[j]), (g[i + 1], g[j]), (g[i + 1], g[j + 1]), (g[i], g[j + 1])]; b.poly([(*a, 0) for a in q], q)
 emit('Road', b, 'M_Asphalt')
 top, kerb = Buf(), Buf()
-def cut(rings):      # roads the map lacks, listed in places.json as ground points [metres right of the photo camera, metres ahead]
+def cut(rings, fill=()):      # roads the map lacks, listed in places.json as ground points [metres right of the photo camera, metres ahead]
     if 'cut' not in P: return rings
-    import subprocess, shutil; h, (ex, ez) = P['photo']['heading'], P['photo']['eye']; f = np.array([math.sin(h), math.cos(h)]); s = np.array([f[1], -f[0]]); e = np.array([ex - CX, CZ - ez]); C = [(e + f * d + s * r_).tolist() for r_, d in P['cut']]
-    env = {k: v for k, v in os.environ.items() if not k.startswith('PYTHON')}; env['PYTHONPATH'] = ROOT + '/.pydeps'; return json.loads(subprocess.run([shutil.which('python3', path=env['PATH']), ROOT + '/scripts/cut_roads.py'], input=json.dumps(dict(rings=rings, cut=C)), capture_output=True, text=True, check=True, env=env).stdout)
+    import subprocess, shutil; h, (ex, ez) = P['photo']['heading'], P['photo']['eye']; f = np.array([math.sin(h), math.cos(h)]); s = np.array([f[1], -f[0]]); e = np.array([ex - CX, CZ - ez]); loc = lambda q: [(e + f * d + s * r_).tolist() for r_, d in q]; C = [loc(q) for q in [P['cut']] + P.get('cuts', [])]; fill = [loc(q) for q in fill]
+    env = {k: v for k, v in os.environ.items() if not k.startswith('PYTHON')}; env['PYTHONPATH'] = ROOT + '/.pydeps'; return json.loads(subprocess.run([shutil.which('python3', path=env['PATH']), ROOT + '/scripts/cut_roads.py'], input=json.dumps(dict(rings=rings, cut=C, fill=fill)), capture_output=True, text=True, check=True, env=env).stdout)
 ISL = [[r.tolist() for r in [clip(pts(i[0]))] + [clip(pts(h)) for h in i[1:]] if r is not None] for i in D['islands'] if clip(pts(i[0])) is not None]
 pk = lambda a: a if isinstance(a[0], list) else [a]
 PARK = [[r.tolist()] for q in D['parks'] for r in [clip(pts(pk(q)[0]))] if r is not None]
-for isl in cut(ISL):
+PAVED = []      # for the check that nothing stands in the road
+for isl in cut(ISL, P.get('fill', [])):
     ring = np.array(isl[0])
     if ring is None or (ring := clean(ring)) is None: continue
     ring = ring if area(ring) > 0 else ring[::-1]; holes = [clean(np.array(h)) for h in isl[1:]]; holes = [h for h in holes if h is not None]; holes = [h if area(h) < 0 else h[::-1] for h in holes]
-    top.flat([offset(ring, .2)] + [offset(h, .2) for h in holes], KERB)
+    PAVED.append([ring] + holes); top.flat([offset(ring, .2)] + [offset(h, .2) for h in holes], KERB)
     for r in [ring] + holes:      # kerb stones about a metre long, painted red and white on the busy corners
         ri = offset(r, .2); kerb.wall(r, 0, KERB, (1, 0, .5)); u = 0
         for a, c, ai, ci in zip(r, np.roll(r, -1, 0), ri, np.roll(ri, -1, 0)): l = np.hypot(*(c - a)); kerb.poly([(*a, KERB), (*c, KERB), (*ci, KERB), (*ai, KERB)], [(u, 0), (u + l, 0), (u + l, .2), (u, .2)]); u += l
@@ -106,9 +83,8 @@ for i, q in enumerate(D['buildings']):
     if p is None or SKIP(i, q, p): continue
     p = p if area(p) > 0 else p[::-1]; st = dict(floors=q[0], kind='medina' if q[0] <= 3 else 'deco'); st.update(STYLE.get(i, {})); building(p, i, **st); real += q[2]; keep.append(dict(id=i, real=bool(q[2]), **st))
 facades_done()
+if 'CHECK' in globals(): CHECK()
 tr = pts(D['trees']); tr = tr[np.abs(tr).max(1) < R]
-for n, (o, m) in meshes.items():
-    bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
-    bpy.ops.export_scene.fbx(filepath=f'{OUT}/{n}.fbx', use_selection=True, apply_unit_scale=True, apply_scale_options='FBX_SCALE_UNITS', axis_forward='-Y', axis_up='Z', mesh_smooth_type='FACE', colors_type='LINEAR', bake_anim=False)
-json.dump(dict(meshes={n: m for n, (o, m) in meshes.items()}, props=globals().get('PROPS', []), trees=np.round(tr, 2).tolist(), buildings=keep), open(OUT + '/layout.json', 'w'))
+export()
+json.dump(dict(meshes={n: m for n, (o, m) in meshes.items()}, props=globals().get('PROPS', []), people=globals().get('PEOPLE', []), trees=np.round(tr, 2).tolist(), buildings=keep, paved=[[np.round(r, 2).tolist() for r in q] for q in PAVED]), open(OUT + '/layout.json', 'w'))
 print('PLACE DONE', PLACE, 'buildings', len(keep), 'real', real, 'trees', len(tr), {n: len(o.data.polygons) for n, (o, m) in meshes.items()})

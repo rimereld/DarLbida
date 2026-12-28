@@ -1,0 +1,10 @@
+{
+ "note": "Invented shop names for signs, in Darija and French. mimi checks these. [text on the sign, meaning, kind of shop]",
+ "mall": ["LKORA MALL", "لكورة مول"],
+ "shops": [
+  ["ZWINA", "pretty (f.)", "beauty"], ["زوينة", "pretty (f.)", "beauty"], ["SEBBAT", "shoes", "shoes"], ["صباط", "shoes", "shoes"], ["HWAYEJ", "clothes", "clothes"], ["حوايج", "clothes", "clothes"],
+  ["BNIN", "tasty", "food"], ["بنين", "tasty", "food"], ["QAHWA W ATAY", "coffee and tea", "food"], ["قهوة و أتاي", "coffee and tea", "food"], ["KTABI", "my book", "books"], ["DAR W KOZINA", "home and kitchen", "home"],
+  ["L3ABI", "my toys", "toys"], ["RIHA ZWINA", "nice smell", "beauty"], ["CASA CHIC", "Casa chic", "clothes"], ["KSWA", "outfit", "clothes"], ["LMRAYA", "the mirror", "beauty"], ["TILIFOUN", "telephone", "tech"],
+  ["NDADER", "glasses", "tech"], ["LMAGANA", "the watch", "tech"], ["DHEB", "gold", "jewels"], ["LA BOUTIQUE DYALI", "my shop", "clothes"], ["SPORT W SAFI", "sport, that's it", "shoes"], ["HLIWAT", "sweets", "food"], ["BIT NNA3S", "bedroom", "home"], ["LE PETIT DERB", "the little neighbourhood", "home"]
+ ]
+}

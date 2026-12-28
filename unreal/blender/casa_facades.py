@@ -1,25 +1,18 @@
 # Facades with real openings for every building of a place. Executed by casa_layout.py (uses its Buf, emit, offset, KERB).
 FB = {k: Buf() for k in ('Wall', 'Glass', 'Frame', 'Shutter', 'Rail', 'Roof', 'Shop', 'Dark')}
-FM = dict(Wall='M_Plaster_Casa', Glass='M_WindowGlass', Frame='M_FrameWhite', Shutter='M_ShutterPaint', Rail='M_Iron', Roof='M_Plaster_Casa', Shop='M_ShopFront', Dark='M_DarkInside')
-class Side:      # a wall plane: s along the wall, z up, d outwards
-    def __init__(s, a, b): s.a = np.asarray(a, float); s.l = float(np.hypot(*(b - a))); s.t = (b - a) / s.l; s.n = np.array([s.t[1], -s.t[0]])
-    def p(s, x, z, d=0.): q = s.a + s.t * x + s.n * d; return (q[0], q[1], z)
-    def quad(s, B, x0, x1, z0, z1, d=0., c=(1, 0, .5), k=1.): B.poly([s.p(x0, z0, d), s.p(x1, z0, d), s.p(x1, z1, d), s.p(x0, z1, d)], [(x0 * k, z0 * k), (x1 * k, z0 * k), (x1 * k, z1 * k), (x0 * k, z1 * k)], c)
-    def box(s, B, x0, x1, z0, z1, d0, d1, c=(1, 0, .5)):
-        s.quad(B, x0, x1, z0, z1, d1, c); P_ = s.p
-        for q in ([P_(x0, z1, d1), P_(x1, z1, d1), P_(x1, z1, d0), P_(x0, z1, d0)], [P_(x0, z0, d0), P_(x1, z0, d0), P_(x1, z0, d1), P_(x0, z0, d1)], [P_(x0, z0, d0), P_(x0, z0, d1), P_(x0, z1, d1), P_(x0, z1, d0)], [P_(x1, z0, d1), P_(x1, z0, d0), P_(x1, z1, d0), P_(x1, z1, d1)]):
-            e, f = np.subtract(q[1], q[0]), np.subtract(q[3], q[0]); a, b = float(np.linalg.norm(e)), float(np.linalg.norm(f)); B.poly(q, [(x0, z0), (x0 + a, z0), (x0 + a, z0 + b), (x0, z0 + b)], c)
-    def hole(s, B, x0, x1, z0, z1, ox0, ox1, oz0, oz1, dep, c):      # wall cell with an opening and its reveals
-        if ox0 > x0: s.quad(B, x0, ox0, z0, z1, 0, c)
-        if ox1 < x1: s.quad(B, ox1, x1, z0, z1, 0, c)
-        if oz0 > z0: s.quad(B, ox0, ox1, z0, oz0, 0, c)
-        if oz1 < z1: s.quad(B, ox0, ox1, oz1, z1, 0, c)
-        P_ = s.p; u = [(0, 0), (dep, 0), (dep, 1.5), (0, 1.5)]
-        for q in ([P_(ox0, oz0), P_(ox0, oz0, -dep), P_(ox0, oz1, -dep), P_(ox0, oz1)], [P_(ox1, oz0, -dep), P_(ox1, oz0), P_(ox1, oz1), P_(ox1, oz1, -dep)], [P_(ox0, oz0), P_(ox1, oz0), P_(ox1, oz0, -dep), P_(ox0, oz0, -dep)], [P_(ox0, oz1, -dep), P_(ox1, oz1, -dep), P_(ox1, oz1), P_(ox0, oz1)]): B.poly(q, u, c)
+FM = dict(Wall='M_Facade', Glass='M_WindowGlass', Frame='M_FrameWhite', Shutter='M_ShutterPaint', Rail='M_Iron', Roof='M_Facade', Shop='M_ShopFront', Dark='M_DarkInside')
 def window(S, x0, x1, z0, z1, d, r, shut=.35, panes=2):
-    S.quad(FB['Glass'], x0, x1, z0, z1, -d, (1, 0, r.random())); F = FB['Frame']; e = .05; c = (1, 0, r.uniform(.3, .8))
+    S.quad(FB['Glass'], x0, x1, z0, z1, -d, (1, 0, r.random())); F = FB['Frame']; e = .038; c = (1, 0, r.choice((r.uniform(0, .25), r.uniform(.4, .9))))
     for a, b, g, h in ((x0, x1, z0, z0 + e), (x0, x1, z1 - e, z1), (x0, x0 + e, z0, z1), (x1 - e, x1, z0, z1)) + tuple((x0 + (x1 - x0) * k / panes - e / 2, x0 + (x1 - x0) * k / panes + e / 2, z0, z1) for k in range(1, panes)): S.box(F, a, b, g, h, -d, -d + .05, c)
     if r.random() < shut: h = (z1 - z0) * r.choice((.25, .45, .7, 1.)); S.box(FB['Shutter'], x0 + .02, x1 - .02, z1 - h, z1, -d + .03, -d + .08, (1, 0, c[2]))      # roller shutter part way down
+ZONES = [('strip', 3), ('iron', 1), ('plain', 1), ('strip', 2), ('iron', 1), ('plain', 2)]
+def zones(n, off):      # which kind of opening each column of a big block has: the same on every floor
+    out, k = [], off
+    while len(out) < n: z, m = ZONES[k % len(ZONES)]; m = min(m, n - len(out)); out += [(z, i, m) for i in range(m)]; k += 1
+    return out
+def rail_(S, y0, y1, g, d):      # iron railing round a small balcony
+    for q in (0., .87): S.box(FB['Rail'], y0, y1, g + .06 + q, g + .10 + q, d - .04, d); [S.box(FB['Rail'], x, x + .03, g + .06 + q, g + .10 + q, 0, d) for x in (y0, y1 - .03)]
+    for q in np.arange(y0, y1, .12): S.box(FB['Rail'], q, q + .014, g + .08, g + .95, d - .03, d - .012)
 def shop(S, x0, x1, z0, z1, r, tone):
     S.hole(FB['Wall'], x0, x1, z0, z1, x0 + .25, x1 - .25, z0, z1 - .95, .35, (1, 0, tone)); a, b, t = x0 + .25, x1 - .25, z1 - .95
     if r.random() < .4: S.quad(FB['Shutter'], a, b, z0, t, -.3, (1, 0, r.random()))
@@ -44,7 +37,7 @@ def roofjunk(p, z, r, n):      # aerials and dishes
             for g, h_ in zip(ring, ring[1:]): FB['Frame'].poly([bk, g, h_], [(0, 0), (1, 0), (0, 1)], (1, 0, .6)); FB['Frame'].poly([bk, h_, g], [(0, 0), (1, 0), (0, 1)], (1, 0, .6))
             B.wall(np.array([c - e - f, c + e - f, c + e + f, c - e + f]), z, z + 1.0)
 def building(p, seed, floors, kind, ground=4.2, fh=3.2, tone=None, setback=0, sign=None):
-    r = random.Random(seed); tone = r.random() if tone is None else tone; W = FB['Wall']; c = (1, 0, tone); z0, z1 = KERB, KERB + ground; TOP = z1 + (floors - 1) * fh; bay0 = dict(medina=3.6, deco=3.1, hr=3.3).get(kind, 3.2); bal = r.random(); par = r.uniform(.7, 1.1); rail = r.random() < .5
+    r = random.Random(seed); tone = r.random() if tone is None else tone; W = FB['Wall']; c = (1, 0, tone); z0, z1 = KERB, KERB + ground; TOP = z1 + (floors - 1) * fh; bay0 = dict(medina=3.6, deco=3.1, hr=3.0, grid=2.3).get(kind, 3.2); bal = r.random(); par = r.uniform(.7, 1.1); rail = r.random() < .5
     for a, b in zip(p, np.roll(p, -1, 0)):
         S = Side(a, b)
         if S.l < 1.6: S.quad(W, 0, S.l, 0, TOP + par, 0, c); continue
@@ -57,10 +50,33 @@ def building(p, seed, floors, kind, ground=4.2, fh=3.2, tone=None, setback=0, si
             else: shop(S, x0, x1, z0, z1, r, tone)
         for f in range(1, floors):
             g0, g1 = z1 + (f - 1) * fh, z1 + f * fh
-            if kind == 'hr':      # streamlined bands: deep strips of window behind solid white balcony fronts
-                S.box(W, 0, S.l, g0 - .12, g0 + .92, 0, .55 if f < floors - 2 else .05, c); S.quad(W, 0, S.l, g0 + .92, g0 + 1.02, 0, c)
+            if kind == 'grid':      # older office block: long window bands between piers
+                S.quad(W, 0, S.l, g0, g0 + .95, 0, c); S.quad(W, 0, S.l, g0 + 2.35, g1, 0, c); S.box(W, 0, S.l, g0 + 2.35, g0 + 2.47, 0, .22, c); S.box(W, 0, S.l, g0 + .85, g0 + .95, 0, .10, c)
                 for k in range(n):
-                    x0, x1 = k * w, (k + 1) * w; m = r.uniform(.28, .5); S.hole(W, x0, x1, g0 + 1.0, g1, x0 + m, x1 - .3, g0 + 1.0, g1 - .42, .5, c); window(S, x0 + m, x1 - .3, g0 + 1.0, g1 - .42, .48, r, .3, 3); life(S, x0, x1, g0, g1, f < floors - 2, r)
+                    x0, x1 = k * w, (k + 1) * w; pier = .42 if k % 4 == 0 else .10; S.hole(W, x0, x1, g0 + .95, g0 + 2.35, x0 + pier, x1 - .06, g0 + .95, g0 + 2.35, .32, c); window(S, x0 + pier, x1 - .06, g0 + .95, g0 + 2.35, .3, r, .5, 3)
+                    if k % 4 == 0: S.box(W, x0, x0 + .36, g0, g1, 0, .16, c)
+                    if r.random() < .12: x = x0 + pier + .2; S.box(FB['Frame'], x, x + .8, g0 + .3, g0 + .84, 0, .32, (1, 0, .8)); S.quad(FB['Dark'], x + .1, x + .52, g0 + .36, g0 + .78, .325)
+                continue
+            if kind == 'hr':      # streamlined block of the 1950s: runs of deep balconies with solid white fronts, small iron balconies and plain windows in between
+                ZN_ = zones(n, seed); last = f >= floors - 2
+                if last: S.box(W, -.1, S.l + .1, g0 - .16, g0 + .10, 0, .75 if f == floors - 2 else .3, c)
+                for k in range(n):
+                    x0, x1 = k * w, (k + 1) * w; zn, i, m_ = ZN_[k]; mm = (x0 + x1) / 2
+                    if zn == 'strip':
+                        S.hole(W, x0, x1, g0, g1, x0 + .16, x1 - .16, g0 + .05, g1 - .46, .42, c); window(S, x0 + .16, x1 - .16, g0 + .05, g1 - .46, .40, r, .55, 4 if r.random() < .5 else 2); d = .85 if not last else .5
+                        if i == 0:
+                            xe = x0 + m_ * w; S.box(W, x0 + .06, xe - .06, g0 - .14, g0 + .02, 0, d, c); S.box(W, x0 + .06, xe - .06, g0 + .02, g0 + .92, d - .12, d, c); S.box(W, x0 + .06, x0 + .18, g0 + .02, g0 + .92, 0, d - .12, c); S.box(W, xe - .18, xe - .06, g0 + .02, g0 + .92, 0, d - .12, c); S.box(FB['Rail'], x0 + .1, xe - .1, g0 + 1.02, g0 + 1.05, d - .08, d - .05); [S.box(FB['Rail'], q, q + .02, g0 + .92, g0 + 1.03, d - .08, d - .05) for q in np.arange(x0 + .1, xe - .1, 1.1)]
+                        k_ = r.random()
+                        if k_ < .10: S.box(W, x0 + .06, x0 + .14, g0 + .92, g1 - .16, 0, d - .1, c)
+                        elif k_ < .20: S.quad(FB['Glass'], x0 + .1, x1 - .1, g0 + .95, g1 - .2, d - .06, (1, 0, r.random())); [S.box(FB['Frame'], q, q + .04, g0 + .92, g1 - .16, d - .08, d - .03, (1, 0, .5)) for q in np.linspace(x0 + .1, x1 - .14, 4)]      # closed-in balcony
+                        elif k_ < .27: q = [S.p(x0 + .2, g1 - 1.0, d + .25), S.p(x1 - .2, g1 - 1.0, d + .25), S.p(x1 - .2, g1 - .3, .05), S.p(x0 + .2, g1 - .3, .05)]; cc = (r.random() * .54, r.random() * .7, .5); u = [(0, 0), (3, 0), (3, 1), (0, 1)]; FB['Shop'].poly(q, u, cc); FB['Shop'].poly(q[::-1], u, cc)
+                        elif k_ < .36: x = r.uniform(x0 + .3, x1 - 1.2); S.box(FB['Frame'], x, x + .8, g0 + 1.05, g0 + 1.6, d - .3, d - .02, (1, 0, .8)); S.quad(FB['Dark'], x + .1, x + .52, g0 + 1.1, g0 + 1.54, d - .015)
+                        elif k_ < .44: [S.box(FB['Shop'], x0 + .3 + j * .5, x0 + .68 + j * .5, g0 + .5, g0 + 1.02, d + .005, d + .02, (r.random(), r.random(), r.random())) for j in range(r.randint(2, 4))]
+                    elif zn == 'iron':
+                        S.hole(W, x0, x1, g0, g1, mm - .72, mm + .72, g0 + .05, g1 - .55, .3, c); window(S, mm - .72, mm + .72, g0 + .05, g1 - .55, .28, r, .5, 2)
+                        if not last: S.box(W, mm - 1.0, mm + 1.0, g0 - .12, g0 + .04, 0, .7, c); rail_(S, mm - .98, mm + .98, g0, .68)
+                    else:
+                        S.hole(W, x0, x1, g0, g1, mm - .82, mm + .82, g0 + .95, g1 - .55, .26, c); window(S, mm - .82, mm + .82, g0 + .95, g1 - .55, .24, r, .5, 2); S.box(W, mm - .92, mm + .92, g0 + .85, g0 + .95, 0, .12, c)
                 continue
             for k in range(n):
                 x0, x1 = k * w, (k + 1) * w; door = kind != 'medina' and ((k + (f if bal < .3 else 0)) % (2 if bal < .7 else 3) == 0) and S.l > 5
