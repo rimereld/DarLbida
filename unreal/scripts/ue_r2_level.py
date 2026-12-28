@@ -13,7 +13,18 @@ def put(mesh, loc, rz=0, s=1, mat=None, label=None):
     return a
 for p in K['layout']:
     if not p['mesh'].startswith('SM_Man'): put(p['mesh'], p['loc'], p['rz'], p['scale'])
-put('SM_Man_StrideA', (-.32, 10.9, .0), 180, 1.0); put('SM_Man_StrideB', (.42, 15.2, .0), 0, 1.0, 'M_Person_Grey'); put('SM_Man_StrideA', (.15, 21.5, .0), 175, .98, 'M_Person_Grey')
+BODIES = []
+def man(loc, rz, drape='A', t=.73, wool='M_Wool_Cream', who='MH_Man1'):      # a MetaHuman frozen at time t of Epic's walk loop, wearing the robe draped for that exact pose
+    rot = ue.Rotator(roll=0, pitch=0, yaw=-rz); a = spawn(ue.load_asset(f'/Game/People/Built/{who}/BP_{who}'), U(*loc), rot, who + '_' + drape, 'R2/People')
+    b = next(c for c in a.get_components_by_class(ue.SkeletalMeshComponent) if c.get_name() == 'Body'); BODIES.append((a, t))
+    for l in a.get_components_by_class(ue.LODSyncComponent): l.set_editor_property('forced_lod', 0)
+    for m, ms in (('SM_Djellaba_' + drape, (wool, 'M_Braid')), ('SM_Babouches_' + drape, ('M_Babouche', 'M_Sole'))):
+        s = spawn(ue.load_asset('/Game/People/Clothes/' + m), U(*loc), rot, m, 'R2/People')
+        for i, x in enumerate(ms): s.static_mesh_component.set_material(i, ue.load_asset('/Game/Materials/' + x))
+    return a
+MEN = json.loads(os.environ.get('R2_MEN', '[[-0.32, 10.9, 0]]'))
+for x, y, rz in MEN: man((x, y, 0), rz)
+if not os.environ.get('R2_MEN'): put('SM_Man_StrideB', (.42, 15.2, .0), 0, 1.0, 'M_Person_Grey'); put('SM_Man_StrideA', (.15, 21.5, .0), 175, .98, 'M_Person_Grey')
 
 # sun: from high on the left, slightly ahead of the camera, so the right wall catches hard light
 SUN = json.loads(os.environ.get('R2_SUN', '[0.52,-0.50,-0.69]'))
@@ -27,7 +38,7 @@ for k, v in dict(fog_density=.05, fog_height_falloff=.05, enable_volumetric_fog=
 pp = spawn(ue.PostProcessVolume, ue.Vector(0, 0, 0), None, 'R2_Grade'); pp.set_editor_property('unbound', True); s = pp.get_editor_property('settings')
 EV = float(os.environ.get('R2_EV', '11.25'))
 for k, v in dict(auto_exposure_method=ue.AutoExposureMethod.AEM_HISTOGRAM, auto_exposure_min_brightness=EV, auto_exposure_max_brightness=EV, auto_exposure_bias=0.0, bloom_intensity=.35, vignette_intensity=.45, film_slope=.86, film_toe=.54, white_temp=6500.0,
-                 color_saturation=ue.Vector4(.88, .88, .88, 1), color_contrast=ue.Vector4(1, 1, 1, 1), lumen_scene_lighting_quality=2.0, lumen_final_gather_quality=2.0, lumen_scene_detail=2.0, ambient_occlusion_intensity=.6, film_grain_intensity=.12, sharpen=.4).items():
+                 color_saturation=ue.Vector4(.88, .88, .88, 1), color_contrast=ue.Vector4(1, 1, 1, 1), lumen_scene_lighting_quality=2.0, lumen_final_gather_quality=2.0, lumen_scene_detail=2.0, ambient_occlusion_intensity=.6, film_grain_intensity=.12, motion_blur_amount=0.0, sharpen=.4).items():
     try: s.set_editor_property(k, v); s.set_editor_property('override_' + k, True)
     except Exception as ex: log('PP', k, ex)
 pp.set_editor_property('settings', s)
@@ -39,9 +50,13 @@ sp.set_editor_property('intensity_units', ue.LightUnits.CANDELAS); sp.set_intens
 P0, P1 = (.6, -1.8, 2.6), (-.6, 3.2, 1.6); rl = spawn(ue.RectLight, U(*P0), aim(P0, P1), 'R2_Fill').light_component; rl.set_mobility(ue.ComponentMobility.MOVABLE)
 rl.set_editor_property('intensity_units', ue.LightUnits.CANDELAS); rl.set_intensity(16000); rl.set_editor_property('source_width', 260); rl.set_editor_property('source_height', 260); rl.set_editor_property('attenuation_radius', 900); rl.set_editor_property('volumetric_scattering_intensity', 0); rl.set_editor_property('use_temperature', True); rl.set_editor_property('temperature', 5800)
 
+# soft bounce on the nearest man's face, like light coming back off the sunlit wall opposite him
+P0, P1 = (1.75, 9.35, 2.25), (-.32, 10.8, 1.6); bl = spawn(ue.RectLight, U(*P0), aim(P0, P1), 'R2_FaceBounce').light_component; bl.set_mobility(ue.ComponentMobility.MOVABLE)
+bl.set_editor_property('intensity_units', ue.LightUnits.CANDELAS); bl.set_intensity(float(os.environ.get('R2_BOUNCE', '15000'))); bl.set_editor_property('source_width', 140); bl.set_editor_property('source_height', 140); bl.set_editor_property('attenuation_radius', 420); bl.set_editor_property('volumetric_scattering_intensity', 0); bl.set_editor_property('use_temperature', True); bl.set_editor_property('temperature', 6300)
+
 # camera bookmark R2: 28 mm on a 36 mm back, 1.30 m high, tilted up 6 degrees and panned right
 PITCH, YAW, FOC = json.loads(os.environ.get('R2_CAM', '[6.1,11.6,28]'))
-cam = spawn(ue.CineCameraActor, U(0, 0, 1.3), ue.Rotator(roll=0, pitch=PITCH, yaw=-90 + YAW), 'R2', 'R2/Camera'); cc = cam.get_cine_camera_component()
+EYE = json.loads(os.environ.get('R2_EYE', '[0,0,1.3]')); cam = spawn(ue.CineCameraActor, U(*EYE), ue.Rotator(roll=0, pitch=PITCH, yaw=-90 + YAW), 'R2', 'R2/Camera'); cc = cam.get_cine_camera_component()
 fb = cc.get_editor_property('filmback'); fb.set_editor_property('sensor_width', 36.0); fb.set_editor_property('sensor_height', 36.0 * 1536 / 2752); cc.set_editor_property('filmback', fb); cc.set_editor_property('current_focal_length', float(FOC)); cc.set_editor_property('current_aperture', 8.0)
 fs = cc.get_editor_property('focus_settings'); fs.set_editor_property('focus_method', ue.CameraFocusMethod.DISABLE); cc.set_editor_property('focus_settings', fs)
 spawn(ue.PlayerStart, U(.6, 1.0, 1.0), ue.Rotator(roll=0, pitch=0, yaw=-90), 'R2_PlayerStart', 'R2/Camera')
@@ -50,9 +65,13 @@ for a in ('/Game/Cine/LS_R2', '/Game/Cine/MRQ_R2'):
     if EAL.does_asset_exist(a): EAL.delete_asset(a)
 ls = AT.create_asset('LS_R2', '/Game/Cine', ue.LevelSequence, ue.LevelSequenceFactoryNew()); ls.set_display_rate(ue.FrameRate(24, 1)); ls.set_playback_start(0); ls.set_playback_end(1)
 bd = ls.add_possessable(cam); cut = ls.add_track(ue.MovieSceneCameraCutTrack).add_section(); cut.set_range(0, 1); cut.set_camera_binding_id(ls.get_binding_id(bd) if hasattr(ls, 'get_binding_id') else ue.MovieSceneSequenceExtensions.get_binding_id(ls, bd))
+WALK = ue.load_asset('/MetaHumanCharacter/Optional/Animation/UEFNAnimPreset/Locomotion/AS_MH_Neutral_Walk_Loop_F')
+for a, t in BODIES:
+    b = next(c for c in a.get_components_by_class(ue.SkeletalMeshComponent) if c.get_name() == 'Body')
+    x = ls.add_possessable(b).add_track(ue.MovieSceneSkeletalAnimationTrack).add_section(); x.set_range(0, 2); r = ls.get_tick_resolution(); pr = x.get_editor_property('params'); pr.set_editor_property('animation', WALK); pr.set_editor_property('start_frame_offset', ue.FrameNumber(int(t * r.numerator / r.denominator))); x.set_editor_property('params', pr)
 q = AT.create_asset('MRQ_R2', '/Game/Cine', ue.MoviePipelinePrimaryConfig, ue.MoviePipelinePrimaryConfigFactory())
 f = lambda c: q.find_or_add_setting_by_class(c)
-f(ue.MoviePipelineDeferredPassBase); f(ue.MoviePipelineImageSequenceOutput_PNG); os_ = f(ue.MoviePipelineOutputSetting); os_.output_directory = ue.DirectoryPath(ROOT + '/renders/ue'); os_.file_name_format = 'R2'; os_.output_resolution = ue.IntPoint(2752, 1536); os_.override_existing_output = True
+f(ue.MoviePipelineDeferredPassBase); f(ue.MoviePipelineImageSequenceOutput_PNG); os_ = f(ue.MoviePipelineOutputSetting); os_.output_directory = ue.DirectoryPath(ROOT + '/renders/ue'); os_.file_name_format = os.environ.get('R2_OUT', 'R2'); os_.output_resolution = ue.IntPoint(2752, 1536); os_.override_existing_output = True
 aa = f(ue.MoviePipelineAntiAliasingSetting); aa.spatial_sample_count = 8; aa.temporal_sample_count = 1; aa.override_anti_aliasing = True; aa.anti_aliasing_method = ue.AntiAliasingMethod.AAM_NONE; aa.engine_warm_up_count = 40; aa.render_warm_up_count = 64; aa.render_warm_up_frames = True
 cv = f(ue.MoviePipelineConsoleVariableSetting)
 for k, v in {'r.Lumen.DiffuseIndirect.Allow': 1, 'r.VolumetricFog.GridPixelSize': 6, 'r.VolumetricFog.GridSizeZ': 160, 'r.Shadow.Virtual.SMRT.RayCountDirectional': 16, 'r.Shadow.Virtual.ResolutionLodBiasDirectional': -1, 'r.Nanite.MaxPixelsPerEdge': 1, 'r.VolumetricFog.HistoryWeight': .95}.items(): cv.add_or_update_console_variable(k, float(v))

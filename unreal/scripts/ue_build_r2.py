@@ -146,6 +146,9 @@ if 'mesh' in ONLY:
         s.get_editor_property('body_setup').set_editor_property('collision_trace_flag', ue.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE); EAL.save_loaded_asset(s)
     b = ue.load_asset('/Game/Kit/SM_Wall_L_Pier').get_bounding_box(); log('PIER BOUNDS', b.min, b.max)
 
+# ---------------------------------------------------------------- people: clothes and fabrics
+if 'people' in ONLY: exec(open(HERE + '/ue_r2_people.py').read())
+
 # ---------------------------------------------------------------- level, light, camera
 if 'level' in ONLY or 'light' in ONLY:
     LES = ue.get_editor_subsystem(ue.LevelEditorSubsystem); EAS = ue.get_editor_subsystem(ue.EditorActorSubsystem); MAP = '/Game/Maps/L_R2'

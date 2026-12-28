@@ -6,6 +6,8 @@
 	"Plugins": [
 		{ "Name": "PythonScriptPlugin", "Enabled": true },
 		{ "Name": "EditorScriptingUtilities", "Enabled": true },
-		{ "Name": "MovieRenderPipeline", "Enabled": true }
+		{ "Name": "MovieRenderPipeline", "Enabled": true },
+		{ "Name": "MetaHumanCharacter", "Enabled": true },
+		{ "Name": "MetaHumanGenerator", "Enabled": true }
 	]
 }
