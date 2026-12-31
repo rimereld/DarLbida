@@ -1,8 +1,4 @@
-node_modules
-dist
-dist-web
-art-raw/
 .DS_Store
-.sync.zip
-src/home/raw/
+.idea/
+node_modules/
 unreal/blender/*.blend1

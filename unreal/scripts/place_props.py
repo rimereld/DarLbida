@@ -35,10 +35,10 @@ for n, f in dict(X_FanPalm='palm', X_ficus='ficus', X_kiosk='kiosk', X_busstop='
 # people: the web game's Rocketbox passers-by (MIT), skinned here in a frame of their recorded walk
 import numpy as np, struct
 from mathutils import Quaternion
-MV = json.load(open(G + '/src/people/moves.json')); BIN = open(G + '/src/people/moves.bin', 'rb').read(); WOMEN = {'ped2', 'ped4', 'ped6', 'ped9', 'ped12'}
+MV = json.load(open(ROOT + '/source/people/moves.json')); BIN = open(ROOT + '/source/people/moves.bin', 'rb').read(); WOMEN = {'ped2', 'ped4', 'ped6', 'ped9', 'ped12'}
 Y2Z = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
 for k in PEDS:
-    f = f'{G}/src/models/ped{k}/model.glb'; raw = open(f, 'rb').read(); n = struct.unpack('<I', raw[12:16])[0]; J = json.loads(raw[20:20 + n]); N = J['nodes']; par = {c: i for i, q in enumerate(N) for c in q.get('children', [])}
+    f = f'{ROOT}/source/models/ped{k}/model.glb'; raw = open(f, 'rb').read(); n = struct.unpack('<I', raw[12:16])[0]; J = json.loads(raw[20:20 + n]); N = J['nodes']; par = {c: i for i, q in enumerate(N) for c in q.get('children', [])}
     cl = [c for c in MV['clips'] if c['state'] == 'walk' and c['sex'] == ('f' if f'ped{k}' in WOMEN else 'm')]; c = cl[k % len(cl)]; nb = len(MV['bones']); fr = int(c['n'] * ((k * .37) % 1)); Q = np.frombuffer(BIN, '<i2', c['n'] * nb * 4, c['quat']).reshape(c['n'], nb, 4)[fr] / 32767; pose = {b: Q[i] for i, b in enumerate(MV['bones'])}
     def loc(i, posed):
         q = N[i]; r = q.get('rotation', [0, 0, 0, 1]); nm = q.get('name', '').replace('mixamorig:', '').replace('mixamorig', '')
@@ -57,16 +57,16 @@ for k in PEDS:
     for v, p in zip(me.vertices, co): v.co = p
     me.update(); z = min(p.z for p in co); mx = sum(co, Vector()) / len(co); out(f'X_ped{k}', [me], Matrix.Rotation(math.pi, 4, 'Z') @ Matrix.Translation((-mx.x, -mx.y, -z)))
 # traffic cars: one mesh per kind with wheels fitted; slot 0 body, 1 tyre, 2 rim
-SZ = json.load(open(G + '/src/traffic/sizes.json'))
+SZ = json.load(open(ROOT + '/source/traffic/sizes.json'))
 for kind in ('hatch', 'sedan', 'taxi', 'van'):
-    obs = {o.name: o for o in load(G + '/src/traffic/cars.glb')}; sz = SZ['hatch' if kind == 'taxi' else kind]; body = bake(obs[kind]); mt = {q: bpy.data.materials.new(q) for q in ('body', 'tyre', 'rim')}; parts = []
+    obs = {o.name: o for o in load(ROOT + '/source/traffic/cars.glb')}; sz = SZ['hatch' if kind == 'taxi' else kind]; body = bake(obs[kind]); mt = {q: bpy.data.materials.new(q) for q in ('body', 'tyre', 'rim')}; parts = []
     body.materials.clear(); body.materials.append(mt['body']); parts.append(body)
     for x in (-1, 1):
         for z in (sz['zf'], sz['zr']):
             for q in ('tyre', 'rim'): me = bake(obs[q]); me.transform(Matrix.Translation((x * (sz['W'] / 2 - .125), -z, .325))); me.materials.clear(); me.materials.append(mt[q]); parts.append(me)
     out('X_' + kind, parts, Matrix.Rotation(math.pi, 4, 'Z'))
 # a plain white box lorry on the van's cab
-obs = {o.name: o for o in load(G + '/src/traffic/cars.glb')}; bpy.context.view_layer.update(); body = bake(obs['van']); bpy.ops.mesh.primitive_cube_add(size=1); cube = bpy.context.object.data.copy(); cube.transform(Matrix.Translation((0, 1.65, 1.75)) @ Matrix.Diagonal((2.15, 4.3, 2.3, 1))); mt = {q: bpy.data.materials.new(q) for q in ('body', 'tyre', 'rim', 'box')}
+obs = {o.name: o for o in load(ROOT + '/source/traffic/cars.glb')}; bpy.context.view_layer.update(); body = bake(obs['van']); bpy.ops.mesh.primitive_cube_add(size=1); cube = bpy.context.object.data.copy(); cube.transform(Matrix.Translation((0, 1.65, 1.75)) @ Matrix.Diagonal((2.15, 4.3, 2.3, 1))); mt = {q: bpy.data.materials.new(q) for q in ('body', 'tyre', 'rim', 'box')}
 for me, q in ((body, 'body'), (cube, 'box')): me.materials.clear(); me.materials.append(mt[q])
 parts = [body, cube]; sz = SZ['van']
 for x in (-1, 1):

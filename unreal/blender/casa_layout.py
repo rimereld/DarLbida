@@ -7,7 +7,7 @@ import numpy as np
 from mathutils import Vector
 from mathutils.geometry import tessellate_polygon
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); PLACE = sys.argv[sys.argv.index('--') + 1]
-P = json.load(open(ROOT + '/scripts/places.json'))[PLACE]; D = json.load(open(ROOT + '/../src/realcasa/casablanca.json')); OUT = f'{ROOT}/kit/places/{PLACE}'; os.makedirs(OUT, exist_ok=True)
+P = json.load(open(ROOT + '/scripts/places.json'))[PLACE]; D = json.load(open(ROOT + '/source/osm/casablanca.json')); OUT = f'{ROOT}/kit/places/{PLACE}'; os.makedirs(OUT, exist_ok=True)
 CX, CZ = P['center']; R = P['radius']; KERB, SHOP, FLOOR = .16, 4.2, 3.2
 def pts(a): a = np.array(a, float).reshape(-1, 2) / 10; return np.stack([a[:, 0] - CX, CZ - a[:, 1]], 1)
 def clip(p, r=R):

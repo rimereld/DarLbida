@@ -1,4 +1,4 @@
-# Sbitar36 photoreal slice (Unreal Engine 5.8)
+# DarLbida in Unreal Engine 5.8: how everything is rebuilt
 
 Milestone 1: R2 medina alley. Open `Sbitar36Slice/Sbitar36Slice.uproject`; the level is `/Game/Maps/L_R2` and the camera bookmark is the actor named `R2`.
 
@@ -42,3 +42,6 @@ Each place is its own level, built at real scale (1 unit = 1 cm, origin = the pl
 4. `scripts/render_place.sh lkora_mall <log>`; `PLACE_VIEW=hall,gallery` on step 3 picks the cameras from `scripts/places.json`.
 
 `blender/cloth_unspike.py -- 8 9` pulls stray points of a draped top back into the cloth (follow with step `wear`).
+
+## Source files
+`source/` holds what the scripts start from: the street map (`osm/`, from OpenStreetMap, rebuilt with `scripts/osm_casa.py`), walking poses (`people/`), background cars (`traffic/`) and background people (`models/`, Microsoft Rocketbox). Street furniture and palms in `scripts/place_props.py` come from bought models that may not be published, so they are shared outside GitHub.

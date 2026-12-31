@@ -1,6 +1,6 @@
 # generated: rebuilt by the scripts (see README.md)
-textures/
-kit/
+/textures/
+/kit/
 blender/*.blend1
 blender/r2_kit.blend
 Sbitar36Slice/Content/
@@ -9,7 +9,7 @@ Sbitar36Slice/Intermediate/
 Sbitar36Slice/Saved/
 Sbitar36Slice/Binaries/
 renders/ue/
-people/
+/people/
 .pydeps/
 references/*
 !references/R2.png
