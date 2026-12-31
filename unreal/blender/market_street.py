@@ -15,8 +15,8 @@ def big(B, g_, z, cell=60.):
                 if q.geom_type == 'Polygon' and q.area > .03: q = shapely.geometry.polygon.orient(q); B.flat([np.array(q.exterior.coords)[:-1]] + [np.array(h.coords)[:-1] for h in q.interiors], z)
 GR, GP, GB, KB, FAR, RL = [Buf() for _ in range(6)]; land = REG.difference(unary_union([RO_, BED, FOOT.buffer(-.1)])); big(GR, RO_, -.14); big(GP, land, 0); big(GB, BED, .0); big(FAR, sbox(-700, -700, 700, 700).difference(REG), -.02, 200.)
 for q in rings(RO_):
-    for h in [q.exterior, *q.interiors]:
-        r = np.array(h.coords)[:-1]; r = r if area(r) > 0 else r[::-1]; inner = h is not q.exterior; u = 0
+    for h_, h in enumerate([q.exterior, *q.interiors]):
+        r = np.array(h.coords)[:-1]; r = r if area(r) > 0 else r[::-1]; inner = h_ > 0; u = 0
         for a, b in zip(r, np.roll(r, -1, 0)):
             l = np.hypot(*(b - a))
             if l > .03: S = Side(b, a) if not inner else Side(a, b); KB.poly([S.p(0, -.14, 0), S.p(l, -.14, 0), S.p(l, .012, 0), S.p(0, .012, 0)], [(u, 0), (u + l, 0), (u + l, .15), (u, .15)]); KB.poly([S.p(0, .012, 0), S.p(l, .012, 0), S.p(l, .012, -.25), S.p(0, .012, -.25)], [(u, .2), (u + l, .2), (u + l, .45), (u, .45)])

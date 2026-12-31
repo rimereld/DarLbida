@@ -19,7 +19,7 @@ for si, S in enumerate(IN_):
         for x, sg in ((a, 1), (b, -1)):      # half pillars, brackets in three steps
             q = sorted((x, x + sg * p)); S.quad(W, *q, 1.42, 3.95, .03, c); S.quad(DADO, *q, 0, 1.42, .045, (1, 0, 1)); S.quad(PEEL, *q, 1.40, 1.46, .05, (1, 0, .2)); T = Side(S.p(x + sg * p, 0, .03)[:2], S.p(x + sg * p, 0, -.72)[:2]) if sg > 0 else Side(S.p(x + sg * p, 0, -.72)[:2], S.p(x + sg * p, 0, .03)[:2]); T.quad(W, 0, .75, 1.42, 3.95, 0, c); T.quad(DADO, 0, .75, 0, 1.42, .012, (1, 0, 1))
             for k in range(4): q = sorted((x, x + sg * (p + .09 + .11 * k))); S.box(W, *q, 3.38 + .15 * k, 3.53 + .15 * k, -.72, .03, c)
-        q = [S.p(a, 3.95, .0), S.p(a, 3.95, -.72), S.p(b, 3.95, -.72), S.p(b, 3.95, 0)]; W.poly(q, [(0, 0), (.7, 0), (.7, 4), (0, 4)], c); K_ = Side(S.p(b, 0, -.72)[:2], S.p(a, 0, -.72)[:2]); K_.quad(W, 0, w, 3.95, 5, 0, c); peel(S, a + .3, b - .3, 4.2, 6.3, int(g.integers(0, 3)), .036)
+        q = [S.p(a, 3.95, .0), S.p(a, 3.95, -.72), S.p(b, 3.95, -.72), S.p(b, 3.95, 0)]; W.poly(q, [(0, 0), (.7, 0), (.7, 4), (0, 4)], c); K_ = Side(S.p(b, 0, -.72)[:2], S.p(a, 0, -.72)[:2]); K_.quad(W, 0, w, 3.95, 6.3, 0, c); peel(S, a + .3, b - .3, 4.2, 6.3, int(g.integers(0, 3)), .036)
         if gate_: STALLS.append((S, a, b, None)); continue
         I.quad(W, a, b, 0, 5, 0, (1, 0, .7)); k = g.random()
         for x in (a + .5, (a + b) / 2 + .08): x1 = x + (b - a) / 2 - .62; pane(I, DADO, sbox(x + .15, 2.05, x1 - .15, 3.35).buffer(.15), .03, (1, 0, .6))      # old steel shutters folded up against the wall

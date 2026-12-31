@@ -21,8 +21,8 @@ for _ in range(20):      # places where the paving was mended with cement
 blob = unary_union(blobs); pits = [(5.2, 32.0), (11.6, 25.6), (-11.8, 23.6), (-19.5, 27.), (21., 29.5), (30., 33.), (-29.5, 32.), (40., 35.), (-40., 34.)]; pit = unary_union([sbox(x - .75, y - .75, x + .75, y + .75) for x, y in pits])
 big(GR, RO_, -.16); big(GP, pave, -.005); big(GL_, lawn, .02); big(SA, sand, -.3); big(GF, court.difference(unary_union([bands, blob, pit])), 0); big(GS, court.intersection(bands).difference(unary_union([blob, pit])), 0); big(GC, court.intersection(blob).difference(pit), .003); big(GL_, court.intersection(pit), -.03)
 for q in rings(RO_):      # kerbs; red and white along the boulevard in front
-    for h in [q.exterior, *q.interiors]:
-        r = np.array(h.coords)[:-1]; r = r if area(r) > 0 else r[::-1]; inner = h is not q.exterior; u = 0
+    for h_, h in enumerate([q.exterior, *q.interiors]):
+        r = np.array(h.coords)[:-1]; r = r if area(r) > 0 else r[::-1]; inner = h_ > 0; u = 0
         for a, b in zip(r, np.roll(r, -1, 0)):
             l = np.hypot(*(b - a)); m = (a + b) / 2; B = GK if (abs(m[0]) < 95 and 30 < m[1] < 47) else HO
             if l > .03: S = Side(b, a) if not inner else Side(a, b); B.poly([S.p(0, -.16, 0), S.p(l, -.16, 0), S.p(l, .02, 0), S.p(0, .02, 0)], [(u, 0), (u + l, 0), (u + l, .18), (u, .18)]); B.poly([S.p(0, .02, 0), S.p(l, .02, 0), S.p(l, .02, -.28), S.p(0, .02, -.28)], [(u, .2), (u + l, .2), (u + l, .48), (u, .48)])

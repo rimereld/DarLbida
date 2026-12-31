@@ -39,6 +39,15 @@ The white cinema of the corniche, with its round porch, its winding ramp and eig
 |---|---|
 | ![The ticket and popcorn counter](unreal/renders/readme/cinegrama_lobby.jpg) | ![Cars parked under the film posters](unreal/renders/readme/cinegrama_wing.jpg) |
 
+### Marché Central
+The market on Boulevard Mohammed V, with its carved gate, a courtyard full of fruit, vegetable and flower stalls, the round fish hall and the tram street outside. It runs at 54 to 64 frames per second on the same Mac.
+
+![The gate from the tram street](unreal/renders/readme/marche_central_gate.jpg)
+
+| The stalls | The courtyard |
+|---|---|
+| ![Fruit and vegetable stalls](unreal/renders/readme/marche_central_stalls.jpg) | ![The round fish hall](unreal/renders/readme/marche_central_court.jpg) |
+
 ### The medina alley
 The first test of the look: old walls, zellige and the first people.
 
@@ -53,7 +62,7 @@ The first test of the look: old walls, zellige and the first people.
 - [x] Place des Nations Unies
 - [x] Lkora Mall
 - [x] CINEGRAMA
-- [ ] Marché Central
+- [x] Marché Central
 - [ ] Bab Marrakech and the edge of the old medina
 - [ ] The arcades of Boulevard Mohammed V
 - [ ] Rue Felix et Max Guedj, with Simo's flat and the garage

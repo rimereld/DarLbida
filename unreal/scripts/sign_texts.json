@@ -8,5 +8,19 @@
   ["NDADER", "glasses", "tech"], ["LMAGANA", "the watch", "tech"], ["DHEB", "gold", "jewels"], ["LA BOUTIQUE DYALI", "my shop", "clothes"], ["SPORT W SAFI", "sport, that's it", "shoes"], ["HLIWAT", "sweets", "food"], ["BIT NNA3S", "bedroom", "home"], ["LE PETIT DERB", "the little neighbourhood", "home"]
  ],
  "cinema": [["CINEGRAMA", "the cinema's name"], ["LWRAQ D'SINIMA", "cinema tickets"], ["POPCORN", "popcorn"], ["MCHROUB", "drinks"], ["L3ACHA", "dinner"], ["HLIWAT", "sweets"], ["QAHWA", "coffee"]], 
- "films": [["LILA F CASA", "a night in Casa"], ["L'B7AR", "the sea"], ["CHKOUN KLA LCOUSCOUS ?", "who ate the couscous?"], ["EL HANK", "El Hank, the lighthouse district"], ["CORNICHE 200 F SSA3A", "corniche at 200 an hour"], ["7OBB F TRAMWAY", "love on the tramway"], ["DERB LMERRIKH", "Mars street"], ["DAR JEDDI", "my grandfather's house"]]
+ "films": [["LILA F CASA", "a night in Casa"], ["L'B7AR", "the sea"], ["CHKOUN KLA LCOUSCOUS ?", "who ate the couscous?"], ["EL HANK", "El Hank, the lighthouse district"], ["CORNICHE 200 F SSA3A", "corniche at 200 an hour"], ["7OBB F TRAMWAY", "love on the tramway"], ["DERB LMERRIKH", "Mars street"], ["DAR JEDDI", "my grandfather's house"]],
+ "market": [
+  ["KHODRA W LKHIR", "vegetables and plenty"],
+  ["L7OUT D LBARH", "yesterday's fish (a joke)"],
+  ["FROMAGE W ZITOUN", "cheese and olives"],
+  ["LWARD D CASA", "flowers of Casa"],
+  ["QAHWA MARCHE", "market coffee"],
+  ["L3TTAR", "spice seller"],
+  ["DAR LMESWAK", "house of the meswak"],
+  ["LFAKIA", "fruit"],
+  ["CHEZ BA HMAD", "at Ba Hmad's"],
+  ["LKHOBZ SKHOUN", "hot bread"],
+  ["L7EM TRI", "fresh meat"],
+  ["BATATA W MATICHA", "potatoes and tomatoes"]
+ ]
 }

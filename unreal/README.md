@@ -49,5 +49,11 @@ Each place is its own level, built at real scale (1 unit = 1 cm, origin = the pl
 3. `PLACE=cinegrama PLACE_STEPS=tex,cine,mesh,level scripts/ue.sh place`
 4. `scripts/render_place.sh cinegrama <log>`; cameras `photo,porch,lobby,wing` are in `scripts/places.json`.
 
+### Marché Central
+1. `python3 scripts/market_textures.py` (carved plaster, green tiles; once)
+2. `Blender -b -P blender/market.py` (gate, arcades, shops; also runs `market_court.py` and `market_street.py`)
+3. `PLACE=marche_central PLACE_STEPS=tex,market,mesh,level scripts/ue.sh place`
+4. `scripts/render_place.sh marche_central <log>`; cameras `photo,stalls,gate,court` are in `scripts/places.json`.
+
 ## Source files
 `source/` holds what the scripts start from: the street map (`osm/`, from OpenStreetMap, rebuilt with `scripts/osm_casa.py`), walking poses (`people/`), background cars (`traffic/`) and background people (`models/`, Microsoft Rocketbox). Street furniture and palms in `scripts/place_props.py` come from bought models that may not be published, so they are shared outside GitHub.
