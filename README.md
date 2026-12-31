@@ -48,6 +48,15 @@ The market on Boulevard Mohammed V, with its carved gate, a courtyard full of fr
 |---|---|
 | ![Fruit and vegetable stalls](unreal/renders/readme/marche_central_stalls.jpg) | ![The round fish hall](unreal/renders/readme/marche_central_court.jpg) |
 
+### Bab Marrakech
+The stone gate of the old medina with its carved arch, the rampart, and the street market in front of it. It runs at about 50 frames per second in front of the gate on the same Mac.
+
+![Bab Marrakech and its market](unreal/renders/readme/bab_marrakech_gate.jpg)
+
+| The market | Inside the medina |
+|---|---|
+| ![Spices and fruit under parasols](unreal/renders/readme/bab_marrakech_market.jpg) | ![The gate seen from inside](unreal/renders/readme/bab_marrakech_inside.jpg) |
+
 ### The medina alley
 The first test of the look: old walls, zellige and the first people.
 
@@ -63,7 +72,7 @@ The first test of the look: old walls, zellige and the first people.
 - [x] Lkora Mall
 - [x] CINEGRAMA
 - [x] Marché Central
-- [ ] Bab Marrakech and the edge of the old medina
+- [x] Bab Marrakech and the edge of the old medina
 - [ ] The arcades of Boulevard Mohammed V
 - [ ] Rue Felix et Max Guedj, with Simo's flat and the garage
 - [ ] Hassan II Mosque and its esplanade

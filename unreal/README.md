@@ -55,5 +55,11 @@ Each place is its own level, built at real scale (1 unit = 1 cm, origin = the pl
 3. `PLACE=marche_central PLACE_STEPS=tex,market,mesh,level scripts/ue.sh place`
 4. `scripts/render_place.sh marche_central <log>`; cameras `photo,stalls,gate,court` are in `scripts/places.json`.
 
+### Bab Marrakech
+1. `python3 scripts/market_textures.py` and `python3 scripts/gate_textures.py` (stone and carving; once)
+2. `Blender -b -P blender/gate.py` (gate and rampart; also runs `gate_market.py` and `gate_street.py`, and borrows parts of the market scripts)
+3. `PLACE=bab_marrakech PLACE_STEPS=tex,gate,mesh,level scripts/ue.sh place`. Build Marché Central first, its materials are shared.
+4. `scripts/render_place.sh bab_marrakech <log>`; cameras `photo,market,inside,wall` are in `scripts/places.json`.
+
 ## Source files
 `source/` holds what the scripts start from: the street map (`osm/`, from OpenStreetMap, rebuilt with `scripts/osm_casa.py`), walking poses (`people/`), background cars (`traffic/`) and background people (`models/`, Microsoft Rocketbox). Street furniture and palms in `scripts/place_props.py` come from bought models that may not be published, so they are shared outside GitHub.
