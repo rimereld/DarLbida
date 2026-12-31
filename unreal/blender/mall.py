@@ -58,7 +58,7 @@ def sweep(B, ring, prof, c=(1, 0, .5), flip=False):      # profile [(towards the
         v += dv
 ringt = lambda B, ring, z, r, k=6: tube(B, [(*q, z) for q in np.r_[ring, ring[:2]]], r, k)
 # ------------------------------------------------ floors, balconies, rails, planting, columns
-FL, CE, WH, GL, HR, LED, LV, BK, ST = [Buf() for _ in range(9)]; g3 = np.random.default_rng(3)
+FL, CE, WH, GL, HR, LED, LV, BK, ST, HG = [Buf() for _ in range(10)]; g3 = np.random.default_rng(3)
 slab(FL, HALL, 0)
 for k in (1, 2, 3):
     z = Z[k] if k < 3 else TOP; g = HALL.difference(hole[k])
@@ -72,10 +72,11 @@ for k in (1, 2, 3):
             for i in range(0, len(r), 2): p = offset(r, .13)[i]; HR.wall(np.array([p + (-.02, -.02), p + (.02, -.02), p + (.02, .02), p + (-.02, .02)]), z + .2, z + 1.16)
         rr = offset(r, .34); e = np.roll(rr, -1, 0) - rr
         if q.area > 900 and k < 3:      # greenery hanging over the balconies of the two halls
+            sweep(HG, r, [(.33, z - .62), (.40, z - .45), (.40, z + .16), (.33, z + .26), (.20, z + .27)], (.012, .028, .008)); rr = offset(r, .40)
             for i in range(len(rr)):
-                dens = .5 + .5 * math.sin(i * .21 + k) + .4 * math.sin(i * .07)
-                for _ in range(int(max(30, 190 * dens))):
-                    p = rr[i] + e[i] * g3.random(); h = z + .32 - abs(g3.normal(0, .30 + .34 * dens)); n = np.array([-e[i][1], e[i][0]]); n /= np.hypot(*n); o = np.array([*(p + n * g3.uniform(0, .22)), h]); a = g3.uniform(0, 6.28); d = np.array([math.cos(a) * .6, math.sin(a) * .6, -.7]); w = np.array([-math.sin(a), math.cos(a), 0]) * g3.uniform(.03, .055); l = g3.uniform(.12, .27); LV.poly([o, o + d * l * .5 + w, o + d * l, o + d * l * .5 - w], [(0, 0), (1, 0), (1, 1), (0, 1)], (1, 0, float(g3.random() * .6)))
+                dens = max(0, .5 + .5 * math.sin(i * .21 + k) + .4 * math.sin(i * .07))
+                for _ in range(int(150 + 60 * dens)):
+                    p = rr[i] + e[i] * g3.random(); h = z + (g3.uniform(-.68, .36) if g3.random() < .85 else -.5 - abs(g3.normal(0, .35 * dens + .05))); n = np.array([-e[i][1], e[i][0]]); n /= np.hypot(*n); o = np.array([*(p + n * g3.uniform(0, .22)), h]); a = g3.uniform(0, 6.28); d = np.array([math.cos(a) * .6, math.sin(a) * .6, -.7]); w = np.array([-math.sin(a), math.cos(a), 0]) * g3.uniform(.03, .055); l = g3.uniform(.12, .27); LV.poly([o, o + d * l * .5 + w, o + d * l, o + d * l * .5 - w], [(0, 0), (1, 0), (1, 1), (0, 1)], (1, 0, float(g3.random() * .6)))
 for q in rings(hole[3]):      # columns under the balcony edges
     r = seg(q.buffer(1.5).exterior, 8.5)
     for p in r:
@@ -86,7 +87,7 @@ for q in rings(hole[3]):      # columns under the balcony edges
             for S in S4:
                 S.quad(BK, 0, S.l, 0, TOP)
                 for z in Z: S.quad(ST, .2, .9, z + .5, z + 2.0, .012, (.62, .72, .70)); S.quad(ST, .2, .9, z + 2.5, z + 4.2, .012, (.62, .72, .70))
-emit('Floor', FL, 'M_MallFloor'); emit('Ceiling', CE, 'M_MallCeiling'); emit('Balcony', WH, 'M_WhitePaint', .7); emit('RailGlass', GL, 'M_GlassRail'); emit('Handrail', HR, 'M_Steel', .9); emit('LedStrip', LED, 'M_LedPurple'); emit('Hanging', LV, 'M_PalmLeaf'); emit('BlackGlass', BK, 'M_BlackGloss'); emit('DottedPanels', ST, 'M_LitPanel')
+emit('Floor', FL, 'M_MallFloor'); emit('Ceiling', CE, 'M_MallCeiling'); emit('Balcony', WH, 'M_WhitePaint', .7); emit('RailGlass', GL, 'M_GlassRail'); emit('Handrail', HR, 'M_Steel', .9); emit('LedStrip', LED, 'M_LedPurple'); emit('Hanging', LV, 'M_PalmLeaf'); emit('Hedge', HG, 'M_VCMatte'); emit('BlackGlass', BK, 'M_BlackGloss'); emit('DottedPanels', ST, 'M_LitPanel')
 # down-lights in the ceilings
 DL = Buf()
 for k in (1, 2, 3):
@@ -164,6 +165,7 @@ def shoe(S, x, z, d, c, sole, heel, turn=1):      # toe towards the shop front
             w = .030 + .018 * math.sin(math.pi * min(1, .15 + t * .8)); top = .045 + .055 * max(0, (.62 - t)) / .62 if t < .62 else .045 + .012 * (1 - t); lift = heel * max(0, .55 - t) / .55; y = d - .13 + .27 * t; lo, hi = (0, .016) if q[1] < 1 else (.016, top + .012)
             Q.append([S.p(x + w * a, z + lift + lo + (hi - lo) * b, y) for a, b in ((-1, 0), (-1.02, .45), (-.62, .95), (0, 1), (.62, .95), (1.02, .45), (1, 0))])
         grid(GR, Q, B_c); [GR.poly(e, [(0, 0)] * 7, B_c) for e in (Q[0], Q[-1])]
+    GR.poly([S.p(x + .021 * math.cos(h), z + heel * max(0, .55 - (.27 + .17 * math.sin(h))) / .55 + .045 + .055 * (.62 - (.27 + .17 * math.sin(h))) / .62 + .0135, d - .13 + .27 * (.27 + .17 * math.sin(h))) for h in np.linspace(0, 6.28, 11)[:-1]], [(0, 0)] * 10, (.03, .025, .02))      # the opening for the foot
     if heel: S.box(GR, x - .008, x + .008, z, z + heel, d - .128, d - .108, sole)
 def bottle(S, x, z, d, c, r):
     k, w = r.uniform(.10, .22), r.uniform(.022, .042); n = r.choice((4, 12, 12)); turned(S, x, z, d, [(0, 0), (w, .001), (w, k * .72), (w * .45, k * .82), (w * .42, k * .84)], c, n); turned(S, x, z, d, [(w * .55, k * .84), (w * .55, k * 1.08), (0, k * 1.08)], r.choice(((.03, .03, .03), (.65, .5, .22), (.7, .7, .7))), n)
@@ -299,9 +301,14 @@ def lump(B, p, s, col, seed, n=14):      # a noisy boulder or coral head
         for j in range(2 * n): v = r.uniform(.93, 1.07) * (.75 + .45 * math.cos(math.pi * i / n) ** 2); B.poly([V[i][j], V[i + 1][j], V[i + 1][j + 1], V[i][j + 1]], [(j * .12, i * .12), (j * .12, i * .12 + .12), (j * .12 + .12, i * .12 + .12), (j * .12 + .12, i * .12)], tuple(min(1, x * v) for x in col))
 for i in range(70):
     h, rr, z = g3.uniform(0, 6.28), g3.uniform(2.0, 5.6), .7 + abs(g3.normal(0, 1.1)); rr = min(rr, 5.7 - z * .5); s = g3.uniform(.35, 1.1); col = [(.20, .17, .13), (.26, .20, .14), (.42, .14, .12), (.40, .28, .08), (.20, .10, .30), (.12, .26, .20)][g3.choice(6, p=(.4, .25, .1, .1, .07, .08))]; lump(RO, (c[0] + rr * math.cos(h), c[1] + rr * math.sin(h), z), (s, s, s * g3.uniform(.6, 1.5)), col, i, 22)
+from mathutils.bvhtree import BVHTree; ROCK = BVHTree.FromPolygons([tuple(map(float, v)) for v in RO.v], RO.f)
 for i in range(130):      # branching corals and sea fans
-    h, rr, z = g3.uniform(0, 6.28), g3.uniform(3.2, 5.8), g3.uniform(.8, 3.6); b = np.array([c[0] + rr * math.cos(h), c[1] + rr * math.sin(h), z]); col = [(.55, .16, .10), (.60, .38, .10), (.42, .16, .40), (.55, .50, .40), (.16, .34, .22)][g3.integers(5)]
-    for _ in range(9): d = g3.normal(0, .5, 3); d[2] = abs(d[2]) + .5; d /= np.linalg.norm(d); l = g3.uniform(.3, .9); tube(RO, [b, b + d * l * .6, b + d * l + (0, 0, .1)], [.05, .035, .012], 5, col)
+    h, rr, z = g3.uniform(0, 6.28), g3.uniform(3.0, 5.7), .72; hit = ROCK.ray_cast(Vector((c[0] + rr * math.cos(h), c[1] + rr * math.sin(h), 9.)), Vector((0, 0, -1)))[0]; z = max(.72, hit.z - .04) if hit else z; b = np.array([c[0] + rr * math.cos(h), c[1] + rr * math.sin(h), z]); col = [(.55, .16, .10), (.60, .38, .10), (.42, .16, .40), (.55, .50, .40), (.16, .34, .22)][g3.integers(5)]
+    def branch(p, d, l, w, lev):
+        q = p + d * l * .5 + g3.normal(0, .03, 3) * l; e = p + d * l; tip = tuple(min(1, v * (1 + .22 * lev)) for v in col); tube(RO, [p, q, e] + ([e + d * w * .7, e + d * w] if lev == 2 else []), [w, w * .85, w * .72] + ([w * .5, w * .05] if lev == 2 else []), 7, tip)
+        if lev < 2:
+            for _ in range(3 if lev else 2): n_ = d + g3.normal(0, .5, 3); n_[2] = abs(n_[2]) * .7 + .25; branch(e, n_ / np.linalg.norm(n_), l * g3.uniform(.55, .85), w * .72, lev + 1)
+    for _ in range(4): d = g3.normal(0, .45, 3); d[2] = abs(d[2]) + .6; branch(b, d / np.linalg.norm(d), g3.uniform(.2, .42), g3.uniform(.03, .05), 0)
 lathe(RO, c, [(6.6, .72), (0.1, .72)], 48, (.40, .34, .24))
 emit('AquaGlass', AQ, 'M_AquaWater', .8); emit('AquaBand', AB, 'M_WhitePaint', .5); emit('AquaSteel', AS, 'M_Steel', .5); emit('AquaCore', AI, 'M_AquaCore', .8); emit('AquaReef', RO, 'M_Reef', 1.2); emit('AquaRail', RG, 'M_GlassRail', .8)
 def fish(B, p, a, L, col, kind, r, tilt=0.):      # one fish: body along its heading a
@@ -311,11 +318,21 @@ def fish(B, p, a, L, col, kind, r, tilt=0.):      # one fish: body along its hea
         for (x0, w0), (x1, w1) in zip(prof, prof[1:]):
             for sg in (1, -1): th = lambda w: .07 * (1 - w / .7); fl = lambda w: .10 * w * w * 2; q = [T(x0, 0, .05), T(x0, sg * w0, fl(w0)), T(x1, sg * w1, fl(w1)), T(x1, 0, .05)]; B.poly(q, [(0, 0)] * 4, dk); q = [T(x0, 0, -.05), T(x0, sg * w0, fl(w0) - .005), T(x1, sg * w1, fl(w1) - .005), T(x1, 0, -.05)]; B.poly(q, [(0, 0)] * 4, (.6, .6, .58))
         B.poly([T(-.4, -.01, 0), T(-.4, .01, 0), T(-1.1, 0, .03)], [(0, 0)] * 3, dk); return
-    tall, wide = dict(slim=(.13, .07), deep=(.25, .07), shark=(.11, .10))[kind]; xs = np.linspace(.5, -.38, 9); hh = lambda x: math.sin(math.pi * min(1, max(0, (.5 - x) / .95)) ** .62) + .06; bend = lambda x: .05 * math.sin(x * 5 + r)
+    tall, wide = dict(slim=(.13, .07), deep=(.25, .07), shark=(.11, .10))[kind]; xs = .5 - .88 * np.linspace(0, 1, 17) ** 1.25; hh = lambda x: max(0, (.5 - x) / .3) ** .55 if x > .2 else 1 - .86 * ((.2 - x) / .58) ** 1.5; bend = lambda x: .05 * math.sin(x * 5 + r); K = 14
+    def tone(m, x): a = min(1, max(0, (m + .5) / 1.0)); q = tuple(l * (1 - a) + (c_ * (1 - (a - .5) * 2) + k_ * (a - .5) * 2 if a > .5 else c_) * a for l, c_, k_ in zip(lt, col, dk)); return tuple(v * (.55 if kind == 'deep' and (abs(x - .22) < .04 or abs(x + .05) < .035) else 1) for v in q)
+    pt = lambda x, t: T(x, bend(x) + math.cos(t) * wide * hh(x), math.sin(t) * tall * hh(x) * (1 if math.sin(t) > 0 else .85))
     for x0, x1 in zip(xs, xs[1:]):
-        for k in range(8):
-            q0, q1 = k * math.pi / 4, (k + 1) * math.pi / 4; pt = lambda x, t: T(x, bend(x) + math.cos(t) * wide * hh(x), math.sin(t) * tall * hh(x)); m = math.sin((q0 + q1) / 2); B.poly([pt(x0, q0), pt(x1, q0), pt(x1, q1), pt(x0, q1)], [(0, 0)] * 4, dk if m > .5 else lt if m < -.5 else col)
-    b = bend(-.4); B.poly([T(-.36, b, .02), T(-.56, b * 1.6, tall * .95), T(-.47, b * 1.3, 0)], [(0, 0)] * 3, dk); B.poly([T(-.36, b, -.02), T(-.47, b * 1.3, 0), T(-.56, b * 1.6, -tall * .85)], [(0, 0)] * 3, dk); B.poly([T(.12, bend(.1), tall * .9), T(-.12, bend(-.1), tall * (1.9 if kind == 'shark' else 1.35)), T(-.2, bend(-.2), tall * .7)], [(0, 0)] * 3, dk); [B.poly([T(.18, sg * wide * .9, -.02), T(.02, sg * wide * 2.6, -.10), T(.06, sg * wide * .9, -.05)], [(0, 0)] * 3, dk) for sg in (1, -1)]
+        for k in range(K): q0, q1 = k * 2 * math.pi / K, (k + 1) * 2 * math.pi / K; B.poly([pt(x0, q0), pt(x1, q0), pt(x1, q1), pt(x0, q1)], [(0, 0)] * 4, tone(math.sin((q0 + q1) / 2), (x0 + x1) / 2))
+    for sg in (1, -1):      # eyes
+        e = np.array([.36, bend(.36) + sg * wide * hh(.36) * .93, tall * .18]); w = .020 if kind != 'shark' else .010; [B.poly([T(e[0] + a_ * math.cos(h), e[1] + sg * o_, e[2] + a_ * math.sin(h)) for h in np.linspace(0, 6.28, 9)[:-1]], [(0, 0)] * 8, c_) for a_, o_, c_ in ((w * 1.6, .004, (.7, .68, .55)), (w, .007, (.01, .01, .01)))]
+    def fin(P0, P1, P2, P3, c_):      # a curved sheet between two edges
+        U = np.linspace(0, 1, 6); E0, E1 = [[(1 - u) ** 2 * np.array(a) + 2 * u * (1 - u) * np.array(m) + u * u * np.array(b) for u in U] for a, m, b in (P0 + (P1[0],), (P2, P3, P1[1]))]
+        for a, b, d, e in zip(E0, E0[1:], E1[1:], E1): B.poly([T(*a), T(*b), T(*d), T(*e)], [(0, 0)] * 4, c_)
+    b = bend(-.4); kt = 1.9 if kind == 'shark' else 1.35; ft = tuple(v * .7 for v in col)
+    for sg, l in ((1, 1.), (-1, .85)): fin(((-.36, b, sg * .015), (-.45, b * 1.3, sg * tall * .55)), ((-.62, b * 1.7, sg * tall * 1.05 * l), (-.57, b * 1.6, sg * tall * 1.0 * l)), (-.38, b, 0), (-.49, b * 1.4, sg * tall * .25), ft)
+    fin(((.16, bend(.16), tall * .88), (.06, bend(.06), tall * kt)), ((-.14, bend(-.14), tall * kt), (-.20, bend(-.2), tall * .95)), (.12, bend(.1), tall * .8), (-.05, bend(-.05), tall * .85), ft)
+    fin(((-.05, bend(-.05), -tall * .75), (-.12, bend(-.12), -tall * 1.15)), ((-.24, bend(-.24), -tall * 1.05), (-.26, bend(-.26), -tall * .6)), (-.10, bend(-.1), -tall * .65), (-.18, bend(-.18), -tall * .6), ft)
+    for sg in (1, -1): y0 = bend(.18) + sg * wide * .85; fin(((.20, y0, -.02), (.12, y0 + sg * wide * 1.1, -.05)), ((.0, y0 + sg * wide * 1.5, -.10), (-.02, y0 + sg * wide * .9, -.12)), (.17, y0, -.05), (.08, y0 + sg * wide * .4, -.10), ft)
 KINDS = [('slim', (.30, .36, .40), 90, (.35, .6), (3.4, 6.2)), ('deep', (.62, .44, .06), 46, (.25, .45), (3.2, 6.0)), ('deep', (.08, .20, .45), 40, (.3, .5), (3.0, 6.1)), ('slim', (.42, .40, .36), 26, (.7, 1.1), (3.6, 5.9)), ('ray', (.12, .14, .17), 5, (1.1, 1.6), (4.0, 5.4)), ('shark', (.24, .26, .29), 4, (1.5, 1.9), (3.9, 5.2))]
 for j, (kind, col, n, (l0, l1), (r0, r1)) in enumerate(KINDS):      # each school is one mesh around the tank's axis, so a material can swim it round
     FB_ = Buf(); w = 1 if j % 2 else -1; ctr = [(g3.uniform(0, 6.28), g3.uniform(2.6, 8.2)) for _ in range(5)]
@@ -376,10 +393,10 @@ def pieces(new, names, cell, floors=True):
         me = bpy.data.meshes.new('m'); me.from_pydata(np.concatenate(V).tolist(), [], F); me.uv_layers.new(name='UVMap').data.foreach_set('uv', np.concatenate(U).ravel()); a = me.color_attributes.new('Col', 'FLOAT_COLOR', 'CORNER'); a.data.foreach_set('color', np.concatenate(C).ravel()); me.color_attributes.active_color = a; me.polygons.foreach_set('material_index', MI)
         for m_ in ms: me.materials.append(bpy.data.materials.get(m_) or bpy.data.materials.new(m_))
         me.normals_split_custom_set(np.concatenate(N_)); nm = f'{new}_{k[0]}_{k[1]}_{k[2]}'.replace('-', 'n'); o = bpy.data.objects.new(nm, me); bpy.context.scene.collection.objects.link(o); meshes[nm] = (o, '*')
-pieces('Shell', ['Floor', 'Ceiling', 'Balcony', 'ShopTop', 'ShopFascia', 'Drum', 'StarCeiling', 'BlackGlass', 'DottedPanels', 'StoneEdge', 'LedStrip', 'Downlights'], CELL)
-pieces('Shops', ['ShopWalls', 'ShopGoods', 'ShopLights', 'ShopFrames', 'ShopSigns'], CELL); pieces('Esc', ['EscSides', 'EscSteps', 'EscHandrail'], CELL, False); pieces('Roof', ['Roof'], 42., False)
-for n in ('RailGlass', 'ShopGlass', 'EntranceGlass', 'EscGlass', 'SkyGlass', 'Hanging', 'Handrail', 'Mullions'): pieces(n, [n], 28., False)
-EXT = list(dict.fromkeys(globals().get('EXT', []))); CLR = {'ExtDoors'}; pieces('Ext', [n for n in EXT if n not in CLR and n not in ('ExtSea', 'ExtFar')], 70., False); [pieces(n, [n], 1500., False) for n in EXT if n in CLR or n in ('ExtSea', 'ExtFar')]
+pieces('Shell', ['Floor', 'Ceiling', 'Balcony', 'ShopTop', 'ShopFascia', 'Drum', 'StarCeiling', 'BlackGlass', 'DottedPanels', 'Hedge', 'StoneEdge', 'LedStrip', 'Downlights'], CELL)
+pieces('Shops', ['ShopWalls', 'ShopGoods', 'ShopRound', 'ShopLights', 'ShopFrames'], CELL); pieces('Esc', ['EscSides', 'EscSteps', 'EscHandrail'], CELL, False); pieces('Roof', ['Roof'], 42., False)
+for n in ('ShopSigns', 'RailGlass', 'ShopGlass', 'EntranceGlass', 'EscGlass', 'SkyGlass', 'Hanging', 'Handrail', 'Mullions'): pieces(n, [n], 28., False)
+EXT = list(dict.fromkeys(globals().get('EXT', []))); CLR = {'ExtDoors'}; pieces('Ext', [n for n in EXT if n not in CLR and n not in ('ExtSea', 'ExtFar', 'ExtShrubs', 'ExtTotemSign')], 70., False); pieces('ExtShrubs', ['ExtShrubs'], 70., False); pieces('ExtTotemSign', ['ExtTotemSign'], 1500., False); [pieces(n, [n], 1500., False) for n in EXT if n in CLR or n in ('ExtSea', 'ExtFar')]
 for f_ in os.listdir(OUT):
     if f_.endswith('.fbx') and f_[:-4] not in meshes: os.remove(f'{OUT}/{f_}')      # generated files of an earlier run
 export()

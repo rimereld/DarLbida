@@ -139,7 +139,7 @@ if 'mesh' in STEPS:
         for n in NEW[i:i + 40]:
             mat = L['meshes'][n]; s = ue.load_asset(f'{DST}/{n}')
             if not s: log('MISSING MESH', n); continue
-            slots(s, lambda x: x) if mat == '*' else s.set_material(0, ue.load_asset('/Game/Materials/' + mat)); see = mat in CLEAR or (mat == '*' and any(str(x.material_slot_name) in CLEAR for x in s.static_materials)); ns = s.get_editor_property('nanite_settings'); ns.set_editor_property('enabled', not see); SES.set_nanite_settings(s, ns, True); s.get_editor_property('body_setup').set_editor_property('collision_trace_flag', ue.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE); EAL.save_loaded_asset(s); HAVE[n] = SG.get(n)
+            slots(s, lambda x: x) if mat == '*' else s.set_material(0, ue.load_asset('/Game/Materials/' + mat)); see = mat in CLEAR or (mat == '*' and any(str(x.material_slot_name) in CLEAR for x in s.static_materials)); ns = s.get_editor_property('nanite_settings'); see = see or n.startswith(('ShopSigns', 'P_School', 'ExtTotemSign')); ns.set_editor_property('enabled', not see); (mat == 'M_PalmLeaf' or n.startswith(('Hanging', 'AquaReef', 'ExtShrubs'))) and ns.set_editor_property('shape_preservation', ue.NaniteShapePreservation.PRESERVE_AREA); SES.set_nanite_settings(s, ns, True); s.get_editor_property('body_setup').set_editor_property('collision_trace_flag', ue.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE); EAL.save_loaded_asset(s); HAVE[n] = SG.get(n)
         if SG: json.dump(HAVE, open(DONE, 'w'))
         log('IMPORTED', min(i + 40, len(NEW)), 'of', len(NEW)); ue.SystemLibrary.collect_garbage()
 if 'level' in STEPS:
