@@ -1,24 +1,82 @@
 # DarLbida
 
-An open-world game set in Casablanca, made in Unreal Engine 5.8. You play a petit taxi driver whose licence is stolen, in a city built from the real streets.
+**An open-world game set in Casablanca, made in Unreal Engine 5.8.**
 
-![Lkora Mall](unreal/renders/lkora_mall_aquarium.jpg)
+You are Simo, a petit taxi driver whose licence is stolen with forged papers. To get it back you drive, chase, fight and make deals across the real city.
 
-## Where it stands
-Nothing is playable yet. The city comes first.
+![Lkora Mall seen from its forecourt](unreal/renders/readme/lkora_mall_outside.jpg)
 
-| Place | State |
+*Every picture on this page is taken inside the game.*
+
+The game is in **stage 1 of 5**: building the city and its people. Nothing is playable yet.
+
+## Places that are ready
+
+### Place des Nations Unies
+The clock tower, the Globe dome, the old medina wall and Avenue des FAR, at real size. It runs at 34 frames per second on a Mac with an M2 Pro.
+
+![Place des Nations Unies](unreal/renders/readme/nations_unies.jpg)
+
+| The street | The red taxis |
 |---|---|
-| Medina alley | Done |
-| Place des Nations Unies | Done, 34 frames per second |
-| Lkora Mall | Almost finished |
-| CINEGRAMA | Next |
+| ![Two women crossing in front of a red taxi](unreal/renders/readme/nations_unies_street.jpg) | ![Two red petit taxis](unreal/renders/readme/red_taxis.jpg) |
 
-## Start here
-- [How we work as a team](unreal/TEAM.md): roles, branches, rules
+### The medina alley
+The first test of the look: old walls, zellige and the first people.
+
+| The alley | The people |
+|---|---|
+| ![Medina alley](unreal/renders/readme/medina_alley.jpg) | ![Three men in djellabas](unreal/renders/readme/people_medina.jpg) |
+
+## Almost ready
+
+### Lkora Mall
+Three floors, 228 shops and a giant aquarium, by the sea in Ain Diab. The last close-up checks are left.
+
+![The aquarium](unreal/renders/readme/lkora_mall_aquarium.jpg)
+
+| The big hall | The dome |
+|---|---|
+| ![The big hall with escalators](unreal/renders/readme/lkora_mall_hall.jpg) | ![The silver dome](unreal/renders/readme/lkora_mall_dome.jpg) |
+
+## What is left
+
+**Stage 1: the city and its people**
+- [x] Medina alley
+- [x] Place des Nations Unies
+- [ ] Lkora Mall (almost ready)
+- [ ] CINEGRAMA
+- [ ] Marché Central
+- [ ] Bab Marrakech and the edge of the old medina
+- [ ] The arcades of Boulevard Mohammed V
+- [ ] Rue Felix et Max Guedj, with Simo's flat and the garage
+- [ ] Hassan II Mosque and its esplanade
+- [ ] The seven main characters
+
+**Stage 2: a living city**
+- [ ] Walk, run and drive
+- [ ] Traffic, trams and people who move and react
+- [ ] Day, night, rain and city sound
+
+**Stage 3: the first chapter you can play**
+- [ ] Fighting and police
+- [ ] Taxi fares, deliveries and car jobs
+- [ ] Five missions
+- [ ] Phone, map and saving
+
+**Stage 4: the coast**
+- [ ] The seafront and Ain Diab become playable
+- [ ] Street races and favours
+
+**Stage 5: the port**
+- [ ] The harbour and the end of the story
+- [ ] Businesses to buy
+
+## For the team
+- [How we work together](unreal/TEAM.md): roles, branches, rules
 - [How everything is rebuilt](unreal/README.md): tools and steps
 - [Task lists](https://github.com/rimereld/DarLbida/issues)
 
 Levels, people and large models are not in this repository. They are shared separately.
 
-Map data © OpenStreetMap contributors (ODbL).
+Map data © OpenStreetMap contributors (ODbL). Shops and brands in the game are invented.
