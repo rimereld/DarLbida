@@ -5,7 +5,7 @@ os.environ['R2_ONLY'] = 'none'; HERE_ = os.path.dirname(os.path.abspath(__file__
 exec(open(__file__).read())      # helpers only: import, material and instance functions
 PLACE = os.environ['PLACE']; P = json.load(open(HERE + '/places.json'))[PLACE]; KP = f'{ROOT}/kit/places/{PLACE}'; L = json.load(open(KP + '/layout.json')); STEPS = os.environ.get('PLACE_STEPS', 'tex,mat,mesh,level').split(','); DST = '/Game/Places/' + PLACE; TAG = PLACE
 if 'tex' in STEPS:
-    fs = [f for f in sorted(os.listdir(ROOT + '/textures')) if f.startswith(('asphalt_', 'concrete_pavement', 'painted_plaster', 'cirrus', 'yellow_plaster', 'white_plaster_02', 'square_concrete', 'denim', 'cotton_jersey', 'stretch_poplin', 'jogging', 'caban', 'crepe', 'palm_bark', 'mall_', 'leafy_grass')) and not f.endswith('_rough.jpg') and not EAL.does_asset_exist('/Game/Textures/T_' + f[:-4])]
+    fs = [f for f in sorted(os.listdir(ROOT + '/textures')) if f.startswith(('asphalt_', 'concrete_pavement', 'painted_plaster', 'cirrus', 'yellow_plaster', 'white_plaster_02', 'square_concrete', 'denim', 'cotton_jersey', 'stretch_poplin', 'jogging', 'caban', 'crepe', 'palm_bark', 'mall_', 'leafy_grass', 'cine_')) and not f.endswith('_rough.jpg') and not EAL.does_asset_exist('/Game/Textures/T_' + f[:-4])]
     AT.import_asset_tasks([imp(f'{ROOT}/textures/{f}', '/Game/Textures', 'T_' + f[:-4]) for f in fs])
     for f in fs:
         t = ue.load_asset('/Game/Textures/T_' + f[:-4])
@@ -93,8 +93,9 @@ if 'cars' in STEPS:      # the five vehicles from blender/cars.py
     AT.import_asset_tasks([imp(f'{KC}/{n}.fbx', '/Game/Shared', n, fbx_()) for n in I]); SES = ue.get_editor_subsystem(ue.StaticMeshEditorSubsystem)
     for n in I: s = ue.load_asset('/Game/Shared/' + n); slots(s, lambda x: f'M_Body_{n[2:]}_0' if x.startswith('body') else x); ns = s.get_editor_property('nanite_settings'); ns.set_editor_property('enabled', True); SES.set_nanite_settings(s, ns, True); SES.remove_collisions(s); SES.add_simple_collisions(s, ue.ScriptCollisionShapeType.BOX); EAL.save_loaded_asset(s); log('CAR', n, [str(x.material_slot_name) for x in s.static_materials], s.get_bounding_box().max)
 MEN = json.load(open(HERE + '/men.json'))
-if PLACE == 'lkora_mall': exec(open(HERE + '/ue_mall.py').read())
+if PLACE in ('lkora_mall', 'cinegrama'): exec(open(HERE + '/ue_mall.py').read())
 else: CLEAR = set()
+if PLACE == 'cinegrama': exec(open(HERE + '/ue_cinema.py').read())
 if 'mall' in STEPS: mall_materials()
 if 'mall' in STEPS or 'mallout' in STEPS: mall_outside_materials()
 if 'wear' in STEPS:      # everyday clothes from blender/streetwear.py
@@ -142,7 +143,7 @@ if 'mesh' in STEPS:
         for n in NEW[i:i + 40]:
             mat = L['meshes'][n]; s = ue.load_asset(f'{DST}/{n}')
             if not s: log('MISSING MESH', n); continue
-            slots(s, lambda x: x) if mat == '*' else s.set_material(0, ue.load_asset('/Game/Materials/' + mat)); see = mat in CLEAR or (mat == '*' and any(str(x.material_slot_name) in CLEAR for x in s.static_materials)); ns = s.get_editor_property('nanite_settings'); see = see or n.startswith(('ShopSigns', 'P_School', 'ExtTotemSign')); ns.set_editor_property('enabled', not see); (mat == 'M_PalmLeaf' or n.startswith(('Hanging', 'AquaReef', 'ExtShrubs'))) and ns.set_editor_property('shape_preservation', ue.NaniteShapePreservation.PRESERVE_AREA); SES.set_nanite_settings(s, ns, True); s.get_editor_property('body_setup').set_editor_property('collision_trace_flag', ue.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE); EAL.save_loaded_asset(s); HAVE[n] = SG.get(n)
+            slots(s, lambda x: x) if mat == '*' else s.set_material(0, ue.load_asset('/Game/Materials/' + mat)); see = mat in CLEAR or (mat == '*' and any(str(x.material_slot_name) in CLEAR for x in s.static_materials)); ns = s.get_editor_property('nanite_settings'); see = see or n.startswith(('ShopSigns', 'P_School', 'ExtTotemSign')); ns.set_editor_property('enabled', not see); (mat in ('M_PalmLeaf', 'M_CineFan') or n.startswith(('Hanging', 'AquaReef', 'ExtShrubs'))) and ns.set_editor_property('shape_preservation', ue.NaniteShapePreservation.PRESERVE_AREA); SES.set_nanite_settings(s, ns, True); s.get_editor_property('body_setup').set_editor_property('collision_trace_flag', ue.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE); EAL.save_loaded_asset(s); HAVE[n] = SG.get(n)
         if SG: json.dump(HAVE, open(DONE, 'w'))
         log('IMPORTED', min(i + 40, len(NEW)), 'of', len(NEW)); ue.SystemLibrary.collect_garbage()
 if 'level' in STEPS:
@@ -155,7 +156,7 @@ if 'level' in STEPS:
         for part in [n] + [n + e for e in ('_Lens', '_Pole') if n + e in L['meshes']]:
             a = spawn(ue.load_asset(('/Game/Shared/' if n.startswith('X_') else '/Game/Places/nations_unies/' if n in ('P_Lamp',) and n not in L['meshes'] else DST + '/') + part), U(x, y, z), ue.Rotator(roll=0, pitch=0, yaw=-rz), f'{part}_{i}', 'Street'); a.set_actor_scale3d(ue.Vector(*sc) if isinstance(sc, list) else ue.Vector(sc, sc, sc)); k = [j for j in range(6) if EAL.does_asset_exist(f'/Game/Materials/M_Body_{n[2:]}_{j}')]
             if k: a.static_mesh_component.set_material(next(j for j, x in enumerate(a.static_mesh_component.static_mesh.static_materials) if str(x.material_slot_name).startswith('body')), ue.load_asset(f'/Game/Materials/M_Body_{n[2:]}_{k[i % len(k)]}'))
-    VIEWS = [L['shots'][k] for k in os.environ['PLACE_VIEW'].split(',')] if os.environ.get('PLACE_VIEW') else list(L.get('shots', {}).values()); SHOTS = json.loads(os.environ.get('PLACE_SHOTS', '[]')); EVS = [] if SHOTS else [v.get('ev') for v in VIEWS]; WTS = [] if SHOTS else [v.get('temp') for v in VIEWS]; SHOTS = SHOTS or [[v['eye'], v['look'], v['focal']] for v in VIEWS]; E0 = G(P['eye']) if 'eye' in P else SHOTS[0][0]; WALK = []; EYES = [s_[0] for s_ in SHOTS] or [E0]      # shots: [[eye], [look], focal] in scene metres
+    VIEWS = [L['shots'][k] for k in os.environ['PLACE_VIEW'].split(',')] if os.environ.get('PLACE_VIEW') else list(L.get('shots', {}).values()); SHOTS = json.loads(os.environ.get('PLACE_SHOTS', '[]')); EVS = [] if SHOTS else [v.get('ev') for v in VIEWS]; WTS = [] if SHOTS else [v.get('temp') for v in VIEWS]; SHOTS = SHOTS or [[v['eye'], v['look'], v['focal'], v.get('vshift', 0)] for v in VIEWS]; E0 = G(P['eye']) if 'eye' in P else SHOTS[0][0]; WALK = []; EYES = [s_[0] for s_ in SHOTS] or [E0]      # shots: [[eye], [look], focal] in scene metres
     for j, (w, x, y, z, rz) in enumerate(L.get('people', [])):      # MetaHumans frozen at a moment of their walk, each in the clothes draped for that moment
         w = str(w); c = MEN[w]; rot = ue.Rotator(roll=0, pitch=0, yaw=-rz)
         if 'cloth' in c: ms = [(f'SM_{p}_{w}', None) for p in ('Top', 'Legs', 'Shoes', 'Scarf') if EAL.does_asset_exist(f'/Game/People/Clothes/SM_{p}_{w}')]; z -= ue.load_asset(f'/Game/People/Clothes/SM_Shoes_{w}').get_bounding_box().min.z / 100 if w != '9' else -.022
@@ -165,7 +166,7 @@ if 'level' in STEPS:
         for f, mt in ms:
             q = spawn(ue.load_asset('/Game/People/Clothes/' + f), U(x, y, z), rot, f'{f}_{j}', 'People'); [q.static_mesh_component.set_material(i_, ue.load_asset('/Game/Materials/' + t)) for i_, t in enumerate(mt or ())]
     for n in [n for n in L['meshes'] if not n.startswith('P_')]: a = spawn(ue.load_asset(f'{DST}/{n}'), U(0, 0, 0), None, n, 'City'); a.static_mesh_component.set_editor_property('cast_shadow', bool(a.static_mesh_component.static_mesh.get_editor_property('nanite_settings').enabled))
-    if PLACE == 'lkora_mall': mall_lamps(spawn, U)
+    if L.get('lights'): mall_lamps(spawn, U)
     az, el = [math.radians(v) for v in P['sun']]; dv = ue.Vector(-math.sin(az) * math.cos(el), math.cos(az) * math.cos(el), -math.sin(el))
     c = spawn(ue.DirectionalLight, ue.Vector(0, 0, 9000), ue.MathLibrary.conv_vector_to_rotator(dv), 'Sun').light_component; c.set_mobility(ue.ComponentMobility.MOVABLE); c.set_intensity(P.get('lux', 60000)); c.set_editor_property('light_source_angle', .55); c.set_editor_property('atmosphere_sun_light', True); c.set_editor_property('volumetric_scattering_intensity', 1.5); c.set_editor_property('dynamic_shadow_distance_movable_light', 40000)
     sa = spawn(ue.SkyAtmosphere, ue.Vector(0, 0, 0), None, 'Sky').sky_atmosphere_component; sa.set_editor_property('sky_luminance_factor', ue.LinearColor(*P.get('skylum', [1, 1, 1]), 1)); sa.set_editor_property('mie_scattering_scale', P.get('mie', .003996))
@@ -180,8 +181,8 @@ if 'level' in STEPS:
         try: s.set_editor_property(a, v); s.set_editor_property('override_' + a, True)
         except Exception as ex: log('PP', a, ex)
     pp.set_editor_property('settings', s)
-    E, T_ = (G(json.loads(os.environ.get('PLACE_EYE', json.dumps(P['eye'])))), G(json.loads(os.environ.get('PLACE_LOOK', json.dumps(P['look']))))) if 'eye' in P else (L['shots']['hall']['eye'], L['shots']['hall']['look']); CAMS = []
-    for i_, (e_, t_, f_, v_) in enumerate([(*x, 0) for x in SHOTS] or [(E, T_, P.get('focal'), P.get('vshift', 0.0) * float(os.environ.get('VS', 1)))]):
+    E, T_ = (G(json.loads(os.environ.get('PLACE_EYE', json.dumps(P['eye'])))), G(json.loads(os.environ.get('PLACE_LOOK', json.dumps(P['look']))))) if 'eye' in P else [(L['shots'].get('hall') or next(iter(L['shots'].values())))[k_] for k_ in ('eye', 'look')]; CAMS = []
+    for i_, (e_, t_, f_, v_) in enumerate([(*x, 0)[:4] for x in SHOTS] or [(E, T_, P.get('focal'), P.get('vshift', 0.0) * float(os.environ.get('VS', 1)))]):
         cam = spawn(ue.CineCameraActor, U(*e_), ue.MathLibrary.find_look_at_rotation(U(*e_), U(*t_)), f'Camera{i_}', 'Camera'); CAMS.append(cam); cc = cam.get_cine_camera_component(); fb = cc.get_editor_property('filmback'); fb.set_editor_property('sensor_width', 36.0); fb.set_editor_property('sensor_height', 36.0 * 1536 / 2752); fb.set_editor_property('sensor_vertical_offset', v_); cc.set_editor_property('filmback', fb); ls_ = cc.get_editor_property('lens_settings'); ls_.set_editor_property('max_focal_length', 400.0); cc.set_editor_property('lens_settings', ls_); cc.set_editor_property('current_focal_length', float(f_)); cc.set_editor_property('current_aperture', 11.0); fs = cc.get_editor_property('focus_settings'); fs.set_editor_property('focus_method', ue.CameraFocusMethod.DISABLE); cc.set_editor_property('focus_settings', fs)
         if i_ < len(EVS) and EVS[i_]: ps = cc.get_editor_property('post_process_settings'); [(ps.set_editor_property(a_, b_), ps.set_editor_property('override_' + a_, True)) for a_, b_ in (('auto_exposure_min_brightness', EVS[i_]), ('auto_exposure_max_brightness', EVS[i_]))]; cc.set_editor_property('post_process_settings', ps)
         if i_ < len(WTS) and WTS[i_]: ps = cc.get_editor_property('post_process_settings'); ps.set_editor_property('white_temp', float(WTS[i_])); ps.set_editor_property('override_white_temp', True); cc.set_editor_property('post_process_settings', ps)

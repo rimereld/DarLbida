@@ -43,5 +43,11 @@ Each place is its own level, built at real scale (1 unit = 1 cm, origin = the pl
 
 `blender/cloth_unspike.py -- 8 9` pulls stray points of a draped top back into the cloth (follow with step `wear`).
 
+### CINEGRAMA
+1. `python3 scripts/cinema_textures.py` (the eight film posters; once)
+2. `Blender -b -P blender/cinema.py` (building and lobby; also runs `blender/cinema_outside.py`). Shared helpers are in `blender/place_kit.py`.
+3. `PLACE=cinegrama PLACE_STEPS=tex,cine,mesh,level scripts/ue.sh place`
+4. `scripts/render_place.sh cinegrama <log>`; cameras `photo,porch,lobby,wing` are in `scripts/places.json`.
+
 ## Source files
 `source/` holds what the scripts start from: the street map (`osm/`, from OpenStreetMap, rebuilt with `scripts/osm_casa.py`), walking poses (`people/`), background cars (`traffic/`) and background people (`models/`, Microsoft Rocketbox). Street furniture and palms in `scripts/place_props.py` come from bought models that may not be published, so they are shared outside GitHub.

@@ -30,6 +30,15 @@ Three floors, 228 shops and a giant aquarium, by the sea in Ain Diab. It runs at
 |---|---|
 | ![The big hall with escalators](unreal/renders/readme/lkora_mall_hall.jpg) | ![The silver dome](unreal/renders/readme/lkora_mall_dome.jpg) |
 
+### CINEGRAMA
+The white cinema of the corniche, with its round porch, its winding ramp and eight invented films on the walls. The lobby inside is built too. It runs at 50 to 58 frames per second on the same Mac.
+
+![CINEGRAMA from the boulevard](unreal/renders/readme/cinegrama_front.jpg)
+
+| The lobby | The posters |
+|---|---|
+| ![The ticket and popcorn counter](unreal/renders/readme/cinegrama_lobby.jpg) | ![Cars parked under the film posters](unreal/renders/readme/cinegrama_wing.jpg) |
+
 ### The medina alley
 The first test of the look: old walls, zellige and the first people.
 
@@ -43,7 +52,7 @@ The first test of the look: old walls, zellige and the first people.
 - [x] Medina alley
 - [x] Place des Nations Unies
 - [x] Lkora Mall
-- [ ] CINEGRAMA
+- [x] CINEGRAMA
 - [ ] Marché Central
 - [ ] Bab Marrakech and the edge of the old medina
 - [ ] The arcades of Boulevard Mohammed V

@@ -1,6 +1,6 @@
 {
  "nations_unies": {
-  "name": "Avenue des Forces Arm\u00e9es Royales at Place des Nations Unies",
+  "name": "Avenue des Forces Armées Royales at Place des Nations Unies",
   "center": [
    420,
    270
@@ -331,6 +331,99 @@
     ],
     "focal": 24,
     "ev": 13.6
+   }
+  }
+ },
+ "cinegrama": {
+  "lumenq": 1.0,
+  "seed": 11,
+  "name": "CINEGRAMA (after Megarama, Ain Diab)",
+  "center": [
+   0,
+   0
+  ],
+  "sun": [
+   190,
+   44
+  ],
+  "axis": {
+   "origin": [
+    0,
+    0
+   ],
+   "dir": [
+    -0.77715,
+    -0.62932
+   ]
+  },
+  "cirrus": true,
+  "fog": 0.012,
+  "falloff": 0.06,
+  "lux": 95000,
+  "sky": 1.0,
+  "mie": 0.006,
+  "skylum": [
+   1.75,
+   2.0,
+   2.1
+  ],
+  "ev": 13.5,
+  "temp": 6500.0,
+  "contrast": 1.08,
+  "shots": {
+   "photo": {
+    "eye": [
+     -0.6,
+     52.6,
+     1.6
+    ],
+    "look": [
+     -0.6,
+     17,
+     1.6
+    ],
+    "focal": 34.9,
+    "vshift": 4.35
+   },
+   "porch": {
+    "eye": [
+     8.4,
+     31.2,
+     1.65
+    ],
+    "look": [
+     0,
+     14,
+     4.4
+    ],
+    "focal": 25
+   },
+   "lobby": {
+    "eye": [
+     -4.2,
+     7.0,
+     1.7
+    ],
+    "look": [
+     1.5,
+     -7,
+     1.9
+    ],
+    "focal": 20,
+    "ev": 10.3
+   },
+   "wing": {
+    "eye": [
+     13,
+     31,
+     1.7
+    ],
+    "look": [
+     27,
+     8,
+     3.2
+    ],
+    "focal": 28
    }
   }
  }

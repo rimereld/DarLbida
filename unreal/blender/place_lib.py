@@ -29,7 +29,7 @@ def emit(name, b, mat):
     o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); meshes[name] = (o, mat)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 class Side:      # a wall plane: s along the wall, z up, d outwards
-    def __init__(s, a, b): s.a = np.asarray(a, float); s.l = float(np.hypot(*(b - a))); s.t = (b - a) / s.l; s.n = np.array([s.t[1], -s.t[0]])
+    def __init__(s, a, b): a, b = np.asarray(a, float), np.asarray(b, float); s.a = a; s.l = float(np.hypot(*(b - a))); s.t = (b - a) / s.l; s.n = np.array([s.t[1], -s.t[0]])
     def p(s, x, z, d=0.): q = s.a + s.t * x + s.n * d; return (q[0], q[1], z)
     def quad(s, B, x0, x1, z0, z1, d=0., c=(1, 0, .5), k=1.): B.poly([s.p(x0, z0, d), s.p(x1, z0, d), s.p(x1, z1, d), s.p(x0, z1, d)], [(x0 * k, z0 * k), (x1 * k, z0 * k), (x1 * k, z1 * k), (x0 * k, z1 * k)], c)
     def box(s, B, x0, x1, z0, z1, d0, d1, c=(1, 0, .5)):
