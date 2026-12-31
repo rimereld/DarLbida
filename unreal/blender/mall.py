@@ -299,11 +299,15 @@ def lump(B, p, s, col, seed, n=14):      # a noisy boulder or coral head
         for j in range(2 * n + 1): t, a = math.pi * i / n, 2 * math.pi * (j % (2 * n)) / (2 * n); u = np.array([math.sin(t) * math.cos(a), math.sin(t) * math.sin(a), math.cos(t)]); V[i][j] = np.array(p) + u * np.array(s) * f(u)
     for i in range(n):
         for j in range(2 * n): v = r.uniform(.93, 1.07) * (.75 + .45 * math.cos(math.pi * i / n) ** 2); B.poly([V[i][j], V[i + 1][j], V[i + 1][j + 1], V[i][j + 1]], [(j * .12, i * .12), (j * .12, i * .12 + .12), (j * .12 + .12, i * .12 + .12), (j * .12 + .12, i * .12)], tuple(min(1, x * v) for x in col))
+ROCKS = []      # drawn first, then set down from the lowest up, so that every rock rests on the floor or on another rock
 for i in range(70):
-    h, rr, z = g3.uniform(0, 6.28), g3.uniform(2.0, 5.6), .7 + abs(g3.normal(0, 1.1)); rr = min(rr, 5.7 - z * .5); s = g3.uniform(.35, 1.1); col = [(.20, .17, .13), (.26, .20, .14), (.42, .14, .12), (.40, .28, .08), (.20, .10, .30), (.12, .26, .20)][g3.choice(6, p=(.4, .25, .1, .1, .07, .08))]; lump(RO, (c[0] + rr * math.cos(h), c[1] + rr * math.sin(h), z), (s, s, s * g3.uniform(.6, 1.5)), col, i, 22)
+    h, rr, z = g3.uniform(0, 6.28), g3.uniform(2.0, 5.6), .7 + abs(g3.normal(0, 1.1)); rr = min(rr, 5.7 - z * .5); s = g3.uniform(.35, 1.1); col = [(.20, .17, .13), (.26, .20, .14), (.36, .15, .12), (.34, .25, .10), (.17, .11, .22), (.12, .24, .19)][g3.choice(6, p=(.4, .25, .1, .1, .07, .08))]; ROCKS.append([z, c[0] + rr * math.cos(h), c[1] + rr * math.sin(h), s, s * g3.uniform(.6, 1.5), col, i])
+ROCKS.sort(key=lambda r: r[0]); down = []
+for z, x, y, s, sz, col, i in ROCKS:
+    top = max([.72] + [Z + hz * math.sqrt(1 - q) for X, Y, Z, w, hz in down if (q := ((x - X) ** 2 + (y - Y) ** 2) / (w * .85) ** 2) < 1]); z = min(z, top + sz * .35); down.append((x, y, z, s, sz)); lump(RO, (x, y, z), (s, s, sz), col, i, 22)
 from mathutils.bvhtree import BVHTree; ROCK = BVHTree.FromPolygons([tuple(map(float, v)) for v in RO.v], RO.f)
 for i in range(130):      # branching corals and sea fans
-    h, rr, z = g3.uniform(0, 6.28), g3.uniform(3.0, 5.7), .72; hit = ROCK.ray_cast(Vector((c[0] + rr * math.cos(h), c[1] + rr * math.sin(h), 9.)), Vector((0, 0, -1)))[0]; z = max(.72, hit.z - .04) if hit else z; b = np.array([c[0] + rr * math.cos(h), c[1] + rr * math.sin(h), z]); col = [(.55, .16, .10), (.60, .38, .10), (.42, .16, .40), (.55, .50, .40), (.16, .34, .22)][g3.integers(5)]
+    h, rr, z = g3.uniform(0, 6.28), g3.uniform(3.0, 5.7), .72; hit = ROCK.ray_cast(Vector((c[0] + rr * math.cos(h), c[1] + rr * math.sin(h), 9.)), Vector((0, 0, -1)))[0]; z = max(.72, hit.z - .04) if hit else z; b = np.array([c[0] + rr * math.cos(h), c[1] + rr * math.sin(h), z]); col = [(.42, .16, .11), (.46, .31, .12), (.27, .15, .25), (.55, .50, .40), (.16, .34, .22)][g3.integers(5)]
     def branch(p, d, l, w, lev):
         q = p + d * l * .5 + g3.normal(0, .03, 3) * l; e = p + d * l; tip = tuple(min(1, v * (1 + .22 * lev)) for v in col); tube(RO, [p, q, e] + ([e + d * w * .7, e + d * w] if lev == 2 else []), [w, w * .85, w * .72] + ([w * .5, w * .05] if lev == 2 else []), 7, tip)
         if lev < 2:

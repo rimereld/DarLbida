@@ -185,9 +185,9 @@
  "6": {
   "brows": "WI_Eyebrows_M_Dense",
   "white": [
-   0.55,
-   0.6,
-   0.4
+   0.24,
+   0.3,
+   0.2
   ],
   "cap": false,
   "preset": "Bruce",

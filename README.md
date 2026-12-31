@@ -21,17 +21,8 @@ The clock tower, the Globe dome, the old medina wall and Avenue des FAR, at real
 |---|---|
 | ![Two women crossing in front of a red taxi](unreal/renders/readme/nations_unies_street.jpg) | ![Two red petit taxis](unreal/renders/readme/red_taxis.jpg) |
 
-### The medina alley
-The first test of the look: old walls, zellige and the first people.
-
-| The alley | The people |
-|---|---|
-| ![Medina alley](unreal/renders/readme/medina_alley.jpg) | ![Three men in djellabas](unreal/renders/readme/people_medina.jpg) |
-
-## Almost ready
-
 ### Lkora Mall
-Three floors, 228 shops and a giant aquarium, by the sea in Ain Diab. The last close-up checks are left.
+Three floors, 228 shops and a giant aquarium, by the sea in Ain Diab. It runs at 33 to 52 frames per second on the same Mac.
 
 ![The aquarium](unreal/renders/readme/lkora_mall_aquarium.jpg)
 
@@ -39,12 +30,19 @@ Three floors, 228 shops and a giant aquarium, by the sea in Ain Diab. The last c
 |---|---|
 | ![The big hall with escalators](unreal/renders/readme/lkora_mall_hall.jpg) | ![The silver dome](unreal/renders/readme/lkora_mall_dome.jpg) |
 
+### The medina alley
+The first test of the look: old walls, zellige and the first people.
+
+| The alley | The people |
+|---|---|
+| ![Medina alley](unreal/renders/readme/medina_alley.jpg) | ![Three men in djellabas](unreal/renders/readme/people_medina.jpg) |
+
 ## What is left
 
 **Stage 1: the city and its people**
 - [x] Medina alley
 - [x] Place des Nations Unies
-- [ ] Lkora Mall (almost ready)
+- [x] Lkora Mall
 - [ ] CINEGRAMA
 - [ ] Marché Central
 - [ ] Bab Marrakech and the edge of the old medina

@@ -43,4 +43,4 @@ def mall_outside_materials():
 CLEAR = {'M_GlassRail', 'M_ShopGlass', 'M_SkyGlass', 'M_AquaWater'}      # see-through: no Nanite, no shadow
 def mall_lamps(spawn, U):
     for i, (x, y, z, cd, r_, c) in enumerate(L['lights']):
-        k = spawn(ue.PointLight, U(x, y, z), None, f'Lamp{i}').point_light_component; k.set_mobility(ue.ComponentMobility.MOVABLE); k.set_editor_property('intensity_units', ue.LightUnits.CANDELAS); k.set_intensity(cd * P.get('lampk', 1.)); k.set_attenuation_radius(r_ * 100); k.set_light_color(ue.LinearColor(*c, 1)); k.set_editor_property('source_radius', 25.); k.set_editor_property('cast_shadows', r_ > 30)
+        k = spawn(ue.PointLight, U(x, y, z), None, f'Lamp{i}').point_light_component; k.set_mobility(ue.ComponentMobility.MOVABLE); k.set_editor_property('intensity_units', ue.LightUnits.CANDELAS); k.set_intensity(cd * P.get('lampk', 1.)); k.set_attenuation_radius(r_ * 100); k.set_light_color(ue.LinearColor(*c, 1)); k.set_editor_property('source_radius', 25.); k.set_editor_property('cast_shadows', r_ > 30 and i % 2 == 0)      # shadows of every second big lamp: each one costs over a millisecond
