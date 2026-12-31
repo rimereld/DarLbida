@@ -8,8 +8,8 @@ for a, b in zip(rows, rows[1:]):
     w = r.uniform(.5, 1.5, r.integers(6, 9)); w = np.cumsum(w / w.sum()); o = r.random(); m = (v + wob >= a) & (v + wob < b)
     e = (u + wob + o) % 1; k = np.minimum(np.searchsorted(w, e), len(w) - 1); lo, hi = np.r_[0, w[:-1]][k], w[k]; dd = np.minimum(np.minimum(e - lo, hi - e), np.minimum(v + wob - a, b - v - wob)); d = np.where(m, dd, d); T_ = r.random(len(w)); G_ = r.normal(0, 1, len(w)); tone = np.where(m, T_[k], tone); tilt = np.where(m, G_[k] * (e - lo), tilt)
 face = ss(.0008, .0045, d + (n4 - .5) * .003); pit = 1 - ss(.20, .33, n4 * .6 + n2 * .4); h = .55 * face + .18 * n3 + .10 * n4 - .30 * pit + .8 * tilt
-col = sand(.18 + .50 * tone + .50 * (n3 - .5) + .30 * (n4 - .5)); col = mix(col, np.array((.52, .36, .20)), (1 - face) * .55); col = col * (1 - .35 * pit)[..., None]; stain = ss(.56, .72, noise(3, 5)); col = mix(col, col * np.array((.72, .66, .60)), stain * .7)
-save('babstone', col, h, .86 + .08 * n4, 7.)
+col = sand(.22 + .42 * tone + .16 * (n3 - .5) + .30 * (n4 - .5)); col = mix(col, np.array((.52, .36, .20)), (1 - face) * .55); col = col * (1 - .35 * pit)[..., None]; stain = ss(.56, .72, noise(3, 5)); col = mix(col, col * np.array((.72, .66, .60)), stain * .12)
+save('babashlar', col, h, .86 + .08 * n4, 7.)
 rub = lambda h: h * (.88 + .24 * n4) - .10 * (1 - ss(.3, .42, n2)); tint = lambda h: sand(.10 + .75 * h) * (.72 + .45 * n1)[..., None] * (.35 + .65 * ss(.0, .55, h))[..., None]
 # net of pointed lozenges cut in stone; one repeat is .50 x .56 m
 U, V = u, v

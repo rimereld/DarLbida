@@ -55,7 +55,9 @@ ext('ExtLamps', LP, 'M_Galvanised', .7); ext('ExtLampGlass', LG, 'M_LampLens')
 # ------------------------------------------------ cars parked further off, people
 for x, y, a, k in ((-52, 7.6, 90, 'taxi_a'), (-66, 7.4, 90, 'sedan'), (-81, 7.6, 90, 'van'), (52, 7.6, 90, 'sedan'), (71, 7.4, 90, 'taxi_b'), (92, 7.6, 90, 'sedan')): put('X_' + k, x, y, 0, a)
 OB = unary_union([WALLF.buffer(.35), *OCC, sbox(8, -1, 15.6, 1.9), sbox(-1.6, 2.8, .1, 6.6)])
-for w, x, y, a in ((4, 2.0, 10.4, 262), (9, 3.9, 9.6, 20), (3, 1.3, 8.6, 95), (8, -2.6, 8.4, 185), (10, -4.6, 10.2, 200), (6, -9.4, 8.8, 172), (7, 4.9, 11.0, 120), (2, -11.8, 7.7, 10), (6, 3.0, 6.4, 80), (3, -7.0, 6.6, 262), (4, -3.0, 5.4, 270)): person(w, x, y, a)
+for w, x, y, a in ((4, 3.4, 10.9, 262), (9, 3.9, 9.6, 20), (3, 1.3, 8.6, 95), (8, -4.0, 7.2, 185), (10, -4.6, 10.2, 200), (6, -9.4, 8.8, 172), (7, 4.9, 11.0, 120), (2, -11.8, 7.7, 10), (6, 3.0, 6.4, 80), (3, -7.0, 6.6, 262), (4, -3.0, 5.4, 270), (10, 1.2, -10.5, 85), (2, -2.2, -8.4, 250), (7, 4.4, -9.2, 200), (9, -36.5, 7.6, 175), (3, -34.8, 8.8, 5), (6, -31.5, 6.4, 190)): person(w, x, y, a)
+def ped(x, y, z, a):      # everyday clothes only here (5 wears a suit), and nobody low-detail right in front of a camera
+    if all(math.hypot(x - q[0], y - q[1]) > .75 for q in near_) and all(math.hypot(x - v['eye'][0], y - v['eye'][1]) > 6 for v in P['shots'].values()): put(f'X_ped{R.choice((1, 2, 3, 3, 4, 6, 6))}', x, y, z, a - 90); near_.append((x, y, z))
 def crowd(n, box_, ang):
     for i in range(n):
         x, y = g.uniform(box_[0], box_[2]), g.uniform(box_[1], box_[3])
