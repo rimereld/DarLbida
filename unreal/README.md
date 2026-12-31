@@ -34,3 +34,11 @@ Each place is its own level, built at real scale (1 unit = 1 cm, origin = the pl
 7. `scripts/bench.sh nations_unies` measures frame times in a 1920x1080 window from the player start
 
 `scripts/places.json` holds the centre, photo camera, sun, haze and roads missing from the map. In Place des Nations Unies 47 buildings stand on mapped footprints; the other 332 are infill whose shape is a guess. No real business names are used.
+
+### Lkora Mall
+1. `python3 scripts/mall_textures.py` (marble, starry ceiling, screens; once)
+2. `Blender -b -P blender/mall.py` (inside; also runs `blender/mall_outside.py`). `PREVIEW=out/prefix SHOTS='{"name": [[eye], [look], focal]}'` adds quick clay pictures, `PREVIEW_COL=VERTEX` shows the shop goods in colour.
+3. `PLACE=lkora_mall PLACE_STEPS=tex,mall,mallout,mesh,level scripts/ue.sh place`. The import saves every 40 pieces and skips unchanged ones, so it can be stopped and started again. The first one takes about 20 minutes.
+4. `scripts/render_place.sh lkora_mall <log>`; `PLACE_VIEW=hall,gallery` on step 3 picks the cameras from `scripts/places.json`.
+
+`blender/cloth_unspike.py -- 8 9` pulls stray points of a draped top back into the cloth (follow with step `wear`).

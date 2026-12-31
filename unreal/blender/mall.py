@@ -74,8 +74,8 @@ for k in (1, 2, 3):
         if q.area > 900 and k < 3:      # greenery hanging over the balconies of the two halls
             for i in range(len(rr)):
                 dens = .5 + .5 * math.sin(i * .21 + k) + .4 * math.sin(i * .07)
-                for _ in range(int(max(0, 75 * dens))):
-                    p = rr[i] + e[i] * g3.random(); h = z + .3 - abs(g3.normal(0, .42)); n = np.array([-e[i][1], e[i][0]]); n /= np.hypot(*n); o = np.array([*(p + n * g3.uniform(0, .22)), h]); a = g3.uniform(0, 6.28); d = np.array([math.cos(a) * .6, math.sin(a) * .6, -.7]); w = np.array([-math.sin(a), math.cos(a), 0]) * .035; l = g3.uniform(.09, .2); LV.poly([o, o + d * l * .5 + w, o + d * l, o + d * l * .5 - w], [(0, 0), (1, 0), (1, 1), (0, 1)], (1, 0, float(g3.random() * .6)))
+                for _ in range(int(max(30, 190 * dens))):
+                    p = rr[i] + e[i] * g3.random(); h = z + .32 - abs(g3.normal(0, .30 + .34 * dens)); n = np.array([-e[i][1], e[i][0]]); n /= np.hypot(*n); o = np.array([*(p + n * g3.uniform(0, .22)), h]); a = g3.uniform(0, 6.28); d = np.array([math.cos(a) * .6, math.sin(a) * .6, -.7]); w = np.array([-math.sin(a), math.cos(a), 0]) * g3.uniform(.03, .055); l = g3.uniform(.12, .27); LV.poly([o, o + d * l * .5 + w, o + d * l, o + d * l * .5 - w], [(0, 0), (1, 0), (1, 1), (0, 1)], (1, 0, float(g3.random() * .6)))
 for q in rings(hole[3]):      # columns under the balcony edges
     r = seg(q.buffer(1.5).exterior, 8.5)
     for p in r:
@@ -137,30 +137,102 @@ def write(B, S, txt, x, z, h, d, c, fam=0, wmax=9e9):
 # ------------------------------------------------ shops
 TX = json.load(open(ROOT + '/scripts/sign_texts.json')); SW, GD, SG, SL, FR, PA = [Buf() for _ in range(6)]      # walls, goods, glass, lights, frames/fascia, signs
 PAL = dict(clothes=[(.05, .05, .06), (.55, .52, .46), (.16, .20, .32), (.42, .12, .10), (.30, .33, .24), (.70, .68, .64)], shoes=[(.6, .6, .6), (.10, .10, .11), (.45, .22, .10), (.55, .08, .07), (.12, .25, .45)], beauty=[(.75, .55, .52), (.70, .62, .42), (.62, .60, .66), (.30, .12, .18)], food=[(.50, .26, .10), (.62, .42, .18), (.40, .10, .07), (.65, .60, .48)], books=[(.45, .10, .08), (.10, .22, .35), (.55, .45, .20), (.16, .30, .18), (.6, .58, .5)], home=[(.55, .42, .28), (.65, .62, .56), (.25, .34, .34), (.5, .25, .15)], toys=[(.65, .10, .08), (.08, .30, .6), (.75, .55, .06), (.12, .42, .16)], tech=[(.04, .04, .045), (.55, .57, .6), (.1, .1, .12)], jewels=[(.6, .42, .12), (.10, .03, .05), (.7, .66, .6)])
+GR = Buf()      # everything round or soft: shaded smooth
+def grid(B, Q, c, close=False):      # quads through a grid of points
+    n = len(Q[0])
+    for a, b in zip(Q, Q[1:]):
+        for j in range(n if close else n - 1): k = (j + 1) % n; B.poly([a[j], a[k], b[k], b[j]], [(0, 0), (1, 0), (1, 1), (0, 1)], c)
+def turned(S, x, z, d, prof, c, n=12):      # a turned thing standing at (x, d)
+    grid(GR, [[S.p(x + r_ * math.cos(t), z + h, d + r_ * math.sin(t)) for t in np.linspace(0, 2 * math.pi, n, endpoint=False)] for r_, h in prof], c, True)
+SHAPE = dict(shirt=[(.07, 0), (.20, -.045), (.235, -.12), (.20, -.26), (.19, -.45), (.20, -.68)], dress=[(.06, 0), (.18, -.04), (.19, -.14), (.15, -.38), (.20, -.70), (.27, -1.12)], coat=[(.08, 0), (.22, -.05), (.26, -.16), (.23, -.40), (.235, -.70), (.25, -1.0)], trousers=[(.15, 0), (.16, -.06), (.17, -.22), (.16, -.5), (.145, -.75), (.14, -.98)])
+def garment(S, x, z, d, kind, c, side, r):      # hanging from (x, z, d); side = seen edge-on along the wall
+    ph, am = r.uniform(0, 6.28), r.uniform(.008, .02); th = .035 if kind != 'coat' else .055
+    for sg in (1, -1):
+        Q = []
+        for w, h in SHAPE[kind]:
+            row = []
+            for t in np.linspace(-1, 1, 9): u = w * t; v = sg * th * math.sqrt(max(0, 1 - t * t)) + am * min(1, -h * 2.2) * math.sin(t * 9 + ph + h * 2); row.append(S.p(x + v, z + h - .03 * abs(t) * (h == 0), d + u) if side else S.p(x + u, z + h - .03 * abs(t) * (h == 0), d + v))
+            Q.append(row)
+        grid(GR, Q, c)
+    S.box(GR, *((x - .006, x + .006) if side else (x - .18, x + .18)), z, z + .012, *((d - .18, d + .18) if side else (d - .006, d + .006)), (.30, .22, .14)); S.box(GR, x - .004, x + .004, z, z + .07, d - .004, d + .004, (.5, .5, .5))
+def folded(S, x, z, d, n, cs, r):      # a pile of folded clothes
+    for i in range(n): w, l = r.uniform(.125, .14), r.uniform(.145, .165); q = z + i * .042; c = r.choice(cs); grid(GR, [[S.p(x + a * k, q + h, d + b * k) for a, b in ((-w, -l), (w, -l), (w, l), (-w, l))] for k, h in ((.94, .002), (1, .012), (1, .030), (.94, .041), (0, .042))], c, True)
+def shoe(S, x, z, d, c, sole, heel, turn=1):      # toe towards the shop front
+    for q, B_c in (((0, .016), sole), ((.016, 1), c)):
+        Q = []
+        for t in np.linspace(0, 1, 7):
+            w = .030 + .018 * math.sin(math.pi * min(1, .15 + t * .8)); top = .045 + .055 * max(0, (.62 - t)) / .62 if t < .62 else .045 + .012 * (1 - t); lift = heel * max(0, .55 - t) / .55; y = d - .13 + .27 * t; lo, hi = (0, .016) if q[1] < 1 else (.016, top + .012)
+            Q.append([S.p(x + w * a, z + lift + lo + (hi - lo) * b, y) for a, b in ((-1, 0), (-1.02, .45), (-.62, .95), (0, 1), (.62, .95), (1.02, .45), (1, 0))])
+        grid(GR, Q, B_c); [GR.poly(e, [(0, 0)] * 7, B_c) for e in (Q[0], Q[-1])]
+    if heel: S.box(GR, x - .008, x + .008, z, z + heel, d - .128, d - .108, sole)
+def bottle(S, x, z, d, c, r):
+    k, w = r.uniform(.10, .22), r.uniform(.022, .042); n = r.choice((4, 12, 12)); turned(S, x, z, d, [(0, 0), (w, .001), (w, k * .72), (w * .45, k * .82), (w * .42, k * .84)], c, n); turned(S, x, z, d, [(w * .55, k * .84), (w * .55, k * 1.08), (0, k * 1.08)], r.choice(((.03, .03, .03), (.65, .5, .22), (.7, .7, .7))), n)
+def vase(S, x, z, d, c, r):
+    k, w = r.uniform(.16, .34), r.uniform(.05, .10); a, b = r.uniform(.6, 1), r.uniform(.3, .8); turned(S, x, z, d, [(0, 0), (w * .6, 0), (w * a, k * .25), (w, k * .5), (w * b, k * .8), (w * b * .9, k * .92), (w * b * 1.1, k), (w * b * .8, k * .97), (w * b * .7, k * .6)], c, 16)
+def ball(S, x, z, d, w, c, sq=1.): turned(S, x, z, d, [(w * math.sin(t), w * sq * (1 - math.cos(t))) for t in np.linspace(0.01, math.pi - .01, 8)], c)
+def bear(S, x, z, d, k, c): ball(S, x, z, d, .10 * k, c, 1.15); ball(S, x, z + .20 * k, d, .075 * k, c); [ball(S, x + a * .06 * k, z + .32 * k, d, .026 * k, c) for a in (-1, 1)]; [ball(S, x + a * .10 * k, z + .09 * k, d + .03 * k, .035 * k, c, 1.6) for a in (-1, 1)]; [ball(S, x + a * .07 * k, z, d + .09 * k, .042 * k, c) for a in (-1, 1)]; ball(S, x, z + .23 * k, d + .065 * k, .03 * k, tuple(min(1, v * 1.5) for v in c))
+def item(S, x, z, d, kind, pal, jit, r):      # one thing on a shelf; returns the room it takes
+    c = jit(r.choice(pal))
+    if kind == 'clothes': folded(S, x + .15, z, d, r.randint(3, 7), [c, jit(r.choice(pal)), c], r); return .33
+    if kind == 'shoes': he = r.choice((0, 0, 0, .055)); so = r.choice(((.75, .74, .70), (.04, .04, .04), c)); [shoe(S, x + a, z, d, c, so, he) for a in (.055, .165)]; return .26
+    if kind in ('beauty', 'jewels') and r.random() < .8: bottle(S, x + .05, z, d + r.uniform(-.05, .08), c, r); return r.uniform(.09, .13)
+    if kind == 'books':
+        for i in range(r.randint(4, 11)): q = r.uniform(.016, .042); S.box(GD, x, x + q, z, z + r.uniform(.19, .29), d - .10, d + r.uniform(.05, .08), jit(r.choice(pal))); x += q + .001
+        return .04 + .03 * 9
+    if kind == 'home': q = r.random(); (vase(S, x + .11, z, d, c, r) if q < .55 else folded(S, x + .15, z, d, r.randint(2, 5), [c], r) if q < .75 else turned(S, x + .13, z, d, [(0, 0), (.05, 0), (.10, .05), (.125, .10), (.115, .10), (.09, .05), (0, .02)], c, 16)); return .30
+    if kind == 'food':
+        if r.random() < .55: w = r.uniform(.04, .055); turned(S, x + .06, z, d, [(0, 0), (w, 0), (w, .11), (w * .8, .13)], c); turned(S, x + .06, z, d, [(w * .88, .13), (w * .88, .155), (0, .155)], (.6, .45, .15)); return .13
+        for i in range(5): ball(S, x + .05 + (i % 3) * .075, z + (i // 3) * .05, d + .03 * (i % 2), .042, jit((.55, .30, .10)), .7)
+        return .28
+    if kind == 'toys': q = r.random(); (bear(S, x + .13, z, d, r.uniform(.8, 1.05), jit((.36, .20, .09))) if q < .45 else ball(S, x + .10, z, d, .09, c) if q < .65 else [S.box(GD, x + .02 + (i % 2) * .1, x + .11 + (i % 2) * .1, z + (i // 2) * .09, z + .088 + (i // 2) * .09, d - .05, d + .05, jit(r.choice(pal))) for i in range(r.randint(2, 5))]); return .29
+    if kind == 'tech' and r.random() < .6: w = r.choice((.08, .20, .30)); S.box(GD, x, x + w, z + .01, z + .01 + w * .66 + .04, d - .02, d - .008, (.02, .02, .024)); S.box(GD, x + .008, x + w - .008, z + .018, z + w * .66 + .04, d - .008, d - .007, r.choice(((.05, .22, .42), (.45, .20, .30), (.12, .32, .26)))); return w + .08
+    w = r.uniform(.08, .2); S.box(GD, x, x + w, z, z + r.uniform(.05, .22), d - .08, d + .08, c); return w + .03
+def dummy(S, x, z, d, c, r):      # a dress form with a garment on it
+    turned(S, x, z, d, [(0, .02), (.16, .02), (.16, .035), (.014, .04), (.012, .80)], (.10, .09, .085)); el = lambda pr, cc: grid(GR, [[S.p(x + a * math.cos(t), z + h, d + b * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 18, endpoint=False)] for a, b, h in pr], cc, True)
+    long = r.random() < .5; el(([(.26, .22, .42), (.235, .19, .62)] if long else [(.20, .145, .76)]) + [(.185, .125, .92), (.145, .10, 1.10), (.175, .125, 1.28), (.20, .115, 1.42), (.165, .085, 1.50), (.07, .06, 1.535)], c); el([(.055, .055, 1.53), (.05, .05, 1.62), (.025, .025, 1.66), (.002, .002, 1.665)], (.62, .56, .47))
 def goods(S, x0, x1, z, dep, kind):      # shelves on the back and side walls, tables and rails in the middle
-    pal = PAL[kind]; r = R; wood = r.choice(((.30, .19, .10), (.62, .60, .56), (.10, .09, .085), (.42, .30, .18))); w = x1 - x0; box_ = lambda a, b, h0, h1, d0, d1, c: S.box(GD, a, b, z + h0, z + h1, d0, d1, c); jit = lambda c: tuple(min(1, max(0, v * r.uniform(.7, 1.25))) for v in c); back = -dep + .02
-    for h in (.35, .85, 1.35, 1.85, 2.3): box_(x0 + .3, x1 - .3, h - .04, h, back, back + .42, wood)
-    for h in (.35, .85, 1.35, 1.85):
-        x = x0 + .4
-        while x < x1 - .6:
-            if kind == 'clothes' and h > .5: ww, hh = .34, r.uniform(.08, .26)
-            elif kind == 'books': ww, hh = r.uniform(.10, .3), r.uniform(.24, .36)
-            else: ww, hh = r.uniform(.14, .34), r.uniform(.1, .34)
-            if r.random() < .85: box_(x, x + ww, h, h + hh, back + .06, back + .34, jit(r.choice(pal)))
-            x += ww + r.uniform(.03, .14)
+    pal = PAL[kind]; r = R; wood = r.choice(((.30, .19, .10), (.62, .60, .56), (.10, .09, .085), (.42, .30, .18))); w = x1 - x0; box_ = lambda a, b, h0, h1, d0, d1, c: S.box(GD, a, b, z + h0, z + h1, d0, d1, c); jit = lambda c: tuple(min(1, max(0, v * r.uniform(.7, 1.25))) for v in c); back = -dep + .02; steel = (.35, .34, .32)
+    wear = lambda: r.choice(('shirt', 'shirt', 'dress', 'coat', 'trousers')); top = 1.35 if kind == 'clothes' else 0
+    hs = (1.75, 2.15) if kind == 'clothes' else (.35, .80, 1.25, 1.70, 2.15)
+    for h in hs:
+        box_(x0 + .3, x1 - .3, h - .035, h, back, back + .40, wood); x = x0 + .42
+        while h < 2.1 + .1 * (kind == 'clothes') and x < x1 - .7: x += item(S, x, z + h, back + .20, kind, pal, jit, r) if r.random() < .9 else .2
+    for x in np.linspace(x0 + .3, x1 - .34, max(2, int(w / 1.6))): box_(x, x + .035, 0, 2.2, back, back + .40, wood)
+    if kind == 'clothes':
+        box_(x0 + .3, x1 - .3, 1.60, 1.625, back + .24, back + .265, steel); x = x0 + .7
+        while x < x1 - .7: (r.random() < .9) and garment(S, x, z + 1.54, back + .25, wear(), jit(r.choice(pal)), False, r); x += r.uniform(.44, .58)
     for side_x, sg in ((x0 + .06, 1), (x1 - .06, -1)):      # side walls: hanging rail or shelves, seen in perspective
-        d = -.9
-        while d > -dep + .7:
-            a, b = sorted((side_x, side_x + sg * .42))
-            if kind == 'clothes': box_(a, b, .75, 1.75, d - .045, d, jit(r.choice(pal))); d -= r.uniform(.07, .13)
-            else:
-                l = r.uniform(.2, .4)
-                for h in (.4, .95, 1.5, 2.0): box_(a, b, h - .04, h, d - l - .06, d, wood); (r.random() < .85) and box_(a + .05, b - .05, h, h + r.uniform(.12, .36), d - l, d, jit(r.choice(pal)))
-                d -= l + .06
-    for _ in range(2 if w > 6 else 1):
-        a = r.uniform(x0 + 1.0, x1 - 2.4); d = r.uniform(-dep + 2.6, -1.6); box_(a, a + 1.5, .72, .78, d - .8, d, wood); [box_(a + q, a + q + .06, 0, .72, d - e, d - e + .06, (.08, .08, .08)) for q in (.03, 1.41) for e in (.77, .09)]
-        for i in range(4):
-            for j in range(2): (r.random() < .9) and box_(a + .08 + i * .36, a + .36 + i * .36, .78, .78 + r.uniform(.05, .28), d - .74 + j * .38, d - .46 + j * .38, jit(r.choice(pal)))
+        a, b = sorted((side_x, side_x + sg * .40))
+        if kind == 'clothes':
+            m = side_x + sg * .30; box_(m - .012, m + .012, 1.72, 1.745, -dep + .7, -.8, steel); d = -.95; k, c = wear(), r.choice(pal)
+            while d > -dep + .75:
+                if r.random() < .16: k, c = wear(), r.choice(pal)
+                garment(S, m, z + 1.66, d, k, jit(c), False, r); d -= r.uniform(.085, .15)
+            box_(a, b, 2.05, 2.085, -dep + .7, -.8, wood)
+        else:
+            T_ = Turned(S, side_x, sg)
+            for h in (.35, .80, 1.25, 1.70, 2.15):
+                box_(a, b, h - .035, h, -dep + .7, -.8, wood); x = .9
+                while h < 2.1 and x < dep - 1.0: x += item(T_, x, z + h, .20, kind, pal, jit, r) if r.random() < .9 else .2
+    for n in range(2 if w > 6 else 1):
+        if w < 3.6: break
+        a = r.uniform(x0 + 1.0, x1 - 2.4); d = r.uniform(-dep + 2.6, -1.9)
+        if kind == 'clothes' and r.random() < .6:      # free-standing rack
+            [box_(q, q + .025, 0, 1.5, d - .012, d + .012, steel) for q in (a, a + 1.4)]; [box_(q - .0, q + .025, 0, .03, d - .25, d + .25, steel) for q in (a, a + 1.4)]; box_(a, a + 1.42, 1.48, 1.505, d - .012, d + .012, steel); x = a + .10; k, c = wear(), r.choice(pal)
+            while x < a + 1.35: garment(S, x, z + 1.42, d, k, jit(c), True, r); x += r.uniform(.05, .11)
+            continue
+        box_(a, a + 1.5, .74, .78, d - .8, d, wood); [box_(a + q, a + q + .05, 0, .74, d - e, d - e + .05, (.08, .08, .08)) for q in (.03, 1.42) for e in (.77, .08)]
+        for dd in (.22, .58):
+            x = a + .07
+            while x < a + 1.18: x += item(S, x, z + .78, d - dd, kind, pal, jit, r) + .03
+    if kind in ('clothes', 'jewels', 'shoes'):      # window: forms, or a plinth with goods
+        for x in (x0 + .55, x1 - .55) + ((x0 + 1.25,) if w > 6 else ()):
+            if kind == 'clothes': dummy(S, x, z, -.62, jit(r.choice(pal)), r)
+            else: h = r.choice((.6, .8, 1.0)); box_(x - .22, x + .22, 0, h, -.85, -.42, (.70, .68, .64)); item(S, x - .10, z + h, -.62, kind, pal, jit, r)
+class Turned:      # the same shop seen from a side wall: x runs into the shop, d away from the wall
+    def __init__(s, S, x, sg): s.S, s.x, s.g = S, x, sg
+    def p(s, x, z, d): return s.S.p(s.x + s.g * d, z, -x)
+    def box(s, B, a, b, z0, z1, d0, d1, c): q = sorted((s.x + s.g * d0, s.x + s.g * d1)); s.S.box(B, q[0], q[1], z0, z1, -b, -a, c)
 def shopbox(S, z, i):
     r = R; w = S.l; t = TX['shops'][(i * 7 + int(z)) % len(TX['shops'])]; kind = t[2]; dep = min(8.5, max(4.0, r.uniform(6, 8.5))); lo, hi = z, z + 3.2; top = (z + Z[1] - .55 if z < 10 else TOP); dark = r.random() < .5; c = (.035, .033, .032) if dark else r.choice(((.68, .66, .62), (.62, .55, .45), (.30, .20, .13), (.55, .10, .08), (.08, .16, .20))); wall = r.choice(((.70, .68, .64), (.62, .57, .50), (.16, .15, .15), (.55, .52, .48)))
     S.box(PA, 0, w, hi, z + 4.15, -.25, .06, c); S.quad(FR, 0, w, z + 4.15, top, 0)
@@ -182,7 +254,7 @@ for i, (p, q) in enumerate(zip(bays, np.roll(bays, -1, 0))):
     for z in Z: shopbox(S, z, i + nshop); nshop += 1
 DK = Buf(); r = np.array(HALL.exterior.coords)[:-1]
 for z in Z: sweep(DK, r, [(0, z + .012), (.55, z + .012)], flip=True)      # dark stone edge along the shopfronts
-emit('ShopWalls', SW, 'M_VCMatte'); emit('ShopGoods', GD, 'M_VCSatin'); emit('ShopGlass', SG, 'M_ShopGlass'); emit('ShopLights', SL, 'M_LampShop'); emit('ShopTop', FR, 'M_WhitePaint'); emit('ShopFascia', PA, 'M_VCSatin'); emit('ShopFrames', BKP, 'M_BlackGloss'); emit('ShopSigns', SGN, 'M_SignLit'); emit('EntranceGlass', GE, 'M_ShopGlass'); emit('StoneEdge', DK, 'M_DarkStone')
+emit('ShopWalls', SW, 'M_VCMatte'); emit('ShopGoods', GD, 'M_VCSatin'); emit('ShopRound', GR, 'M_VCSatin', .9); emit('ShopGlass', SG, 'M_ShopGlass'); emit('ShopLights', SL, 'M_LampShop'); emit('ShopTop', FR, 'M_WhitePaint'); emit('ShopFascia', PA, 'M_VCSatin'); emit('ShopFrames', BKP, 'M_BlackGloss'); emit('ShopSigns', SGN, 'M_SignLit'); emit('EntranceGlass', GE, 'M_ShopGlass'); emit('StoneEdge', DK, 'M_DarkStone')
 # ------------------------------------------------ escalators: 30 degrees, bottom at x0, climbing towards -x
 SC, SB, HB = Buf(), Buf(), Buf()
 def escalator(x0, y, z0, rise=5.5, w=1.0):
@@ -220,18 +292,18 @@ for z in (.45, 1.0): tube(AS, [(*p, z) for p in q], .025, 6)
 for p in q[::4]: tube(AS, [(*p, 0), (*p, 1.0)], .025, 6)
 for h in np.linspace(0, 6.283, 25)[:-1]: a = np.array([math.cos(h), math.sin(h)]); t = np.array([-a[1], a[0]]) * .02; o = c + a * (ra + .862); AS.poly([(*(o - t), 9.6), (*(o + t), 9.6), (*(o + t), 11.35), (*(o - t), 11.35)], [(0, 0)] * 4)      # joints of the white band
 def lump(B, p, s, col, seed, n=14):      # a noisy boulder or coral head
-    r = np.random.default_rng(seed); k = r.uniform(1.5, 5, (5, 3)); ph = r.uniform(0, 6.28, 5); f = lambda u: 1 + .22 * sum(math.sin(float(k[i] @ u) * 1.6 + ph[i]) / (1 + .4 * i) for i in range(5)); V = [[None] * (2 * n + 1) for _ in range(n + 1)]
+    r = np.random.default_rng(seed); k = r.uniform(1.5, 5, (5, 3)); ph = r.uniform(0, 6.28, 5); f = lambda u: 1 + .13 * sum(math.sin(float(k[i] @ u) * (1.0 + .55 * i) + ph[i]) / (1 + .45 * i) for i in range(5)) + .05 * abs(math.sin(float(k[0] @ u) * 5 + 3 * math.sin(float(k[1] @ u) * 3))); V = [[None] * (2 * n + 1) for _ in range(n + 1)]
     for i in range(n + 1):
         for j in range(2 * n + 1): t, a = math.pi * i / n, 2 * math.pi * (j % (2 * n)) / (2 * n); u = np.array([math.sin(t) * math.cos(a), math.sin(t) * math.sin(a), math.cos(t)]); V[i][j] = np.array(p) + u * np.array(s) * f(u)
     for i in range(n):
-        for j in range(2 * n): v = r.uniform(.75, 1.2); B.poly([V[i][j], V[i + 1][j], V[i + 1][j + 1], V[i][j + 1]], [(0, 0)] * 4, tuple(min(1, x * v) for x in col))
+        for j in range(2 * n): v = r.uniform(.93, 1.07) * (.75 + .45 * math.cos(math.pi * i / n) ** 2); B.poly([V[i][j], V[i + 1][j], V[i + 1][j + 1], V[i][j + 1]], [(j * .12, i * .12), (j * .12, i * .12 + .12), (j * .12 + .12, i * .12 + .12), (j * .12 + .12, i * .12)], tuple(min(1, x * v) for x in col))
 for i in range(70):
-    h, rr, z = g3.uniform(0, 6.28), g3.uniform(2.0, 5.6), .7 + abs(g3.normal(0, 1.1)); rr = min(rr, 5.7 - z * .5); s = g3.uniform(.35, 1.1); col = [(.20, .17, .13), (.26, .20, .14), (.42, .14, .12), (.40, .28, .08), (.20, .10, .30), (.12, .26, .20)][g3.choice(6, p=(.4, .25, .1, .1, .07, .08))]; lump(RO, (c[0] + rr * math.cos(h), c[1] + rr * math.sin(h), z), (s, s, s * g3.uniform(.6, 1.5)), col, i, 10)
+    h, rr, z = g3.uniform(0, 6.28), g3.uniform(2.0, 5.6), .7 + abs(g3.normal(0, 1.1)); rr = min(rr, 5.7 - z * .5); s = g3.uniform(.35, 1.1); col = [(.20, .17, .13), (.26, .20, .14), (.42, .14, .12), (.40, .28, .08), (.20, .10, .30), (.12, .26, .20)][g3.choice(6, p=(.4, .25, .1, .1, .07, .08))]; lump(RO, (c[0] + rr * math.cos(h), c[1] + rr * math.sin(h), z), (s, s, s * g3.uniform(.6, 1.5)), col, i, 22)
 for i in range(130):      # branching corals and sea fans
     h, rr, z = g3.uniform(0, 6.28), g3.uniform(3.2, 5.8), g3.uniform(.8, 3.6); b = np.array([c[0] + rr * math.cos(h), c[1] + rr * math.sin(h), z]); col = [(.55, .16, .10), (.60, .38, .10), (.42, .16, .40), (.55, .50, .40), (.16, .34, .22)][g3.integers(5)]
     for _ in range(9): d = g3.normal(0, .5, 3); d[2] = abs(d[2]) + .5; d /= np.linalg.norm(d); l = g3.uniform(.3, .9); tube(RO, [b, b + d * l * .6, b + d * l + (0, 0, .1)], [.05, .035, .012], 5, col)
 lathe(RO, c, [(6.6, .72), (0.1, .72)], 48, (.40, .34, .24))
-emit('AquaGlass', AQ, 'M_AquaWater', .8); emit('AquaBand', AB, 'M_WhitePaint', .5); emit('AquaSteel', AS, 'M_Steel', .5); emit('AquaCore', AI, 'M_AquaCore', .8); emit('AquaReef', RO, 'M_VCMatte', 1.2); emit('AquaRail', RG, 'M_GlassRail', .8)
+emit('AquaGlass', AQ, 'M_AquaWater', .8); emit('AquaBand', AB, 'M_WhitePaint', .5); emit('AquaSteel', AS, 'M_Steel', .5); emit('AquaCore', AI, 'M_AquaCore', .8); emit('AquaReef', RO, 'M_Reef', 1.2); emit('AquaRail', RG, 'M_GlassRail', .8)
 def fish(B, p, a, L, col, kind, r, tilt=0.):      # one fish: body along its heading a
     f, s = np.array([math.cos(a) * math.cos(tilt), math.sin(a) * math.cos(tilt), math.sin(tilt)]), np.array([-math.sin(a), math.cos(a), 0]); up = np.cross(f, s); T = lambda x, y, z: tuple(np.array(p) + f * x * L + s * y * L + up * z * L); dk = tuple(v * .45 for v in col); lt = tuple(min(1, v * 1.5 + .12) for v in col)
     if kind == 'ray':
@@ -329,5 +401,5 @@ if os.environ.get('PREVIEW'):      # quick clay pictures: PREVIEW=out/prefix SHO
         if n in meshes: o = bpy.data.objects.new('i', meshes[n][0].data); sc.collection.objects.link(o); o.location = (x, y, z); o.rotation_euler[2] = math.radians(rz); o.scale = [s_] * 3
         elif n.startswith('X_') and 'ped' not in n: q = Buf(); box(q, np.array([0, 0]), 1.8, 4.2, .2, 1.4); me = bpy.data.meshes.new('c'); me.from_pydata(q.v, [], q.f); o = bpy.data.objects.new('i', me); sc.collection.objects.link(o); o.location = (x, y, z); o.rotation_euler[2] = math.radians(rz)
     for x, y, z in [(q[1], q[2], q[3]) for q in PEOPLE] + [(q[1], q[2], q[3]) for q in PROPS if 'ped' in q[0]]: q = Buf(); box(q, np.array([0, 0]), .45, .3, 0, 1.7); me = bpy.data.meshes.new('c'); me.from_pydata(q.v, [], q.f); o = bpy.data.objects.new('i', me); sc.collection.objects.link(o); o.location = (x, y, z)
-    r_ = sc.render; r_.engine = 'BLENDER_WORKBENCH'; r_.resolution_x, r_.resolution_y = 1376, 768; sh = sc.display.shading; sh.light = 'STUDIO'; sh.show_shadows = True; sh.color_type = 'MATERIAL'; sh.show_cavity = True; sc.display.light_direction = (-.4, .3, .85); cam = bpy.data.objects.new('c', bpy.data.cameras.new('c')); sc.collection.objects.link(cam); sc.camera = cam; cam.data.sensor_width = 36; cam.data.clip_end = 6000
+    r_ = sc.render; r_.engine = 'BLENDER_WORKBENCH'; r_.resolution_x, r_.resolution_y = 1376, 768; sh = sc.display.shading; sh.light = 'STUDIO'; sh.show_shadows = True; sh.color_type = os.environ.get('PREVIEW_COL', 'MATERIAL'); sh.show_cavity = True; sc.display.light_direction = (-.4, .3, .85); cam = bpy.data.objects.new('c', bpy.data.cameras.new('c')); sc.collection.objects.link(cam); sc.camera = cam; cam.data.sensor_width = 36; cam.data.clip_end = 6000
     for n, (e, l, f) in json.loads(os.environ['SHOTS']).items(): a, b = Vector((*W2(e), e[2])), Vector((*W2(l), l[2])); cam.location = a; cam.rotation_euler = (b - a).to_track_quat('-Z', 'Y').to_euler(); cam.data.lens = f; r_.filepath = os.environ['PREVIEW'] + n + '.png'; bpy.ops.render.render(write_still=True)
