@@ -43,8 +43,9 @@ wy = lambda x: float(np.interp(x, *np.array(pl.coords).T))
 HED = Buf()
 def bush(x, y, rx, ry, h, n, z=.30, tone=1.):      # leaves on the skin of a rounded bush
     for _ in range(n):
-        a = g.uniform(0, 6.283); t = math.acos(g.uniform(0, 1)) ; q = g.uniform(.82, 1.05); nrm = np.array([math.sin(t) * math.cos(a), math.sin(t) * math.sin(a), math.cos(t)]); o = np.array([x + rx * q * nrm[0], y + ry * q * nrm[1], z + .05 + h * q * max(.02, nrm[2] ** .7)]); d = nrm + g.normal(0, .45, 3); d /= np.linalg.norm(d); w = np.cross(d, (0, 0, 1.)); w /= max(.1, np.linalg.norm(w)); l = g.uniform(.07, .15); w = w * l * .30; HED.poly([o, o + d * l * .5 + w, o + d * l, o + d * l * .5 - w], [(0, 0), (1, 0), (1, 1), (0, 1)], tuple(np.array((.035, .075, .016)) * tone * g.uniform(.55, 1.6)))
-    lathe(HED, (x, y), [(0, z), (min(rx, ry) * .80, z), (min(rx, ry) * .84, z + h * .5), (min(rx, ry) * .55, z + h * .8), (0, z + h * .86)], 10, (.008, .014, .004))
+        a = g.uniform(0, 6.283); t = math.acos(g.uniform(0, 1)) ; q = g.uniform(.58, 1.07) if g.random() < .4 else g.uniform(.88, 1.05); nrm = np.array([math.sin(t) * math.cos(a), math.sin(t) * math.sin(a), math.cos(t)]); o = np.array([x + rx * q * nrm[0], y + ry * q * nrm[1], z + .05 + h * q * max(.02, nrm[2] ** .7)]); d = nrm + g.normal(0, .45, 3); d /= np.linalg.norm(d); w = np.cross(d, (0, 0, 1.)); w /= max(.1, np.linalg.norm(w)); l = g.uniform(.045, .085); w = w * l * .26; up = nrm * l * .09; c_ = tuple(np.array((.035, .075, .016)) * tone * g.uniform(.5, 1.6) * (.35 + .65 * min(1, max(0, (q - .6) / .35))) * (np.array((1.5, 1.15, .7)) if g.random() < .06 else 1)); tip = o + d * l - nrm * l * .18
+        for sd in (1, -1): HED.poly([o, o + d * l * .32 + w * sd + up, o + d * l * .68 + w * sd * .72 + up * .7, tip][::sd], [(0, 0), (1, 0), (1, 1), (0, 1)], c_)      # two halves folded along the middle rib
+    lathe(HED, (x, y), [(0, z), (min(rx, ry) * .58, z), (min(rx, ry) * .62, z + h * .42), (min(rx, ry) * .40, z + h * .62), (0, z + h * .68)], 10, (.008, .014, .004))
 x = 31.
 while x > -120:
     if not any(q[0] - 1.5 < x < q[1] + 1.5 for q in gaps): h = float(g.choice((.75, .9, 1.1, 1.5))); bush(x, wy(x) + 1.6 + g.uniform(0, .5), .85, .75, h, 1000 if x > 4 else 420 if x > -45 else 160)
@@ -95,6 +96,7 @@ for q in LOTS:
         m = r.mean(0); building(r, 300 + nb, int(g.choice((5, 6, 6, 7))), ('deco', 'hr', 'deco')[int(g.integers(3))], ground=4.9, fh=3.4, tone=float(g.uniform(.85, 1))); nb += 1
 for k, b in FB.items(): emit('F_' + k, b, FM[k]); b.f and TOWN.append('F_' + k)
 for n, b, m, s_ in (('ExtRoad', GR, 'M_Asphalt', 0), ('ExtPave', GP, 'M_MktPave', 0), ('ExtFar', FAR, 'M_Paving', 0), ('ExtPaint', PT, 'M_VCMatte', 0), ('ExtKerb', KT, 'M_VCMatte', 0), ('ExtLawn', GRS, 'M_HomeLawn', 0), ('ExtPath', PTH, 'M_MktBed', 0), ('ExtWall', WAL, 'M_HomeWall', 0), ('ExtCoping', COP, 'M_CineConcrete', 0), ('ExtHedge', HED, 'M_ProduceLeaf', 0)): ext(n, b, m, s_)
+exec(open(f'{ROOT}/blender/street_details.py').read()); street_details(ROAD, land.difference(PARK).difference(HOLES), 0, .15, (20, 8), 95., leaves=1.8)
 for w, x, y, a in ((9, 12.2, 1.35, 4), (10, 10.2, 1.75, 186), (4, 1.9, 2.6, 190), (2, 15.8, 12.95, 180), (7, -22.0, 7.5, 92), (6, -13.0, 1.6, 5), (8, -30.0, 1.9, 182), (3, 26.0, 2.2, 176)): person(w, x, y, a, 0. if 4 < y < 12 else .15)
 for x, y, a, k in ((-1.2, 5.05, -90, 'sedan'), (-6.9, 5.0, -90, 'sedan'), (-12.4, 5.05, -90, 'sedan'), (-17.6, 5.05, -90, 'taxi_b'), (-36.5, 5.0, -90, 'van'), (-42.3, 5.0, -90, 'taxi_a'), (-48.2, 5.05, -90, 'sedan'), (-54, 5.0, -90, 'sedan'), (-40.5, 10.3, 90, 'taxi_a'), (-78, 8.6, 90, 'sedan')): put('X_' + k, x, y, 0, a)
 def ped(x, y, z, a):

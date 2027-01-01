@@ -14,6 +14,7 @@ for q in rings(ROAD):
             if l > .03 and min(a[1], b[1]) > -.5: S = Side(b, a) if h_ == 0 else Side(a, b); KB.poly([S.p(0, 0, 0), S.p(l, 0, 0), S.p(l, .15, 0), S.p(0, .15, 0)], [(u, 0), (u + l, 0), (u + l, .15), (u, .15)]); KB.poly([S.p(0, .15, 0), S.p(l, .15, 0), S.p(l, .15, -.25), S.p(0, .15, -.25)], [(u, .2), (u + l, .2), (u + l, .45), (u, .45)])
             u += l
 for n, b, m in (('ExtRoad', GR, 'M_Asphalt'), ('ExtPave', GP, 'M_MktPave'), ('ExtLane', GL, 'M_MktPave'), ('ExtKerb', KB, 'M_CineConcrete'), ('ExtFar', FAR, 'M_Paving')): ext(n, b, m)
+exec(open(f'{ROOT}/blender/street_details.py').read()); street_details(ROAD, land, 0, .14, (0, 8), 85.)
 ext('ExtIvy', IV, 'M_ProduceLeaf', 1.2); ext('ExtIvyDark', IVD, 'M_VCMatte'); ext('ExtFence', FN, 'M_FencePaint', .8)
 exec(open(f'{ROOT}/blender/casa_facades.py').read()); LOTS = []; HOUSE = []; near = lambda q, d: q.distance(Point(0, 0)) < d
 TW = np.array([-4.6, -34.]); keep = Polygon(TW + 4.0 * np.array([(-1, -1), (1, -1), (1, 1), (-1, 1)])); GH = sbox(-9, -30, 9, -24)      # minaret; the low green roof just inside

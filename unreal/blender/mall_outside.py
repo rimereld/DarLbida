@@ -80,6 +80,7 @@ zebra((-44, 14), (22, 11)); zebra((-77, 14.5), (-6, 3)); zebra((14, 39), (24, 8)
 SEA = Buf(); big(SEA, sbox(-4000, -5200, 4600, -185), -2.2, 1500.); ext('ExtSea', SEA, 'M_Sea'); FAR = Buf(); big(FAR, sbox(-900, -190, 1200, 1100).difference(REG), -.2, 300.); ext('ExtFar', FAR, 'M_Paving')
 BN_ = Buf(); r = np.array([(-330, -185), (620, -185)]); S = Side(r[0], r[1]); S.quad(BN_, 0, S.l, -2.4, .7, 0); ext('ExtSeaWall', BN_, 'M_WhiteClad')
 for n, b, m in (('ExtRoad', GR, 'M_Asphalt'), ('ExtPave', GP, 'M_Paving'), ('ExtPlaza', GD_, 'M_RedPaving'), ('ExtLawn', GL_, 'M_Lawn'), ('ExtLagoon', GW, 'M_Lagoon'), ('ExtKerb', GK, 'M_WhiteClad'), ('ExtLines', LM, 'M_RoadPaint')): ext(n, b, m)
+exec(open(f'{ROOT}/blender/street_details.py').read()); street_details(RO_, pave.union(plaza), -.16, -.01, (-20, 12), 100.)
 HW, HG, HR_ = Buf(), Buf(), Buf()      # the houses across the road, plain
 for h in HOU:
     r = np.array(h.exterior.coords)[:-1] if h.exterior.is_ccw else np.array(h.exterior.coords)[::-1][:-1]; H_ = float(g5.choice((6.6, 9.8, 13.0), p=(.5, .35, .15))); c_ = (1, 0, float(g5.uniform(.5, 1))); HR_.flat([r], H_ - .5)

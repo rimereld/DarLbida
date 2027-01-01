@@ -18,6 +18,7 @@ def paint(x0, x1, y, w=.12): PT.poly([(x0, y - w / 2, .005), (x1, y - w / 2, .00
 for y, on, st in ((5.05, 3., 8.), (12.35, 3., 8.), (8.7, 10., 10.)): [paint(x, min(x + on, 100), y) for x in np.arange(-470, 100, st)]
 for xc in (-53.6, -65., -167.2, -178.4): [paint(xc - 1.5, xc + 1.5, y, .5) for y in np.arange(2.6, 14.8, 1.05)]      # crossings
 for n, b, m in (('ExtRoad', GR, 'M_Asphalt'), ('ExtPave', GP, 'M_MktPave'), ('ExtKerb', KB, 'M_CineConcrete'), ('ExtFar', FAR, 'M_Paving'), ('ExtRails', RL, 'M_RailSteel'), ('ExtPaint', PT, 'M_VCMatte')): ext(n, b, m)
+exec(open(f'{ROOT}/blender/street_details.py').read()); street_details(ROAD, land, 0, .14, (-70, 6), 125.)
 # ------------------------------------------------ town: blocks across the street and behind
 LOTS = []; fr = land.buffer(-.0).difference(unary_union([sbox(-51.8, -19, 36.2, 5), sbox(-164.6, -19, -66.7, 5), sbox(-470, -2, 100, 17.6)]))
 xs = -326.

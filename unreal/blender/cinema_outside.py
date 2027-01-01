@@ -46,6 +46,7 @@ def zebra(c, d, n=12, w=3.6):
 zebra((-16., 53.), (1, .03), 21); zebra((38., 51.6), (1, -.05), 21)
 SEA = Buf(); q = sbox(-3000, -4200, 3000, -190); big(SEA, q, -1.6, 1500.); ext('ExtSea', SEA, 'M_Sea'); FAR = Buf(); big(FAR, sbox(-900, -190, 900, 900).difference(REG), -.2, 300.); ext('ExtFar', FAR, 'M_Paving')
 for n, b, m in (('ExtRoad', GR, 'M_Asphalt'), ('ExtPave', GP, 'M_Paving'), ('ExtCourt', GF, 'M_CinePave'), ('ExtBands', GS, 'M_CineBand'), ('ExtMended', GC, 'M_CineConcrete'), ('ExtLawn', GL_, 'M_Lawn'), ('ExtSand', SA, 'M_Earth'), ('ExtKerbPaint', GK, 'M_Kerb'), ('ExtKerb', HO, 'M_CineConcrete'), ('ExtLines', LM, 'M_RoadPaint')): ext(n, b, m)
+exec(open(f'{ROOT}/blender/street_details.py').read()); street_details(RO_, unary_union([pave, court]).difference(pit), -.16, 0, (0, 42), 95.)
 HW, HG, HR_, HB = [Buf() for _ in range(4)]      # houses of the corniche: white villas and low blocks with balconies
 for h in HOU:
     r = np.array(h.exterior.coords)[:-1] if h.exterior.is_ccw else np.array(h.exterior.coords)[::-1][:-1]; near = h.centroid.y > 40; H_ = float(g.choice((6.8, 10.0, 13.2), p=(.55, .3, .15))) if h.area < 700 else 16.4 if h.centroid.y > 0 else 10.; c_ = (1, 0, float(g.uniform(.72, 1))); HR_.flat([r], H_ - .5)

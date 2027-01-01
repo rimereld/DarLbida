@@ -28,6 +28,7 @@ for yc in (11.85, 15.1):
         [RL.poly([(i, y + e, z0), (i + 10, y + e, z0), (i + 10, y + e, z1), (i, y + e, z1)][::o], [(0, 0)] * 4, (1, 0, .4)) for i in range(-170, 170, 10) for e, o in ((-.036, 1), (.036, -1)) for z0, z1 in ((0, .022),)]
 KT = Buf(); [KT.wall(np.array([(i, y), (i + 1.0, y), (i + 1.0, y + .22), (i, y + .22)]), 0, .025) or KT.flat([np.array([(i, y), (i + .99, y), (i + .99, y + .22), (i, y + .22)])], .025) for y in (9.98, 16.6) for i in range(-90, 90)]
 for n, b, m in (('ExtRoad', GR, 'M_Asphalt'), ('ExtPave', GP, 'M_MktPave'), ('ExtYard', YARD, 'M_Asphalt'), ('ExtBed', GB, 'M_MktBed'), ('ExtKerb', KB, 'M_CineConcrete'), ('ExtTrackEdge', KT, 'M_CineConcrete'), ('ExtFar', FAR, 'M_Paving'), ('ExtRails', RL, 'M_RailSteel')): ext(n, b, m)
+exec(open(f'{ROOT}/blender/street_details.py').read()); street_details(RO_, land, -.14, 0, (0, 20), 90.)
 # ------------------------------------------------ tram fence, overhead line
 for k in range(3):
     B = Buf(); q = np.random.default_rng(20 + k); S = Side(np.array([-.75, 0]), np.array([.75, 0])); bx = lambda x0, x1, z0, z1, d=.02: (S.box(B, x0, x1, z0, z1, -d, d), S.quad(B, 0, 0, 0, 0)); T = Side(np.array([.75, 0]), np.array([-.75, 0]))

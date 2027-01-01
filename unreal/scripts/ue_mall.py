@@ -4,6 +4,13 @@ def glow(name, base=.0):      # plain lamp: colour times nits
     m = Mat(name, two=True); m.out(k3(m, base, base, base), 'BASE_COLOR'); m.out(m.mul(m.vp('Tint', (1, 1, 1)), m.sp('Nits', 1000)), 'EMISSIVE_COLOR'); m.out(m.c(.5), 'ROUGHNESS'); return m.done()
 def glass(name, tint, op, rough=.04):
     m = Mat(name, two=True, blend=TL); m.m.set_editor_property('translucency_lighting_mode', ue.TranslucencyLightingMode.TLM_SURFACE_PER_PIXEL_LIGHTING); fr = m.e('Fresnel', exponent=4., base_reflect_fraction=.0); m.out(k3(m, *tint), 'BASE_COLOR'); m.out(m.lerp(m.sp('Opacity', op), .45, fr), 'OPACITY'); m.out(m.c(rough), 'ROUGHNESS'); m.out(m.c(.6), 'SPECULAR'); return m.done()
+def painted():      # plain painted things (walls, shutters, doors, counters): worn and stained by the place they stand in, grimy near the ground, the pattern follows the surface
+    for n, ro, am in (('M_VCMatte', .82, 1.), ('M_VCSatin', .42, .55)):
+        m = Mat(n, two=True); vc = m.e('VertexColor'); wp, nr = m.e('WorldPosition'), m.e('VertexNormalWS'); mask = lambda a, **k: (lambda x: (m.link(a, x, ''), x)[1])(m.e('ComponentMask', **{**dict(r=False, g=False, b=False), **k})); z = mask(wp, b=True); cr = m.e('CrossProduct'); m.link(nr, cr, 'A'); m.link(k3(m, 0, 0, 1), cr, 'B'); dt = m.e('DotProduct'); m.link(wp, dt, 'A'); m.link(cr, dt, 'B'); ap = m.e('AppendVector'); m.link(dt, ap, 'A'); m.link(m.mul(z, -1.), ap, 'B'); ab = m.e('Abs'); m.link(mask(nr, b=True), ab, ''); flat_ = m.sat(m.mul(m.sub(ab, .7), 20.)); P_ = m.lerp(ap, mask(wp, r=True, g=True), flat_)
+        big, fine, str_ = m.tex('Big', 'rough_plasterbrick_05_disp', m.mul(P_, 1 / 290.)), m.tex('Fine', 'rough_plaster_broken_disp', m.mul(P_, 1 / 62.)), m.tex('Streaks', 'rough_plaster_broken_disp', m.mul(ap, k2(m, 1 / 75., 1 / 900.)))
+        g_ = m.sat(m.add(m.mul(m.sub((big, 'R'), .5), 1.5), .5)); f_ = m.sat(m.add(m.mul(m.sub((fine, 'R'), .5), 1.6), .5)); low = m.mul(m.mul(m.sat(m.sub(1., m.mul(z, 1 / 75.))), m.sat(m.mul(m.add(z, 40.), .05))), m.lerp(.25, 1., g_)); k = m.mul(m.lerp(1 - .20 * am, 1 + .10 * am, g_), m.lerp(1 - .14 * am, 1 + .08 * am, f_)); run = m.mul(m.sat(m.mul(m.sub(.40, (str_, 'R')), 3.)), m.sub(1., flat_)); k = m.mul(k, m.sub(1., m.mul(run, .18 * am)))
+        m.out(m.lerp(m.mul((vc, ''), k), k3(m, .105, .085, .062), m.mul(low, .42 * am)), 'BASE_COLOR'); m.out(m.sat(m.add(ro - .08, m.add(m.mul(f_, .12), m.mul(low, .2)))), 'ROUGHNESS'); m.done()
+k2 = lambda m, a, b: m.e('Constant2Vector', r=a, g=b)
 def mall_materials():
     m = Mat('M_MallFloor'); u = m.uv(m.c(1 / 4.8)); D, N, A_ = m.tex('Color', 'mall_marble_diff', u), m.tex('Normal', 'mall_marble_nor_dx', u), m.tex('ARM', 'mall_marble_arm', u); mac = m.tex('Macro', 'rough_plasterbrick_05_disp', m.uv(m.c(1 / 11.)))
     m.out(m.mul(m.mul(D, m.vp('Tint', (1.18, 1.17, 1.15))), m.lerp(.93, 1.04, (mac, 'R'))), 'BASE_COLOR'); m.out(m.nstr(N, m.c(.6)), 'NORMAL'); m.out(m.add(m.mul((A_, 'G'), m.sp('Rough', .6)), m.mul((mac, 'R'), m.sp('Scuff', .03))), 'ROUGHNESS'); m.out(m.c(.5), 'SPECULAR'); m.done()
@@ -18,7 +25,7 @@ def mall_materials():
         inst(n, gm, dict(Nits=q), dict(Tint=t))
     m = Mat('M_NightBlue', two=True); vc = m.e('VertexColor'); m.out(k3(m, .020, .022, .10), 'BASE_COLOR'); m.out(m.mul(m.lerp(k3(m, .03, .09, .75), k3(m, .06, .04, .40), (vc, 'B')), m.sp('Nits', 330)), 'EMISSIVE_COLOR'); m.out(m.c(.9), 'ROUGHNESS'); m.done()
     m = Mat('M_Reef', two=True); vc = m.e('VertexColor'); u = m.uv(m.c(.9)); T1, N1 = m.tex('Rock', 'rough_plaster_broken_disp', u), m.tex('Normal', 'rough_plaster_broken_nor_dx', u); m.out(m.mul((vc, ''), m.lerp(.45, 1.5, (T1, 'R'))), 'BASE_COLOR'); m.out(m.nstr(N1, m.c(1.5)), 'NORMAL'); m.out(m.c(.8), 'ROUGHNESS'); m.done()
-    for n, ro in (('M_VCMatte', .82), ('M_VCSatin', .42)): m = Mat(n, two=True); vc = m.e('VertexColor'); m.out((vc, ''), 'BASE_COLOR'); m.out(m.c(ro), 'ROUGHNESS'); m.done()
+    painted()
     m = Mat('M_SignLit', two=True); vc = m.e('VertexColor'); m.out((vc, ''), 'BASE_COLOR'); m.out(m.mul((vc, ''), m.sp('Nits', 5200)), 'EMISSIVE_COLOR'); m.out(m.c(.4), 'ROUGHNESS'); m.done()
     glass('M_GlassRail', (.50, .60, .57), .10); glass('M_ShopGlass', (.45, .50, .50), .05, .03); glass('M_SkyGlass', (.75, .80, .82), .12, .1)
     # the tank: the further one looks through the water, the more its colour takes over
@@ -40,7 +47,8 @@ def mall_outside_materials():
     sm = ue.load_asset('/Game/Materials/M_ScanMaster'); tx = lambda n: dict(Color=n + '_diff', Normal=n + '_nor_dx', ARM=n + '_arm')
     inst('M_RedPaving', sm, dict(TileU=.42, TileV=.42, Desat=.6, MacroLo=.7, MacroHi=1.15, VarLo=1, VarHi=1), dict(Tint=(1.25, .62, .50)), tx('square_concrete_pavers')); inst('M_Lawn', sm, dict(TileU=.35, TileV=.35, Desat=.1, MacroLo=.7, MacroHi=1.2, VarLo=1, VarHi=1, NormalAmt=1.4), dict(Tint=(.75, .95, .5)), tx('leafy_grass'))
     for n, c, r_ in (('M_Lagoon', (.02, .16, .24), .06), ('M_Sea', (.008, .045, .075), .14)): m = Mat(n, two=True); N, N2 = m.tex('Normal', 'rough_plaster_broken_nor_dx', m.uv(m.c(.21 if 'Lag' in n else .035))), m.tex('Normal2', 'rough_plaster_broken_nor_dx', m.uv(m.c(.083 if 'Lag' in n else .009))); m.out(k3(m, *c), 'BASE_COLOR'); m.out(m.nstr(m.lerp(N, N2, .5), m.c(.35)), 'NORMAL'); m.out(m.c(r_), 'ROUGHNESS'); m.done()
-CLEAR = {'M_GlassRail', 'M_ShopGlass', 'M_SkyGlass', 'M_AquaWater'}      # see-through: no Nanite, no shadow
+CLEAR = {'M_GlassRail', 'M_ShopGlass', 'M_SkyGlass', 'M_AquaWater', 'M_LampGlass', 'M_LampRed'}      # see-through: no Nanite, no shadow
 def mall_lamps(spawn, U):
     for i, (x, y, z, cd, r_, c) in enumerate(L['lights']):
         k = spawn(ue.PointLight, U(x, y, z), None, f'Lamp{i}').point_light_component; k.set_mobility(ue.ComponentMobility.MOVABLE); k.set_editor_property('intensity_units', ue.LightUnits.CANDELAS); k.set_intensity(cd * P.get('lampk', 1.)); k.set_attenuation_radius(r_ * 100); k.set_light_color(ue.LinearColor(*c, 1)); k.set_editor_property('source_radius', 25.); k.set_editor_property('cast_shadows', r_ > 30 and i % 2 == 0)      # shadows of every second big lamp: each one costs over a millisecond
+if 'mat' in STEPS: painted()

@@ -8,4 +8,22 @@ def avenue_materials():
     inst('M_AvPeel', sm, dict(TileU=.8, TileV=.8, Desat=.6, VarLo=.8, VarHi=1.1, NormalAmt=1.3), dict(Tint=(.80, .70, .57)), tx('rough_plasterbrick_05'))
     m = Mat('M_TramPaint', two=True); vc = m.e('VertexColor'); m.out((vc, ''), 'BASE_COLOR'); m.out(m.c(.16), 'ROUGHNESS'); m.done()
     m = Mat('M_TramLight', two=True); m.out(m.c(.8), 'BASE_COLOR'); m.out(m.mul(m.e('Constant3Vector', constant=ue.LinearColor(1, .96, .88, 1)), m.c(9000.)), 'EMISSIVE_COLOR'); m.done()
+def tram_materials():      # surfaces of the tram; pictures from tram_textures.py are neutral and take the colour of each part (alpha = share of bare metal)
+    def surface(name, tx, size, bump, rough=1., spec=.5, lift=2., fuzz=0., big=0., metal=False):
+        m = Mat(name, two=True, shading=ue.MaterialShadingModel.MSM_CLEAR_COAT if metal else None); vc = m.e('VertexColor'); u = m.uv(m.c(1 / size)); D, N, A_ = [m.tex(k, f'tram_{tx}_{e}', u) for k, e in (('Color', 'diff'), ('Normal', 'nor_dx'), ('ARM', 'arm'))]
+        k = m.mul((vc, ''), m.mul(D, m.sp('Lift', lift))); r_ = m.mul((A_, 'G'), m.sp('Rough', rough))
+        if big: mac = m.tex('Macro', 'rough_plasterbrick_05_disp', m.uv(m.c(1 / big))); k = m.mul(k, m.lerp(.82, 1.10, (mac, 'R')))
+        if fuzz: k = m.add(k, m.mul(m.mul((vc, ''), m.e('Fresnel', exponent=3., base_reflect_fraction=0.)), m.c(fuzz)))      # the nap of the cloth catches light from the side
+        if metal:      # brush lines only where metal shows; black glass and enamel stay smooth; clear varnish on top with the engine's default values
+            a = (vc, 'A'); k = m.mul((vc, ''), m.lerp(1., m.mul(m.mul(D, m.sp('Lift', lift)), 1.25), a)); m.out(a, 'METALLIC'); r_ = m.lerp(m.mul(r_, .22), r_, a)
+        m.out(k, 'BASE_COLOR'); m.out(r_, 'ROUGHNESS'); m.out(m.nstr(N, m.mul((vc, 'A'), m.sp('Bump', bump)) if metal else m.sp('Bump', bump)), 'NORMAL'); m.out(m.c(spec), 'SPECULAR')
+        if not metal: m.out((A_, 'R'), 'AMBIENT_OCCLUSION')
+        m.done()
+    surface('M_TramMetal', 'metal2', 1.5, .30, metal=True); surface('M_TramCloth', 'cloth3', .30, 1., spec=.25, fuzz=1.5, lift=1.5); surface('M_TramFloor', 'floor2', 1.2, .7, big=4.3); surface('M_TramPlastic', 'plastic', .6, .28); surface('M_TramRubber', 'rubber', .4, 1.)
+    m = Mat('M_LampChrome', two=True); vc = m.e('VertexColor'); m.out(m.mul((vc, ''), m.c(1.75)), 'BASE_COLOR'); m.out(m.c(1.), 'METALLIC'); m.out(m.c(.09), 'ROUGHNESS'); m.done()
+    for n, t, q in (('M_LampBulb', (1., .93, .80), 42000), ('M_LampLed', (1., .03, .02), 9000)): inst(n, ue.load_asset('/Game/Materials/M_Glow'), dict(Nits=q), dict(Tint=t))
+    for n, t, op, hi in (('M_LampGlass', (.80, .86, .88), .05, .50), ('M_LampRed', (.45, .008, .008), .62, .85)):      # moulded glass: ribs and water marks change how much one sees through
+        m = Mat(n, two=True, blend=TL); m.m.set_editor_property('translucency_lighting_mode', ue.TranslucencyLightingMode.TLM_SURFACE_PER_PIXEL_LIGHTING); t_ = m.e('TextureCoordinate'); D, N = m.tex('Ribs', 'tram_lens_disp', t_), m.tex('Normal', 'tram_lens_nor_dx', t_); fr = m.e('Fresnel', exponent=4., base_reflect_fraction=0.)
+        m.out(k3(m, *t), 'BASE_COLOR'); m.out(m.sat(m.add(m.lerp(op, hi, fr), m.mul((D, 'R'), .20))), 'OPACITY'); m.out(m.add(.03, m.mul((D, 'G'), .25)), 'ROUGHNESS'); m.out(N, 'NORMAL'); m.out(m.c(.7), 'SPECULAR'); m.done()
 if 'avenue' in STEPS: avenue_materials()
+if 'avenue' in STEPS or 'tram' in STEPS: tram_materials()

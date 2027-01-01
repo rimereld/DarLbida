@@ -72,7 +72,7 @@ The tram (`blender/tram.py`) is made of props around its own centre: body, insid
 ### Rue Felix et Max Guedj (home)
 1. `python3 scripts/home_textures.py` and `python3 scripts/room_textures.py` (tiles, wood, pictures of the rooms; once). The rooms come from `source/rooms/`, shared outside GitHub.
 2. `Blender -b -P blender/home.py` (also runs `home_street.py` and `home_rooms.py`)
-3. `PLACE=rue_guedj PLACE_STEPS=tex,mat,home,mesh,level scripts/ue.sh place`. Build Marché Central and the boulevard first, their materials are shared.
+3. `PLACE=rue_guedj PLACE_STEPS=tex,mat,home,rooms,mesh,level scripts/ue.sh place`. Build Marché Central and the boulevard first, their materials are shared.
 4. `scripts/render_place.sh rue_guedj <log>`. Use `PLACE_EV=10.8` for pictures inside the flat.
 
 ### The tram's surfaces

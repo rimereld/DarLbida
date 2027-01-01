@@ -80,6 +80,20 @@ def cornice(S, s0, s1, z_top=ZW):
     S.box(W, s0, s1, 5.62, 5.72, 0, .07, (1, 0, .9)); S.box(W, s0, s1, 5.72, 5.84, 0, .15, (1, 0, .9)); tilerow(S, s0, s1, ZE, 0); S.quad(W, s0, s1, ZE, z_top, .001, (1, 0, .95)); S.box(W, s0, s1, z_top, z_top + .10, -.35, .06, (1, 0, .9)); n = max(2, int((s1 - s0) / 1.6))
     xs = np.linspace(s0, s1, n); [swag(DARK, S.p(a, z_top + .19, .0), S.p(b, z_top + .19, .0), g.uniform(.02, .06), .011, 6) for a, b in zip(xs, xs[1:])]; [S.box(DARK, x - .015, x + .015, z_top + .1, z_top + .2, -.02, .02) for x in xs]
 # ------------------------------------------------ shops behind the arcades
+PKS = Buf(); G_PK = np.random.default_rng(77)
+def pack(q, x, z, w, h, dz=.14, d1=.27, kind=None, seed=None):      # one thing on a shelf: box or packet, tin, jar or bottle, with a printed label (textures/mkt_packs)
+    g = np.random.default_rng(seed if seed is not None else int(G_PK.integers(1 << 30)))
+    k = kind if kind is not None else (0 if g.random() < .6 else 1 if g.random() < .6 else 2); uv = lambda i, j, a, b: ((j + .03 + .94 * a) / 8, 1 - (i + .97 - .94 * b) / 8); W1 = (1, 1, 1); j = int(g.integers(8))
+    if k == 0:
+        i = int(g.integers(4)); t = float(g.normal(0, .010)); x1 = x + w; P4 = [q.p(x, z, d1 + t), q.p(x1, z, d1 - t), q.p(x1, z + h, d1 - t), q.p(x, z + h, d1 + t)]; PKS.poly(P4, [uv(i, j, *u) for u in ((0, 0), (1, 0), (1, 1), (0, 1))], W1); E = lambda a, b: uv(7, (i * 3 + j) % 8, a, b)
+        PKS.poly([q.p(x, z + h, d1 + t), q.p(x1, z + h, d1 - t), q.p(x1, z + h, d1 - dz), q.p(x, z + h, d1 - dz)], [E(0, 0), E(1, 0), E(1, 1), E(0, 1)], W1); [PKS.poly(p, [E(0, 0), E(1, 0), E(1, 1), E(0, 1)], W1) for p in ([q.p(x, z, d1 - dz), q.p(x, z, d1 + t), q.p(x, z + h, d1 + t), q.p(x, z + h, d1 - dz)], [q.p(x1, z, d1 - t), q.p(x1, z, d1 - dz), q.p(x1, z + h, d1 - dz), q.p(x1, z + h, d1 - t)])]
+    else:
+        r_ = min(w, .12) / 2; cx, cd = x + w / 2, d1 - r_; n = 12; ph = float(g.uniform(0, 1)); i = 4 + int(g.integers(2)) if k == 1 else 6; C = lambda a, r, zz: q.p(cx + r * math.sin(a), zz, cd + r * math.cos(a)); h = min(h, r_ * 2.6) if k == 1 else h
+        PR = [(r_, 0, 0), (r_, h, 1)] if k == 1 else [(r_, 0, .0), (r_, h * .62, 1), (r_ * .36, h * .80, 1), (r_ * .36, h * .90, 1)]
+        for (r0, z0, b0), (r1, z1, b1) in zip(PR, PR[1:]):
+            for s in range(n): a0, a1 = [2 * math.pi * (s + e) / n for e in (0, 1)]; u0, u1 = ((s / n) + ph) % 1, ((s / n) + ph) % 1 + 1 / n; u0, u1 = (u0 - max(0, u1 - 1), min(1, u1)); PKS.poly([C(a0, r0, z + z0), C(a1, r0, z + z0), C(a1, r1, z + z1), C(a0, r1, z + z1)], [uv(i, j, u0, b0), uv(i, j, u1, b0), uv(i, j, u1, b1), uv(i, j, u0, b1)], W1)
+        if k == 1: PKS.poly([C(2 * math.pi * s / n, r_ * .96, z + h) for s in range(n)], [uv(4, j, .5 + .02 * math.cos(s), .02) for s in range(n)], W1)
+        else: cj = int(g.integers(8)); [PKS.poly([C(2 * math.pi * s / 8, r_ * .42, z + h * .88), C(2 * math.pi * (s + 1) / 8, r_ * .42, z + h * .88), C(2 * math.pi * (s + 1) / 8, r_ * .42, z + h), C(2 * math.pi * s / 8, r_ * .42, z + h)], [uv(7, cj, .5, .5)] * 4, W1) for s in range(8)]; PKS.poly([C(2 * math.pi * s / 8, r_ * .42, z + h) for s in range(8)], [uv(7, cj, .5, .6)] * 8, W1)
 PAL = [(.55, .06, .05), (.62, .42, .06), (.05, .24, .11), (.06, .13, .32), (.66, .60, .48), (.40, .16, .06), (.55, .25, .30), (.10, .30, .33), (.70, .66, .60)]
 NAMES = [("KHODRA W LKHIR", 0), ("L7OUT D LBARH", 3), ("FROMAGE W ZITOUN", 1), ("LWARD D CASA", 6), ("QAHWA MARCHE", 5), ("L3TTAR", 4), ("DAR LMESWAK", 2), ("LFAKIA", 5), ("CHEZ BA HMAD", 3), ("LKHOBZ SKHOUN", 1), ("L7EM TRI", 0), ("BATATA W MATICHA", 2)]; nm_ = [0]
 def shop(S, s0, s1, dep=3.4, h=3.0, name=True, kind=None):      # S = the shop wall
@@ -88,15 +102,19 @@ def shop(S, s0, s1, dep=3.4, h=3.0, name=True, kind=None):      # S = the shop w
         q = (.16, .20, .20) if g.random() < .5 else (.24, .22, .19); [S.quad(SH, a, b, z, z + .09, -.10 + .02 * (i % 2), tuple(np.array(q) * (1 - .25 * (i % 2)))) for i, z in enumerate(np.arange(0, h, .09))]; return
     L1, L2, BK = Side(S.p(a, 0, 0)[:2], S.p(a, 0, -dep)[:2]), Side(S.p(b, 0, -dep)[:2], S.p(b, 0, 0)[:2]), Side(S.p(a, 0, -dep)[:2], S.p(b, 0, -dep)[:2])
     for q, l in ((L1, dep), (L2, dep), (BK, b - a)): q.quad(SH, 0, l, 0, h, 0, (.42, .39, .33))
-    q = [S.p(a, h, 0), S.p(a, h, -dep), S.p(b, h, -dep), S.p(b, h, 0)]; SH.poly(q[::-1], [(0, 0)] * 4, (.5, .48, .44)); FLR.poly([S.p(a, .01, 0), S.p(b, .01, 0), S.p(b, .01, -dep), S.p(a, .01, -dep)], [(a, 0), (b, 0), (b, dep), (a, dep)]); x = (a + b) / 2; LIT.poly([S.p(x - .6, h - .02, -1.2), S.p(x - .6, h - .02, -1.32), S.p(x + .6, h - .02, -1.32), S.p(x + .6, h - .02, -1.2)][::-1], [(0, 0)] * 4, (1, .93, .8))
+    q = [S.p(a, h, 0), S.p(a, h, -dep), S.p(b, h, -dep), S.p(b, h, 0)]; SH.poly(q[::-1], [(0, 0)] * 4, (.5, .48, .44)); FLR.poly([S.p(a, .01, 0), S.p(b, .01, 0), S.p(b, .01, -dep), S.p(a, .01, -dep)], [(a, 0), (b, 0), (b, dep), (a, dep)]); x = (a + b) / 2; [LIT.poly([S.p(x - w_, h - .02, -d_), S.p(x - w_, h - .02, -d_ - .16), S.p(x + w_, h - .02, -d_ - .16), S.p(x + w_, h - .02, -d_)][::-1], [(0, 0)] * 4, (1, .93, .8)) for w_ in (min(.75, (b - a) / 2 - .15),) for d_ in (.75, 2.1)]
     for q, l in ((L1, dep - .5), (L2, dep - .5), (BK, b - a)):      # shelves with packets, tins and jars
         for z in (.35, .85, 1.35, 1.85, 2.35):
             q.box(SH, .05, l - .05, z - .03, z, 0, .3, (.30, .27, .22)); x = .1
             while x < l - .3:
-                w = g.uniform(.10, .34); k = PAL[g.integers(len(PAL))]; k = tuple(np.array(k) * g.uniform(.6, 1.1)); hh = g.uniform(.14, .38); n = max(1, int(w / .11))
-                for i in range(n): q.box(SH, x + i * w / n, x + (i + .88) * w / n, z, z + hh, .04, .27, k); q.quad(SH, x + (i + .15) * w / n, x + (i + .7) * w / n, z + hh * .3, z + hh * .65, .275, (.8, .76, .66))
-                x += w + g.uniform(0, .04)
+                kd = 0 if g.random() < .55 else 1 if g.random() < .6 else 2; w = g.uniform(.10, .22) if kd == 0 else g.uniform(.075, .11); hh = g.uniform(.16, .34) if kd != 1 else g.uniform(.10, .20); n = int(g.integers(2, 6)); sd = int(g.integers(1 << 30))      # a row of the same product, like a grocer sets them out
+                for i in range(n):
+                    if x + w > l - .12: break
+                    pack(q, x, z, w * .96, hh, kind=kd, seed=sd); x += w
+                    if kd == 1 and z < 2.3 and g.random() < .5 and hh < .15: pack(q, x - w, z + min(hh, w * .96 * 1.3), w * .96, hh, kind=1, seed=sd)
+                x += g.uniform(.01, .07)
     S.box(SH, a + .3, b - .9, 0, .95, -1.15, -.55, (.34, .30, .24)); S.box(SH, a + .25, b - .85, .95, 1.0, -1.2, -.5, (.55, .53, .48))
+    CT = Side(S.p(a + .25, 0, -.5)[:2], S.p(b - .85, 0, -.5)[:2]); [pack(CT, float(x_), 1.0, .13, float(g.uniform(.10, .22)), d1=-.12) for x_ in np.arange(.15, CT.l - .3, .16) if g.random() < .55]      # things on the counter
     if name: t, k = NAMES[nm_[0] % len(NAMES)]; nm_[0] += 1; S.box(SH, a, b, h + .08, h + .72, 0, .06, tuple(np.array(PAL[k]) * .75)); write(SIGN, S, t, x_ := (a + b) / 2, h + .40, .30, .05, (.86, .80, .62) if k not in (4, 1) else (.18, .05, .04), nm_[0] % 2 and 3, (b - a) * .85)
 # ------------------------------------------------ the four outer sides; the front has the gate
 SW, SE, NE, NW = np.array([63.15, 0.]), np.array([-63.15, 0.]), np.array([-65.1, -57.5]), np.array([50.5, -53.5]); SW2 = np.array([63.15, 0.])
@@ -176,6 +194,6 @@ for sg in (1, -1):      # double-faced clock seen from along the pavement
 write(SIGN, S, 'MARCHE CENTRAL', m, 9.05, .42, .02, (.13, .20, .09), 3)
 [lamp(0, y, 4.9, 420, 11, (1, .86, .66)) for y in (-3.5, -9.5)]
 exec(open(f'{ROOT}/blender/market_court.py').read()); exec(open(f'{ROOT}/blender/market_street.py').read())
-for n_, b, m_, s_ in (('Walls', W, 'M_MktWall', 0), ('Dado', DADO, 'M_MktDado', 0), ('Peel', PEEL, 'M_MktPeel', 0), ('Stone', STONE, 'M_MktStone', 0), ('Sebka', SEB, 'M_MktSebka', 0), ('GreenTiles', GRN, 'M_MktGreen', 0), ('Carved', CARV, 'M_MktCarved', 0), ('RoofTiles', TILE, 'M_GreenGlaze', .9), ('Roof', ROOF, 'M_CineConcrete', 0), ('Dark', DARK, 'M_SignalBlack', 0), ('Shops', SH, 'M_VCMatte', 0), ('Canvas', CLO, 'M_MktCloth', .8), ('Metal', MET, 'M_FencePaint', .8), ('ShopLight', LIT, 'M_CineGlow', 0), ('Floor', FLR, 'M_CineConcrete', 0), ('Clock', CK, 'M_VCMatte', 0), ('LampGlass', LB, 'M_LampLens', .8), ('SignText', SIGN, 'M_VCMatte', 0)): emit(n_, b, m_, s_)
+for n_, b, m_, s_ in (('Walls', W, 'M_MktWall', 0), ('Dado', DADO, 'M_MktDado', 0), ('Peel', PEEL, 'M_MktPeel', 0), ('Stone', STONE, 'M_MktStone', 0), ('Sebka', SEB, 'M_MktSebka', 0), ('GreenTiles', GRN, 'M_MktGreen', 0), ('Carved', CARV, 'M_MktCarved', 0), ('RoofTiles', TILE, 'M_GreenGlaze', .9), ('Roof', ROOF, 'M_CineConcrete', 0), ('Dark', DARK, 'M_SignalBlack', 0), ('Shops', SH, 'M_VCMatte', 0), ('Packs', PKS, 'M_Packs', 0), ('Canvas', CLO, 'M_MktCloth', .8), ('Metal', MET, 'M_FencePaint', .8), ('ShopLight', LIT, 'M_CineGlow', 0), ('Floor', FLR, 'M_CineConcrete', 0), ('Clock', CK, 'M_VCMatte', 0), ('LampGlass', LB, 'M_LampLens', .8), ('SignText', SIGN, 'M_VCMatte', 0)): emit(n_, b, m_, s_)
 pieces('Mkt', ['Walls', 'Dado', 'Peel', 'Stone', 'Sebka', 'GreenTiles', 'Carved', 'RoofTiles', 'Roof', 'Dark', 'Shops', 'Canvas', 'Metal', 'ShopLight', 'Floor', 'Clock', 'LampGlass'], 22., False); pieces('Town', TOWN, 40., False); pieces('Ext', EXT, 60., False)
 finish()
