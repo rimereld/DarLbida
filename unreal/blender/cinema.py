@@ -18,16 +18,26 @@ def edges(ring):      # pieces of about a metre, counter-clockwise, corners kept
         u += l
 def quad(B, S, z0, z1, d=0., u=0., c=(1, 0, .95)): B.poly([S.p(0, z0, d), S.p(S.l, z0, d), S.p(S.l, z1, d), S.p(0, z1, d)], [(u, z0), (u + S.l, z0), (u + S.l, z1), (u, z1)], c)
 def top(B, S, z, d0, d1, u=0., down=False): q = [S.p(0, z, d1), S.p(S.l, z, d1), S.p(S.l, z, d0), S.p(0, z, d0)]; t = [(u, 0), (u + S.l, 0), (u + S.l, d1 - d0), (u, d1 - d0)]; B.poly(q[::-1] if down else q, t[::-1] if down else t, (1, 0, .9))
+fore = lambda m: abs(m[0]) < 46 and m[1] > 4
 middle = lambda m, w=9.5: abs(m[0]) < w and abs(m[1] - YE) < .3; back = lambda m: m[1] < -24
 # ------------------------------------------------ ground floor: posters wall, green window band, balcony band
 Z1, Z2, Z3, ZT, ZR = 2.8, 4.45, 6.1, 4.75, 9.5
 for q in rings(BLD):
     for S, m, u in edges(q.exterior):
-        quad(W, S, Z2, Z3, .28, u); top(W, S, Z2, 0, .28, u, True); top(W, S, Z3, .06, .28, u); quad(W, Side(S.p(S.l, 0)[:2], S.p(0, 0)[:2]), ZT, Z3, -.06, u)
+        if fore(m):      # above the posters: slanted green glass between thin rails
+            for j in range(6): a, b = Z2 + (Z3 - Z2) * j / 6, Z2 + (Z3 - Z2) * (j + 1) / 6; da, db = .22 - .60 * j / 6, .22 - .60 * (j + 1) / 6; GG.poly([S.p(0, a, da), S.p(S.l, a, da), S.p(S.l, b, db), S.p(0, b, db)], [(u, a), (u + S.l, a), (u + S.l, b), (u, b)], tone(.5, 1)); S.box(W, 0, S.l, b - .022, b + .022, db - .05, db + .05, (1, 0, .95))
+            quad(W, Side(S.p(S.l, 0)[:2], S.p(0, 0)[:2]), ZT, Z3, .42, u); S.box(W, 0, S.l, Z2 - .10, Z2 + .03, -.1, .30, (1, 0, .95)); S.box(ST, 0, S.l, 2.50, Z2 - .10, -.1, .12)
+            if int(u / 1.05) % 2 == 0: tube(W, [S.p(0, Z2, .25), S.p(0, Z3, -.35)], .028, 6, (1, 0, .95))
+        else: quad(W, S, Z2, Z3, .28, u); top(W, S, Z2, 0, .28, u, True); top(W, S, Z3, .06, .28, u)
+        fore(m) or quad(W, Side(S.p(S.l, 0)[:2], S.p(0, 0)[:2]), ZT, Z3, -.06, u)
         for h in (6.32, 6.52): tube(RAIL, [S.p(0, h, .16), S.p(S.l, h, .16)], .02, 6, (1, 0, .5))
         if int(u) % 2 == 0: tube(RAIL, [S.p(0, Z3, .16), S.p(0, 6.52, .16)], .018, 6, (1, 0, .5))
         if middle(m): continue
         if back(m): quad(W, S, 0, Z2, 0, u); continue
+        if fore(m):      # sand-coloured foot, dark windows, then the poster band
+            quad(CON, S, 0, 1.0, .03, u); top(CON, S, 1.0, -.2, .03, u); quad(GG, S, 1.0, 2.5, -.16, u, tone(0, .3)); S.box(GR_, -.03, .03, 1.0, 2.5, -.18, -.04); S.box(GR_, 0, S.l, 1.0, 1.06, -.18, -.05)
+            if int(u / 1.05) % 5 == 0: S.box(CON, -.28, .28, 1.0, 2.5, -.18, .03)
+            continue
         quad(W, S, .22, Z1, 0, u); quad(CON, S, 0, .22, .03, u); top(CON, S, .22, 0, .03, u); top(W, S, Z1, -.22, 0, u)
         quad(GG, S, Z1, Z2, -.18, u, tone(0, 1)); S.box(GR_, -.035, .035, Z1, Z2, -.2, -.08)
         for h in (Z1 + .04, (Z1 + Z2) / 2, Z2 - .04): S.box(GR_, 0, S.l, h - .03, h + .03, -.2, -.09)
@@ -45,7 +55,7 @@ for q in rings(IN):
         else: quad(W, S, ZT, 8.2, 0, u)
 for q in rings(EAV):
     for S, m, u in edges(q.exterior): quad(W, S, 8.2, 9.9, 0, u); top(W, S, 9.9, -.3, 0, u); quad(W, Side(S.p(S.l, 0)[:2], S.p(0, 0)[:2]), ZR, 9.9, -.3 + .6, u); quad(W, S, 9.62, 9.72, .05, u); top(W, S, 9.72, 0, .05, u)
-slab(SL, EAV.difference(IN), 8.2, down=True); slab(CON, EAV.buffer(-.3), ZR)
+slab(SL, EAV.difference(IN), 8.2, down=True); slab(CON, EAV.buffer(-.3).difference(sbox(-34.7, -27.7, -4.8, -8.3)), ZR)      # open over the big hall
 for x0, x1, h in ((-70, -38, 11.4), (-35, -4, 12.2), (-1, 32, 12.4), (35, 66, 11.6)):
     b_ = sbox(x0, -28, x1, -8).intersection(IN)
     for q in rings(b_):
@@ -53,7 +63,7 @@ for x0, x1, h in ((-70, -38, 11.4), (-35, -4, 12.2), (-1, 32, 12.4), (35, 66, 11
         slab(CON, q, h)
 for _ in range(40):
     p = np.array([g.uniform(-75, 90), g.uniform(-28, 4)]); w, d, h = g.uniform(1, 2.4), g.uniform(.8, 1.6), g.uniform(.6, 1.3)
-    if EAV.buffer(-4).contains(Point(*p)): box(ST, p, w, d, ZR, ZR + h + (2.9 if p[1] < -8 else 0), 0)
+    if EAV.buffer(-4).contains(Point(*p)): box(ST, p, w, d, ZR if p[1] > -7 else 11.2, ZR + h + (2.9 if p[1] < -8 else 0), 0)
 # ------------------------------------------------ the way in: glass between dark frames, four double doors, lobby behind
 E = Side(np.array([9.5, YE]), np.array([-9.5, YE])); FZ = .12; at = lambda x: 9.5 - x      # at(x): place along the entrance wall
 for a, b in ((9.5, 7.0), (-7.0, -9.5)):
@@ -70,21 +80,7 @@ for i, x in enumerate(np.arange(7, -6.9, -1.4)):
     for k, (a, b) in enumerate(((s0, (s0 + s1) / 2), ((s0 + s1) / 2, s1))):
         hinge = a if k == 0 else b; op = 80 if (i in (5, 6)) else 0; w = b - a; an = math.radians(op); sg = 1 if k == 0 else -1; A_ = np.array(E.p(hinge, 0, -.07)[:2]); t = E.t * sg * math.cos(an) - E.n * math.sin(an); B1 = A_ + t * w; D = Side(A_, B1) if k == 0 else Side(B1, A_)
         D.quad(GD, .07, w - .07, FZ + .2, 2.5, 0); [D.box(ST, *q, -.025, .025) for q in ((0, .07, FZ + .01, 2.58), (w - .07, w, FZ + .01, 2.58), (0, w, FZ + .01, FZ + .2), (0, w, 2.5, 2.58))]; hx = w - .14 if k == 0 else .14; tube(ST, [D.p(hx, 1.0, .06), D.p(hx, 1.5, .06)], .014, 6)
-if 1:      # lobby
-    LF, LW, LG, LB, LS = Buf(), Buf(), Buf(), Buf(), Buf(); y1 = -7.; LF.poly([(9.5, YE - .1, FZ), (-9.5, YE - .1, FZ), (-9.5, y1, FZ), (9.5, y1, FZ)], [(9.5, 8), (-9.5, 8), (-9.5, y1), (9.5, y1)])
-    LW.poly([(9.5, YE, 4.35), (-9.5, YE, 4.35), (-9.5, y1, 4.35), (9.5, y1, 4.35)][::-1], [(9.5, 8), (-9.5, 8), (-9.5, y1), (9.5, y1)][::-1], (.78, .76, .72))
-    BKW = Side(np.array([9.5, y1]), np.array([-9.5, y1])); L1, L2 = Side(np.array([9.5, YE]), np.array([9.5, y1])), Side(np.array([-9.5, y1]), np.array([-9.5, YE]))
-    for S, c in ((BKW, (.23, .035, .03)), (L1, (.55, .50, .42)), (L2, (.55, .50, .42))): S.quad(LW, 0, S.l, FZ, 4.35, 0, c); S.box(LW, 0, S.l, FZ, FZ + .15, 0, .02, (.05, .05, .05))
-    BKW.box(LW, 4, 15, FZ, 1.15, 1.6, 2.3, (.10, .10, .11)); BKW.box(LW, 3.9, 15.1, 1.15, 1.2, 1.5, 2.45, (.60, .56, .48)); BKW.quad(LG, 4, 15, .25, .32, 2.31, (1., .62, .22))
-    for i in range(5): BKW.quad(LW, 4.2 + i * 2.2, 6.1 + i * 2.2, 2.5, 3.5, .04, (.035, .022, .02)); BKW.box(LW, 4.15 + i * 2.2, 6.15 + i * 2.2, 2.45, 3.55, 0, .03, (.03, .03, .03)); write(LS, BKW, ('POPCORN', 'MCHROUB', 'L3ACHA', 'HLIWAT', 'QAHWA')[i], 5.15 + i * 2.2, 3.0, .22, .05, (1, .95, .8), 0, 1.6)
-    write(LS, BKW, "LWRAQ D'SINIMA", 9.5, 3.95, .34, .03, (1, .75, .3), 0)
-    pg = np.random.default_rng(9)
-    for i in range(3): x = 5 + i * 3.6; [lathe(LW, BKW.p(x + d, 0, 2.0)[:2], [(0, 1.2), (.09, 1.2), (.13, 1.42), (.122, 1.42), (.118, 1.40)], 28, c) for d, c in ((0, (.7, .12, .1)), (.5, (.75, .7, .6)))]; [box(LW, BKW.p(x + d + pg.uniform(-.055, .055), 0, 2.0 + pg.uniform(-.055, .055))[:2], *pg.uniform(.022, .04, 2), 1.38, 1.40 + pg.uniform(.01, .06), pg.uniform(0, 3), col=(.80, .70, .42)) for d in (0, .5) for _ in range(60)]
-    for S in (L1, L2):
-        for k in range(3): x = 3 + k * 4.4; S.box(ST, x - .06, x + 1.36, 1.0, 2.9, 0, .05); S.quad(PO, x, x + 1.3, 1.07, 2.83, .055)
-    for x in np.arange(-8, 8.1, 3.2):
-        for y in np.arange(-5.5, 7, 3.1): LG.poly([(x - .3, y - .3, 4.34), (x + .3, y - .3, 4.34), (x + .3, y + .3, 4.34), (x - .3, y + .3, 4.34)][::-1], [(0, 0)] * 4, (1, .9, .72))
-    lamp(-4, 3, 3.9, 900, 11); lamp(4, -1, 3.9, 900, 11)
+exec(open(ROOT + '/blender/cinema_inside.py').read())      # foyer and the two halls
 # ------------------------------------------------ the porch: ten columns, the ring with its cross beams, the ramp winding up to the terrace
 def ring_wall(B, r, z0, z1, a0=0, a1=360, out=True, n=None, zf=None, c=(1, 0, .95)):      # curved wall about the porch centre; zf(angle) lifts it (ramp)
     n = n or max(6, int(abs(a1 - a0) / 4)); A_ = np.radians(np.linspace(a0, a1, n + 1)); lf = [zf(math.degrees(a)) if zf else 0 for a in A_]
@@ -95,7 +91,7 @@ def ring_flat(B, r0, r1, z, a0=0, a1=360, up=True, zf=None, c=(1, 0, .9)):
     for i in range(n):
         a, b = A_[i], A_[i + 1]; q = [(r * math.cos(h), YC + r * math.sin(h), z + k) for r, h, k in ((r0, a, lf[i]), (r1, a, lf[i]), (r1, b, lf[i + 1]), (r0, b, lf[i + 1]))]; B.poly(q if up else q[::-1], [(a * r1, r0), (a * r1, r1), (b * r1, r1), (b * r1, r0)][::1 if up else -1], c)
 PW, PF = Buf(), Buf(); RC, RO, RI = 8.0, 8.38, 7.72; ZB, ZH = 8.12, 9.28
-for k in range(10): a = math.radians(90 + 36 * k); c_ = (RC * math.cos(a), YC + RC * math.sin(a)); lathe(PW, c_, [(.31, 0), (.31, .16), (.255, .18), (.255, ZB)], 28, (1, 0, .95))
+for k in range(10): a = math.radians(90 + 36 * k); c_ = (RC * math.cos(a), YC + RC * math.sin(a)); lathe(PW, c_, [(.255, 1.62), (.255, ZB)], 28, (1, 0, .95)); lathe(CON, c_, [(.275, 0), (.275, 1.62), (.255, 1.62)], 28, (1, 0, .9))
 ring_wall(PW, RO, ZB, ZH, n=120); ring_wall(PW, RI, ZB, ZH, out=False, n=120); ring_flat(PW, RI, RO, ZH); ring_flat(PW, RI, RO, ZB, up=False)
 for t in (-2.7, 2.7):      # two beams each way, on four slim columns
     h = math.sqrt(RI ** 2 - t * t) + .1
@@ -123,21 +119,23 @@ slab(PF, br, ZT + .002); slab(PW, br, ZT - .32, down=True); r = np.array(br.exte
 for a, b in zip(r, np.roll(r, -1, 0)):
     if abs((b - a)[0]) < .02 and np.hypot(*(b - a)) > .5:      # its two free sides
         S = Side(a, b); S.box(PW, 0, S.l, ZT - .32, ZT + 1.12, -.14, 0, (1, 0, .95)); quad(PW, Side(b, a), ZT, ZT + 1.12, .14)
+for x in (8.3, 5.9, -7.9, -8.9):      # black ticket machines with a red screen
+    K6 = Side((x - .28, YE + .62), (x + .28, YE + .62)); K6 = K6 if K6.n[1] > 0 else Side((x + .28, YE + .62), (x - .28, YE + .62)); K6.box(DK, 0, .56, FZ - .02, 1.22, -.42, 0, (0, 0, .2)); DK.poly([K6.p(0, 1.22, 0), K6.p(.56, 1.22, 0), K6.p(.56, 1.72, -.24), K6.p(0, 1.72, -.24)], [(0, 0)] * 4, (0, 0, .2)); DK.poly([K6.p(.56, 1.22, -.42), K6.p(0, 1.22, -.42), K6.p(0, 1.72, -.30), K6.p(.56, 1.72, -.30)], [(0, 0)] * 4, (0, 0, .2)); [DK.poly([K6.p(u, 1.22, 0), K6.p(u, 1.72, -.24), K6.p(u, 1.72, -.30), K6.p(u, 1.22, -.42)], [(0, 0)] * 4, (0, 0, .2)) for u in (0, .56)]; LG.poly([K6.p(.05, 1.27, -.012), K6.p(.51, 1.27, -.012), K6.p(.51, 1.68, -.209), K6.p(.05, 1.68, -.209)], [(0, 0)] * 4, (.42, .012, .010)); LW.poly([K6.p(.14, 1.36, -.045), K6.p(.42, 1.36, -.045), K6.p(.42, 1.44, -.083), K6.p(.14, 1.44, -.083)], [(0, 0)] * 4, (.45, .44, .42))
+E.quad(LW, at(7), at(-7), 1.38, 1.46, -.055, (.50, .36, .02))      # yellow tape across the glass
 disc = Point(0, YC).buffer(9.4, quad_segs=24).union(sbox(-9.5, YE - .1, 9.5, YC)).difference(BLD); DF = Buf(); slab(DF, disc, FZ - .02)
 for q in rings(disc):
     for S, m, u in edges(q.exterior): quad(CON, S, 0, FZ - .02, 0, u)
 # the sign: gold letters standing on the ring, to the right of the middle
-SG_ = Buf(); V, F, w, hh = letters('CINEGRAMA', 0); k = .78 / hh; sp = 1.12
+SG_ = Buf(); V, F, w, hh = letters('CINEGRAMA', 0); k = .98 / hh; sp = 1.06
 for f in F: SG_.poly([(lambda s, h, d: ((RO + d) * math.cos(s), YC + (RO + d) * math.sin(s), h))(math.radians(90 + 16.5) + V[i][0] * k * sp / RO, 8.74 + V[i][1] * k, .07 + V[i][2] * k * 2.2) for i in f], [(0, 0)] * len(f), (1, 0, 1))
 # ------------------------------------------------ film posters in steel frames, on the front wall
-def poster(x, i, w=1.28, h=1.78, z=.72):
-    y = yf(x); d = 1e-2; S = Side(np.array([x + w / 2, yf(x + w / 2)]), np.array([x - w / 2, yf(x - w / 2)])); S.box(ST, -.09, S.l + .09, z - .09, z + h + .09, 0, .07); u0, v0 = (i % 4) / 4, 1 - (i // 4 + 1) / 2; PO.poly([S.p(0, z, .075), S.p(S.l, z, .075), S.p(S.l, z + h, .075), S.p(0, z + h, .075)], [(u0, v0), (u0 + .25, v0), (u0 + .25, v0 + .5), (u0, v0 + .5)])
+def poster(x, i, w=1.24, h=1.72, z=2.56, o=.12):
+    y = yf(x); d = 1e-2; S = Side(np.array([x + w / 2, yf(x + w / 2)]), np.array([x - w / 2, yf(x - w / 2)])); S.box(ST, -.05, S.l + .05, z - .04, z + h + .04, o, o + .03); u0, v0 = (i % 4) / 4, 1 - (i // 4 + 1) / 2; PO.poly([S.p(0, z, o + .035), S.p(S.l, z, o + .035), S.p(S.l, z + h, o + .035), S.p(0, z + h, o + .035)], [(u0, v0), (u0 + .25, v0), (u0 + .25, v0 + .5), (u0, v0 + .5)])
 n0 = len(PO.f)
-for i, x in enumerate((12.2, 15.2, 19.4, 24., 28.5, 33., -11.6, -13.4, -15.2, -17., -18.8, -23.5, -27.5, -32.)): poster(x, (i * 3 + 1) % 8)
+for i, x in enumerate(np.arange(-44.5, 44.6, 1.40)): poster(x, (i * 3 + i // 8) % 8)
 k = 0
-for j in range(n0):      # lobby posters: give each its own film
-    f = PO.f[j]; i = (j * 5 + 2) % 8; u0, v0 = (i % 4) / 4, 1 - (i // 4 + 1) / 2; PO.uv[f[0]:f[0] + 4] = [(u0, v0), (u0 + .25, v0), (u0 + .25, v0 + .5), (u0, v0 + .5)]
-for n_, b, m, s in (('Walls', W, 'M_CinePlaster', 0), ('Porch', PW, 'M_CinePlaster', .6), ('RampFloor', PF, 'M_CineConcrete', 0), ('Soffit', SL, 'M_CinePlaster', 0), ('Concrete', CON, 'M_CineConcrete', 0), ('PorchFloor', DF, 'M_CinePave', 0), ('GreenFrames', GR_, 'M_CineGreen', 0), ('GreenGlass', GG, 'M_CineGlass', 0), ('DarkFrames', DK, 'M_SignalBlack', 0), ('Steel', ST, 'M_GreyMetal', 0), ('Rails', RAIL, 'M_GreyMetal', .9), ('Posters', PO, 'M_Posters', 0), ('LobbyFloor', LF, 'M_MallFloor', 0), ('LobbyWalls', LW, 'M_VCMatte', 0), ('LobbyGlow', LG, 'M_CineGlow', 0)): emit(n_, b, m, s)
+for j, i in FILMS: f = PO.f[j]; u0, v0 = (i % 4) / 4, 1 - (i // 4 + 1) / 2; PO.uv[f[0]:f[0] + 4] = [(u0, v0), (u0 + .25, v0), (u0 + .25, v0 + .5), (u0, v0 + .5)]
+for n_, b, m, s in (('Walls', W, 'M_CinePlaster', 0), ('Porch', PW, 'M_CinePlaster', .6), ('RampFloor', PF, 'M_CineConcrete', 0), ('Soffit', SL, 'M_CinePlaster', 0), ('Concrete', CON, 'M_CineConcrete', 0), ('PorchFloor', DF, 'M_CinePave', 0), ('GreenFrames', GR_, 'M_CineGreen', 0), ('GreenGlass', GG, 'M_CineGlass', 0), ('DarkFrames', DK, 'M_SignalBlack', 0), ('Steel', ST, 'M_GreyMetal', 0), ('Rails', RAIL, 'M_GreyMetal', .9), ('Posters', PO, 'M_Posters', 0), ('LobbyFloor', CP, 'M_VCMatte', 0), ('LobbyWalls', LW, 'M_VCMatte', .6), ('LobbyGlow', LG, 'M_CineGlow', 0)): emit(n_, b, m, s)
 emit('DoorGlass', GD, 'M_ShopGlass'); emit('SignGold', SG_, 'M_CineGold'); emit('SignLobby', LS, 'M_SignLit')
 exec(open(ROOT + '/blender/cinema_outside.py').read())
 pieces('Cine', ['Walls', 'Porch', 'RampFloor', 'Soffit', 'Concrete', 'PorchFloor', 'GreenFrames', 'GreenGlass', 'DarkFrames', 'Steel', 'Rails', 'Posters', 'LobbyFloor', 'LobbyWalls', 'LobbyGlow'], 24., False)

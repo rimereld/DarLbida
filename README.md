@@ -87,6 +87,7 @@ The first test of the look: old walls, zellige and the first people.
 - [x] Place des Nations Unies
 - [x] Lkora Mall
 - [x] CINEGRAMA
+- [ ] The inside of CINEGRAMA: entrance, foyer, corridor and three halls
 - [x] Marché Central
 - [x] Bab Marrakech and the edge of the old medina
 - [x] The arcades of Boulevard Mohammed V

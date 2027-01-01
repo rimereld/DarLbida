@@ -421,5 +421,35 @@
    "Lhed f ssbah",
    "Sunday morning"
   ]
+ ],
+ "cinema halls": [
+  [
+   "LBHAR",
+   "the sea (hall 1)"
+  ],
+  [
+   "ZLZLA 4D",
+   "earthquake 4D (hall 2)"
+  ],
+  [
+   "ROUGE",
+   "red (hall 3)"
+  ],
+  [
+   "LYOUM F SSINIMA",
+   "today at the cinema"
+  ],
+  [
+   "LES SALLES 1 - 2 - 3",
+   "the halls"
+  ],
+  [
+   "KHROJ / SORTIE",
+   "exit"
+  ],
+  [
+   "POP CORN",
+   "on the blue box"
+  ]
  ]
 }
