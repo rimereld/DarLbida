@@ -193,12 +193,15 @@ if 'mesh' in STEPS:
 if 'mesh' in STEPS:      # pieces imported before their material existed carry the grey checkerboard: give them the right one
     GROUND = {'M_MktPave', 'M_Paving', 'M_Asphalt', 'M_RoadPaint', 'M_CinePave', 'M_CineBand', 'M_RedPaving', 'M_OasisFloor', 'M_MallFloor'}
     for n, mat in L['meshes'].items():
-        s = ue.load_asset(f'{DST}/{n}') if mat != '*' else None; want = ue.load_asset('/Game/Materials/' + mat) if s else None
-        if s and not want: log('NO MATERIAL', mat, n)
-        elif s and s.get_material(0) != want: s.set_material(0, want); EAL.save_loaded_asset(s); log('MATERIAL SET', n, mat)
-        if s and mat in GROUND:      # short texture coordinates are 6 cm wrong a hundred metres from the origin: tile lines ran in zigzags
+        s = ue.load_asset(f'{DST}/{n}')
+        if not s: continue
+        if mat != '*':
+            want = ue.load_asset('/Game/Materials/' + mat)
+            if not want: log('NO MATERIAL', mat, n)
+            elif s.get_material(0) != want: s.set_material(0, want); EAL.save_loaded_asset(s); log('MATERIAL SET', n, mat)
+        if (mat in GROUND) if mat != '*' else any(str(x.material_slot_name).split('.')[0] in GROUND for x in s.static_materials):      # short texture coordinates are 6 cm wrong a hundred metres from the origin: tile lines ran in zigzags
             b = SES.get_lod_build_settings(s, 0)
-            if not b.get_editor_property('use_full_precision_u_vs'): b.set_editor_property('use_full_precision_u_vs', True); SES.set_lod_build_settings(s, 0, b); ns = s.get_editor_property('nanite_settings'); ns.set_editor_property('enabled', False); SES.set_nanite_settings(s, ns, True); EAL.save_loaded_asset(s); log('MATERIAL UV', n, s.get_num_triangles(0))
+            if not b.get_editor_property('use_full_precision_u_vs'): b.set_editor_property('use_full_precision_u_vs', True); SES.set_lod_build_settings(s, 0, b); EAL.save_loaded_asset(s); log('MATERIAL UV', n, s.get_num_triangles(0))
 if 'level' in STEPS:
     LES = ue.get_editor_subsystem(ue.LevelEditorSubsystem); EAS = ue.get_editor_subsystem(ue.EditorActorSubsystem); MAP = '/Game/Maps/L_' + PLACE
     LES.load_level(MAP) if EAL.does_asset_exist(MAP) else LES.new_level(MAP)

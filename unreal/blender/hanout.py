@@ -36,7 +36,7 @@ def hanout(S, a, b):
     pane(S, HV, sbox(a, 0, b, 5.0).difference(sbox(A, 0, B, 3.0)), 0, (.50, .485, .44)); BLUE = (.018, .075, .22); [S.box(HV, *q, -.10, .025, BLUE) for q in ((A, A + .07, 0, 3.0), (B - .07, B, 0, 3.0), (A, B, 2.72, 3.0))]
     L1, L2, BK = Side(S.p(A, 0, 0)[:2], S.p(A, 0, -DEP_)[:2]), Side(S.p(B, 0, -DEP_)[:2], S.p(B, 0, 0)[:2]), Side(S.p(A, 0, -DEP_)[:2], S.p(B, 0, -DEP_)[:2]); WD = (.19, .095, .042)
     for q in (L1, L2, BK):
-        q.quad(HV, 0, q.l, 0, 3.0, 0, (.44, .43, .39))
+        q.quad(HV, 0, q.l, 0, 3.17, 0, (.44, .43, .39))
         for z in (.30, .72, 1.12, 1.50, 1.88, 2.26, 2.62):
             l0, l1 = (1.75, q.l - .02) if q is L1 else (.02, 1.2) if q is L2 else (.02, q.l - .02); q.box(HV, l0, l1, z - .022, z, 0, .30, WD); x = l0 + .03
             while x < l1 - .12:
