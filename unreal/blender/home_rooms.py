@@ -37,7 +37,7 @@ def under(part, v):
     v = v.copy()
     if part == 'ramp':
         t = v[:, 2] - Z1_; t2 = np.where(t > 2.5, 2.5 + (np.minimum(t, 18) - 2.5) * 1.344 + np.maximum(t - 18, 0), t); up = .15 * (np.minimum(t2, 23.33) - np.minimum(t, 18)); v[:, 1] += np.maximum(up, 0); v[:, 0] *= np.interp(t, [2.5, 6.0], [1, .84]); v[:, 2] = Z1_ + t2
-    return np.c_[GX - v[:, 0], GY + v[:, 2], GZ + v[:, 1]]
+    return np.c_[GX - v[:, 0], np.minimum(GY + v[:, 2], -.03), GZ + v[:, 1]]      # nothing of the ramp on the pavement
 it = list(room('Gar', 'g', 'garage.glb', under, lambda part, m, c, t: (part != 'ramp') | ((c[:, 2] < Z1_ + 20.) & ~((c[:, 1] > 3.44) & (c[:, 2] > Z1_ + 6.25)))))
 for i, p in enumerate(spots(it, ('tube',), 1.7)): x, y, z = LO(p); lamp(x, y, z - .25, 330., 9.5, (.93, 1, .95))
 PASS = sbox(GX - 2.55, -24.8, GX + 2.55, -.02); HOLES = sbox(GX - 2.55, -18.6, GX + 2.55, -.02)      # no pavement over the open part of the ramp

@@ -224,7 +224,7 @@
   ]
  },
  "lkora_mall": {
-  "lumenq": 1.0,
+  "lumenq": 1.0, "lampk": 2.0,
   "name": "Lkora Mall (after Morocco Mall, Ain Diab)",
   "center": [
    0,
@@ -248,7 +248,7 @@
   "fog": 0.012,
   "falloff": 0.06,
   "lux": 95000,
-  "sky": 1.0,
+  "sky": 1.5,
   "mie": 0.006,
   "skylum": [
    1.75,
@@ -258,7 +258,7 @@
   "ev": 13.4,
   "temp": 6600.0,
   "contrast": 1.1,
-  "shots": {"palms": {"eye": [259.5, -15.6, 1.7], "look": [243, -12.2, 4.6], "focal": 24, "ev": 12.4, "temp": 6800}, 
+  "shots": {"palms": {"eye": [259.5, -15.6, 1.7], "look": [243, -12.2, 4.6], "focal": 24, "ev": 11.5, "temp": 6800}, 
    "aquarium": {
     "eye": [
      164.6,
@@ -286,7 +286,7 @@
      6.6
     ],
     "focal": 19,
-    "ev": 11.9,
+    "ev": 11.2,
     "temp": 8200
    },
    "gallery": {
@@ -301,7 +301,7 @@
      3.1
     ],
     "focal": 22,
-    "ev": 11.7,
+    "ev": 11.1,
     "temp": 8200
    },
    "dome": {

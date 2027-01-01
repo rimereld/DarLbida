@@ -1,6 +1,6 @@
 # Facades with real openings for every building of a place. Executed by casa_layout.py (uses its Buf, emit, offset, KERB).
 FB = {k: Buf() for k in ('Wall', 'Glass', 'Frame', 'Shutter', 'Rail', 'Roof', 'Shop', 'Dark')}
-FM = dict(Wall='M_Facade', Glass='M_WindowGlass', Frame='M_FrameWhite', Shutter='M_ShutterPaint', Rail='M_Iron', Roof='M_Facade', Shop='M_ShopFront', Dark='M_DarkInside')
+FM = dict(Wall='M_Facade', Glass='M_WindowGlass', Frame='M_FrameWhite', Shutter='M_RollShutter', Rail='M_Iron', Roof='M_Facade', Shop='M_ShopFront', Dark='M_DarkInside')
 def window(S, x0, x1, z0, z1, d, r, shut=.35, panes=2):
     S.quad(FB['Glass'], x0, x1, z0, z1, -d, (1, 0, r.random())); F = FB['Frame']; e = .038; c = (1, 0, r.choice((r.uniform(0, .25), r.uniform(.4, .9))))
     for a, b, g, h in ((x0, x1, z0, z0 + e), (x0, x1, z1 - e, z1), (x0, x0 + e, z0, z1), (x1 - e, x1, z0, z1)) + tuple((x0 + (x1 - x0) * k / panes - e / 2, x0 + (x1 - x0) * k / panes + e / 2, z0, z1) for k in range(1, panes)): S.box(F, a, b, g, h, -d, -d + .05, c)

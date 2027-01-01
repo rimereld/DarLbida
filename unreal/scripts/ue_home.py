@@ -8,6 +8,7 @@ def home_materials():
     inst('M_HomeLawn', sm, dict(TileU=.35, TileV=.35, Desat=.1, MacroLo=.6, MacroHi=1.15, VarLo=1, VarHi=1, NormalAmt=1.4), dict(Tint=(.30, .37, .19)), tx('leafy_grass'))
     inst('M_HomeDoor', sm, dict(TileU=1, TileV=1, Desat=0, VarLo=.95, VarHi=1.05, MacroLo=.9, MacroHi=1.1, NormalAmt=1.2, Spec=.35), dict(Tint=(1, 1, 1)), tx('home_cedar'))
 def hanout_materials():      # the corner grocery (blender/hanout.py, scripts/hanout_textures.py)
+    t = T('mkt_hanout_diff'); t.set_editor_property('never_stream', True); EAL.save_loaded_asset(t)      # labels sharp from the first picture
     lin = lambda m: (lambda p: (m.link(m.e('VertexColor'), p, 'Base'), p)[1])(m.e('Power', const_exponent=2.2)); k3 = lambda m, *v: m.e('Constant3Vector', constant=ue.LinearColor(*v, 1))
     m = Mat('M_Hanout', two=True); D = m.tex('Color', 'mkt_hanout_diff', m.e('TextureCoordinate')); w = m.tex('Dust', 'rough_plaster_broken_disp', m.uv(m.c(2.3))); m.out(m.mul(m.mul(D, lin(m)), m.lerp(.70, 1.0, m.sat(m.mul((w, 'R'), 1.7)))), 'BASE_COLOR'); m.out(m.lerp(.55, .26, (w, 'R')), 'ROUGHNESS'); m.out(m.c(.45), 'SPECULAR'); m.done()
     m = Mat('M_HanoutPaint', two=True); a, b = m.tex('Wear', 'rough_plaster_broken_disp', m.uv(m.c(1.4))), m.tex('Fine', 'rough_plasterbrick_05_disp', m.uv(m.c(6.))); m.out(m.mul(lin(m), m.mul(m.lerp(.62, 1.12, (a, 'R')), m.lerp(.82, 1.10, (b, 'R')))), 'BASE_COLOR'); m.out(m.lerp(.62, .34, (a, 'R')), 'ROUGHNESS'); m.out(m.c(.42), 'SPECULAR'); m.done()

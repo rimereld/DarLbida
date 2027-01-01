@@ -9,7 +9,28 @@ def emit(name, b, mat, smooth=0, world=False):      # local -> scene metres; smo
     if not b.f: return
     if not world: v = np.array(b.v, float); b.v = np.c_[O_ + v[:, :1] * DX + v[:, 1:2] * DY, v[:, 2]].tolist()
     raw(name, b, mat); me = meshes[name][0].data
+    if mat in WORN and not smooth and not name.startswith('P_'): worn(me, *WORN[mat])
     if smooth: bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=.002); bm.to_mesh(me); bm.free(); me.shade_smooth(); me.set_sharp_from_angle(angle=smooth)
+WORN = dict(M_VCMatte=(.009, 2), M_VCSatin=(.005, 2), M_FencePaint=(.004, 1), M_AvStone=(.016, 2), M_AvWhite=(.014, 2), M_AvDark=(.014, 2), M_HomeWhite=(.014, 2), M_HomeGround=(.014, 2), M_HomeWall=(.016, 2), M_CineConcrete=(.014, 2), M_CinePlaster=(.014, 2), M_MktWall=(.016, 2), M_MktStone=(.016, 2), M_MktCarved=(.006, 1), M_TramMetal=(.004, 2), M_WhitePaint=(.006, 2), M_RailSteel=(.004, 1))
+def worn(me, w, n, top=7.):      # no perfect right angles: outer edges that one can see from the street are rounded and run a little crooked; the rounded faces carry 0 in the fourth colour channel, where paint and plaster come off first
+    bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=.0006); col = bm.loops.layers.float_color['Col']; rr = random.Random(len(me.polygons)); span = {}
+    def wide(f, e):      # how far the face reaches away from this edge
+        a, d = e.verts[0].co, (e.verts[1].co - e.verts[0].co).normalized(); return max(((v.co - a) - d * (v.co - a).dot(d)).length for v in f.verts)
+    def pick():
+        for e in bm.edges:
+            if len(e.link_faces) == 2 and min(e.verts[0].co.z, e.verts[1].co.z) < top and e.calc_length() > w * 2.6 and e.is_convex and .6 < e.calc_face_angle(0) < 2.5 and all(wide(f, e) > w * 2.6 for f in e.link_faces): yield e
+    long = {}
+    for e in pick(): l = e.calc_length(); l > .7 and long.setdefault(min(16, int(l / .38)), []).append(e)
+    for k, E in long.items(): bmesh.ops.subdivide_edges(bm, edges=E, cuts=k, use_grid_fill=False)
+    E = list(pick()); at = {}
+    for e in E: [at.setdefault(v, []).append(e) for v in e.verts]
+    for v, L in at.items():      # points along an edge wander a little
+        if len(L) == 2 and len(v.link_edges) == 2: v.co += Vector((rr.gauss(0, 1), rr.gauss(0, 1), rr.gauss(0, 1))) * w * .16
+    if E:
+        r_ = bmesh.ops.bevel(bm, geom=E, offset=w, offset_type='OFFSET', segments=n, profile=.5, affect='EDGES', clamp_overlap=False, loop_slide=True, material=-1)
+        for f in r_['faces']:
+            for l in f.loops: c = l[col]; l[col] = (c[0], c[1], c[2], 0. if me.name.find('GateSteel') < 0 else 1.)
+    bm.to_mesh(me); bm.free()
 PROPS, LIGHTS = [], []
 def put(n, x, y, z=0., rz=0., s=1.): q = W2((x, y)); PROPS.append([n, float(q[0]), float(q[1]), float(z), float(rz - (90 - TURN) if 0 else rz + TURN), s])      # turn 0 = model's +x along the building
 def lamp(x, y, z, cd, r=12, c=(1, .93, .84)): q = W2((x, y)); LIGHTS.append([float(q[0]), float(q[1]), z, cd, r, list(c)])

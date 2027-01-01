@@ -375,7 +375,7 @@ for i in range(26):
     x, y = A[0] + R.uniform(3, 26), A[1] + R.uniform(-9, 9)
     if (abs(x - A[0] - 11) > 1.6 or abs(abs(y - A[1]) - 5.5) > 1.6): ped(x, y, 0, R.choice((0, 180)) + R.uniform(-30, 30))
 for i in range(16): s = R.uniform(122, 158); ped(s, mid(s) + R.choice((-1, 1)) * R.uniform(4.5, 7), 0, R.choice((0, 180)) + R.uniform(-15, 15))
-for w, x, y, a in ((8, 9.5, 8.6, 200), (4, 8.6, 7.6, 190), (7, 1.5, -7.2, 10), (6, -3.5, -6.6, 185), (9, 11.5, -3.0, 95)): person(w, C_[0] + x, C_[1] + y, a)
+for w, x, y, a in ((8, 9.5, 8.6, 200), (4, 8.6, 7.6, 190), (7, 1.5, -7.2, 10), (6, -3.5, -6.6, 185), (9, 2.5, 9.8, 95)): person(w, C_[0] + x, C_[1] + y, a)
 for i in range(16): h, rr = R.uniform(0, 6.28), R.uniform(11.2, 19.5); x, y = C_[0] + rr * math.cos(h), C_[1] + rr * math.sin(h); abs(abs(y - C_[1]) - 10) > 2.6 and ped(x, y, 0, math.degrees(h) + 90 + R.uniform(-30, 30))
 g = HALL.difference(hole[1]).buffer(-1.0)
 for k in (1, 2):

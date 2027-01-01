@@ -103,6 +103,12 @@ for n, K in CARS.items():
         i = np.flatnonzero((np.abs(w.uv(uq) - w.mid) < np.ptp(w.p, axis=0) / 2 + .06).all(1) & (np.abs(depth_gap(w, uq)) < .05)); s = w.sd(uq[i]); df = -depth_gap(w, uq[i]) * w.sg; mv[i, w.ax] += df * (1 - sm(-s, .008, .05)) * (1 - sm(np.abs(df), .025, .05))
         g = np.zeros(len(uq)); g[i] = (1 - sm(-s, .004, .03)) * (1 - sm(np.abs(df), .025, .05)); h = g[key]; i = np.flatnonzero(h > 0); m = w.nor(w.uv(q[i])); al = (QN[i] * m).sum(1) > .3; i, m = i[al], m[al]; QN[i] = unit(QN[i] * (1 - h[i, None]) + m * h[i, None])
     BD[..., :3] = (q + mv[key]).reshape(-1, 3, 3); BD[..., 5:] = QN.reshape(-1, 3, 3); gls = []
+    # foot of the windscreen: the scan has melted wipers there; they are cut away and a black grille goes from the glass to the bonnet
+    fw = [w for w in WN if w.kind == 'front'][0]; lowp = fw.p[fw.p[:, 1] < fw.p[:, 1].min() + .05]; WG = np.abs(lowp[:, 0]).max() - .025; fx = lambda x: fw.at(np.stack([x, np.interp(x, *(lambda o: (lowp[o, 0], lowp[o, 1]))(np.argsort(lowp[:, 0])))], 1)); DG = .14; vz = BD[..., :3].reshape(-1, 3); vz = vz[(vz[:, 2] > fw.p[:, 1].min() - .2) & (vz[:, 2] < fw.p[:, 1].min() + .08) & (np.abs(vz[:, 0]) < WG + .05)]; X_ = np.linspace(-WG, WG, 45); Y_ = fx(X_)[:, 1] + DG
+    Zm = np.array([np.median(vz[(np.abs(vz[:, 0] - a) < .035) & (np.abs(vz[:, 1] - b) < .03), 2]) if ((np.abs(vz[:, 0] - a) < .035) & (np.abs(vz[:, 1] - b) < .03)).sum() > 2 else np.nan for a, b in zip(X_, Y_)]); ok_ = ~np.isnan(Zm)
+    for _ in range(4): cf = np.polyfit(np.abs(X_[ok_]), Zm[ok_], 3); e_ = np.abs(np.polyval(cf, np.abs(X_)) - Zm); ok_ = ok_ & (e_ < max(.005, 2 * np.nanmedian(e_[ok_])))
+    def grille(x, t): a = fx(x); b = np.stack([x, a[:, 1] + DG, np.polyval(cf, np.abs(x)) + .003], 1); a = a + [0, -.004, .002]; g_ = a + (b - a) * t[:, None]; g_[:, 2] += .010 * np.sin(np.pi * np.clip(t, 0, 1)) * 0 + .004 * (1 - t); return g_
+    v_ = BD[..., :3].reshape(-1, 3); t_ = (v_[:, 1] - np.interp(v_[:, 0], X_, fx(X_)[:, 1])) / DG; zz_ = grille(np.clip(v_[:, 0], -WG, WG), np.clip(t_, 0, 1))[:, 2]; inn = (np.abs(v_[:, 0]) < WG + .01) & (t_ > -.35) & (t_ < .97) & (v_[:, 2] > zz_ - .03) & (v_[:, 2] < zz_ + .09); drop = inn.reshape(-1, 3).all(1); BD = BD[~drop]; print('  grille: cut', int(drop.sum()), 'faces, half width', round(float(WG), 2), 'bonnet', np.round(cf[-1], 3))
     for w in WN: gls.append(w.sheet())
     GL = np.concatenate(gls); pane_ &= False if n != 'taxi_a' else True
     gc = GL[..., :3].mean(1); print('CAR', n, 'body', len(BD), 'glass', len(GL), 'windows', len(WN)); allT = BVHTree.FromPolygons([tuple(p) for p in np.concatenate([BD[..., :3], GL[..., :3]]).reshape(-1, 3)], [(3 * i, 3 * i + 1, 3 * i + 2) for i in range(len(BD) + len(GL))])
@@ -116,7 +122,7 @@ for n, K in CARS.items():
     for t, nm, c, w in zip(BD[inb], NM[inb], C[inb], wst[inb]):
         q = t[:, :3] - unit(t[:, 5:]) * .020; q = q[::-1]; lo = c[2] < w - .012; k = CARPET if nm[2] < -.4 or c[2] < .36 else hard if lo else LINING; ax = int(np.argmax(np.abs(nm))); i, j = [a for a in range(3) if a != ax]; (CL if not lo or k is CARPET else PL).poly(q, [(p[i], p[j]) for p in q], k)
     for w in WN:      # a rubber seal round every window, and the edge of the steel behind it
-        ring = lambda o, h: w.at(w.p - w.o * o, h); BLK = (.012, .012, .012); R_ = [ring(o, h) for o, h in ((-.015, -.002), (-.013, .0045), (-.004, .0075), (.006, .0065), (.011, .003), (.011, -.006))]; u = w.len; m = len(w.p)
+        ring = lambda o, h: w.at(w.p - w.o * o, h); BLK = (.012, .012, .012); R_ = [ring(o, h) for o, h in ((-.014, -.005), (-.013, .0030), (-.005, .0048), (.007, .0042), (.014, .0020), (.015, -.006))]; u = w.len; m = len(w.p)
         for a, b in zip(R_, R_[1:]):
             for i in range(m): j = (i + 1) % m; q = [a[i], a[j], b[j], b[i]]; RB.poly(q if w.ccw else q[::-1], [(u[i], 0), (u[i] + .012, 0), (u[i] + .012, .01), (u[i], .01)], BLK)
         a, b, c = ring(-.002, -.001), ring(-.006, -.030), ring(-.030, -.034)
@@ -126,6 +132,8 @@ for n, K in CARS.items():
     for x0, x1, xa in ((-.60, -.02, -.34), (-.06, .50, .22)):
         G_ = lambda x, z, h: F_.at(np.array([[x, z]]), h)[0]; zl_ = lambda x: zf + .035 + .020 * (x - x0) + .012 * abs(x / .6) ** 2; pv = G_(x0 - .02, zf - .012, .012); tube(PL, [pv - V3(0, .0, .02), pv + V3(0, 0, .012)], [.014, .012], 10, dark); tube(PL, [pv, G_(x0 + .10, zl_(x0 + .1) + .004, .030), G_(xa, zl_(xa) + .002, .022)], [.007, .006, .004], 8, dark)
         for h, r_ in ((.016, .0042), (.009, .0028), (.004, .0016)): tube(PL if h > .01 else RB, [G_(x, zl_(x), h) for x in np.linspace(x0 + .02, x1, 14)], r_, 6, dark)
+    xs_, ts_ = np.linspace(-WG, WG, 181), np.r_[0, np.linspace(.12, .88, 9), 1.]; Gg = np.array([grille(xs_, np.full(len(xs_), t)) for t in ts_]); slot = lambda i, j: 2 <= i <= 7 and (i % 2 == 0) and 6 < j < 174 and (j // 2) % 15 != 0 and abs(j - 90) > 6; Gg = Gg.transpose(1, 0, 2)
+    sheet(PL, Gg, lambda j, i: (.004, .004, .004) if slot(i, j) else hard, flip=False); sheet(PL, [[p, p - V3(0, 0, .03)] for p in Gg[:, -1]], hard, flip=True)
     # door panels
     y0d, y1d = (y_r - .15 if K['rear'] is not None else hy - .45), yW - .34; split = hy - .30
     for sg in (1, -1):

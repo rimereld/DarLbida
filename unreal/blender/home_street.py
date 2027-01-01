@@ -99,6 +99,7 @@ PT, PTD = halves(PT)
 for n, b, m, s_ in (('ExtPaintDark', PTD, 'M_VCMatte', 0), ('ExtRoad', GR, 'M_Asphalt', 0), ('ExtPave', GP, 'M_MktPave', 0), ('ExtFar', FAR, 'M_Paving', 0), ('ExtPaint', PT, 'M_RoadPaint', 0), ('ExtKerb', KT, 'M_VCMatte', 0), ('ExtLawn', GRS, 'M_HomeLawn', 0), ('ExtPath', PTH, 'M_MktBed', 0), ('ExtWall', WAL, 'M_HomeWall', 0), ('ExtCoping', COP, 'M_CineConcrete', 0)): ext(n, b, m, s_)
 exec(open(f'{ROOT}/blender/street_details.py').read()); street_details(ROAD, land.difference(PARK).difference(HOLES), 0, .15, (20, 8), 95., leaves=1.8)
 for w, x, y, a in ((9, 12.2, 1.35, 4), (10, 10.2, 1.75, 186), (4, 1.9, 2.6, 190), (2, 15.8, 12.95, 180), (7, -22.0, 7.5, 92), (6, -13.0, 1.6, 5), (8, -30.0, 1.9, 182), (3, 26.0, 2.2, 176)): person(w, x, y, a, 0. if 4 < y < 12 else .15)
+person(1, 31.42, -1.98, 84, .165)      # Lhaj behind his counter
 for x, y, a, k in ((-1.2, 5.05, -90, 'sedan'), (-6.9, 5.0, -90, 'sedan'), (-12.4, 5.05, -90, 'sedan'), (-17.6, 5.05, -90, 'taxi_b'), (-36.5, 5.0, -90, 'van'), (-42.3, 5.0, -90, 'taxi_a'), (-48.2, 5.05, -90, 'sedan'), (-54, 5.0, -90, 'sedan'), (-40.5, 10.3, 90, 'taxi_a'), (-78, 8.6, 90, 'sedan')): put('X_' + k, x, y, 0, a)
 def ped(x, y, z, a):
     if all(math.hypot(x - q[0], y - q[1]) > .9 for q in near_) and all(math.hypot(x - v['eye'][0], y - v['eye'][1]) > 8 for v in P['shots'].values()): put(f'X_ped{(1, 2, 3, 4, 6)[R.randint(0, 4)]}', x, y, z, a - 90); near_.append((x, y, z))

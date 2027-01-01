@@ -11,11 +11,11 @@ def shaggy(name, seed, h, rt, nf, L):
     feather(name, seed, h, rt, nf, L, 1.35, 1.9, .50, .026); B = Buf(); r = np.random.default_rng(seed + 50); n = int(h * 74)
     for i in range(n):
         z = h * (i + .5) / n; a = i * 2.39996 + r.normal(0, .12); c = np.array([.04 * h * math.sin(z / h * 1.4), 0, z]); R0 = rt * (1.02 + .35 * math.exp(-z / .35)); u = np.array([math.cos(a), math.sin(a), 0]); s = np.array([-math.sin(a), math.cos(a), 0]); w = r.uniform(.045, .075); ln = r.uniform(.07, .15) * (1.3 if z > h - 1.5 else 1); up = r.uniform(.35, .95); tip = c + u * (R0 + ln) + np.array([0, 0, ln * up]); b0 = c + u * (R0 * .92); t_ = .022
-        cc = tuple((np.array((.150, .092, .052)) * r.uniform(.45, 1.35)) ** 2.2); q = [b0 - s * w, b0 + s * w, tip + s * w * .55, tip - s * w * .55]; lo = [p - np.array([0, 0, .055 if k < 2 else t_]) for k, p in enumerate(q)]
+        cc = tuple((np.array((.168, .092, .050)) * r.uniform(.45, 1.35)) ** 2.2); q = [b0 - s * w, b0 + s * w, tip + s * w * .55, tip - s * w * .55]; lo = [p - np.array([0, 0, .055 if k < 2 else t_]) for k, p in enumerate(q)]
         B.poly(q, [(0, 0)] * 4, cc); B.poly(lo[::-1], [(0, 0)] * 4, tuple(v * .35 for v in cc)); B.poly([lo[3], lo[2], q[2], q[3]], [(0, 0)] * 4, tuple(v * 1.9 for v in cc)); B.poly([lo[0], lo[3], q[3], q[0]], [(0, 0)] * 4, cc); B.poly([lo[2], lo[1], q[1], q[2]], [(0, 0)] * 4, cc)
         if r.random() < .30: [tube(B, [b0, b0 + u * .05 + s * r.normal(0, .03) + (0, 0, -.04), b0 + u * r.uniform(.05, .12) + s * r.normal(0, .06) + (0, 0, -r.uniform(.12, .30))], .004, 3, tuple(v * 2.2 for v in cc)) for _ in range(2)]      # loose fibres
     emit(name + '_Shag', B, 'M_VCMatte')
-own, emit = emit, raw; shaggy('P_Oasis1', 21, 10.6, .19, 58, 3.5); shaggy('P_Oasis2', 22, 9.0, .18, 54, 3.3); emit = own
+own, emit = emit, raw; shaggy('P_Oasis1', 21, 10.6, .24, 58, 3.5); shaggy('P_Oasis2', 22, 9.0, .225, 54, 3.3); emit = own
 for a, b, k, rz, s in ((2.2, .2, 1, 20, 1.), (1.1, 1.7, 2, 200, 1.04), (-.9, 1.3, 1, 130, .95), (3.6, 2.4, 1, 300, 1.05), (-2.6, -.4, 2, 250, 1.), (5.2, .4, 2, 30, .97)): [put(f'P_Oasis{k}_{q}', C_[0] + a, C_[1] + b, .02, rz, s) for q in ('Leaves', 'Trunk', 'Shag')]
 # round glass lift at the balcony edge
 LX, LY = C_ + (-12.9, 4.4); LG, LS, LC, LW = [Buf() for _ in range(4)]; n = 32
