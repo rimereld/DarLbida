@@ -9,7 +9,7 @@ HB = unary_union([sbox(0, -17, 34, 0), sbox(-27, -17, 0, 0), sbox(-55.5, -20, -3
 ROAD = unary_union([Polygon(q.exterior, [h for h in q.interiors if Polygon(h).area > 25]) for q in rings(ROAD) if q.area > 60]); land = REG.difference(ROAD)
 PARK = land.intersection(Polygon([*[(x, y + RW_ + 2.95) for x, y in near_line if -135 < x < 120][::1], (128, 11.2 + 4), (128, 84), (20, 78), (-140, 40)]).buffer(0)).difference(ROAD.buffer(2.6)); PARK = max(rings(PARK), key=lambda q: q.area)
 GR, GP, FAR, PT, KT, GRS, PTH, WAL, COP = [Buf() for _ in range(9)]; pathw = unary_union([LineString([(40, 15), (22, 30), (-10, 34), (-60, 32), (-110, 30)]).buffer(1.5), LineString([(-10, 34), (-4, 60), (10, 78)]).buffer(1.5), LineString([(22, 30), (60, 46), (126, 50)]).buffer(1.5), Point(-10, 34).buffer(6)]).intersection(PARK)
-big(GR, ROAD, 0); big(GP, land.difference(PARK), .15); big(GRS, PARK.difference(pathw), .30, 24.); big(PTH, pathw, .31, 24.); big(FAR, sbox(-900, -700, 700, 800).difference(REG), -.05, 200.)
+big(GR, ROAD, 0); big(GP, land.difference(PARK).difference(HOLES), .15); big(GRS, PARK.difference(pathw), .30, 24.); big(PTH, pathw, .31, 24.); big(FAR, sbox(-900, -700, 700, 800).difference(REG), -.05, 200.)
 u = 0.
 for q in rings(ROAD):      # kerb stones, painted red and white in turn and worn
     for h_, h in enumerate([q.exterior, *q.interiors]):
@@ -17,7 +17,7 @@ for q in rings(ROAD):      # kerb stones, painted red and white in turn and worn
         for i in range(n):
             a, b = np.array(pt[i]), np.array(pt[(i + 1) % n])
             if np.hypot(*(b - a)) < .05: continue
-            S = Side(b, a) if h_ == 0 else Side(a, b); red = (i // 2) % 2 == 0; k = (.30, .035, .028) if red else (.46, .44, .40); k = tuple(np.array(k) * g.uniform(.7, 1.05) * (1 if g.random() > .12 else .0) + np.array((.17, .16, .145)) * (0 if g.random() > .25 else .35)) ; k = k if sum(k) > .1 else (.20, .19, .17); far_ = abs(a[0]) > 130; k = (.20, .19, .17) if far_ else k
+            S = Side(b, a) if h_ == 0 else Side(a, b); red = (i // 2) % 2 == 0; k = (.20, .030, .026) if red else (.33, .315, .285); k = tuple(np.array(k) * g.uniform(.7, 1.05) * (1 if g.random() > .12 else .0) + np.array((.17, .16, .145)) * (0 if g.random() > .25 else .35)) ; k = k if sum(k) > .1 else (.20, .19, .17); far_ = abs(a[0]) > 130; k = (.20, .19, .17) if far_ else k
             KT.poly([S.p(0, 0, 0), S.p(S.l - .012, 0, 0), S.p(S.l - .012, .15, -.02), S.p(0, .15, -.02)], [(0, 0)] * 4, k); KT.poly([S.p(0, .15, -.02), S.p(S.l - .012, .15, -.02), S.p(S.l - .012, .158, -.24), S.p(0, .158, -.24)], [(0, 0)] * 4, tuple(v * .95 for v in k))
 at_ = lambda d: np.array(ML.interpolate(d).coords[0]); X0 = ML.project(Point(0, YC))
 d = 2.
@@ -53,7 +53,7 @@ emit_, emit = emit, (lambda n, b, m, *a: raw(n, b, m)); feather('P_Date', 5, 7.2
 TREES = []
 def tr(n, x, y, s=1.):
     if not PARK.contains(Point(x, y)) or pathw.buffer(.6).contains(Point(x, y)) or any(math.hypot(x - a, y - b) < 2.6 for a, b in TREES): return
-    TREES.append((x, y)); [put(n + e, x, y, .25, float(g.uniform(0, 360)), s) for e in (('_Leaves', '_Trunk') if n.startswith('P_') else ('',))]
+    TREES.append((x, y)); [put(n + e, x, y, .25, float(g.uniform(0, 360)), s * {'X_ficus': 7.2, 'X_FanPalm': 11.}.get(n, 1)) for e in (('_Leaves', '_Trunk') if n.startswith('P_') else ('',))]
 tr('X_FanPalm', 10.5, 19.3, 1.12); tr('P_Date', -1.5, 19.6, 1.12); tr('P_Date', 14.8, 25.0, 1.2); tr('P_Date', -14, 21, 1.0); tr('P_Date', -19.5, 19.5, .92); tr('X_ficus', 2.6, 23.5, 1.); tr('X_ficus', 7.4, 27.5, 1.15); tr('X_ficus', 15.8, 18.6, .8); tr('P_Yucca', 12.2, 21.8, 1.2); tr('P_Yucca', 7.6, 22.4, 1.3); tr('X_ficus', -7.5, 18.8, .75); tr('X_FanPalm', -36, 20, 1.); tr('P_Date', -44, 19, 1.05); tr('X_FanPalm', 47, 20, 1.05); tr('P_Date', 56, 24, 1.1)
 for _ in range(190):
     x, y = float(g.uniform(-128, 124)), float(g.uniform(16, 84)); k = g.random(); tr('X_ficus' if k < .62 else 'P_Date' if k < .84 else 'X_FanPalm' if k < .93 else 'P_Yucca', x, y, float(g.uniform(.8, 1.3))) if not (y < 19.5 and x > -10) else None
@@ -94,8 +94,8 @@ for q in LOTS:
         if len(r) < 3: continue
         m = r.mean(0); building(r, 300 + nb, int(g.choice((5, 6, 6, 7))), ('deco', 'hr', 'deco')[int(g.integers(3))], ground=4.9, fh=3.4, tone=float(g.uniform(.85, 1))); nb += 1
 for k, b in FB.items(): emit('F_' + k, b, FM[k]); b.f and TOWN.append('F_' + k)
-for n, b, m, s_ in (('ExtRoad', GR, 'M_Asphalt', 0), ('ExtPave', GP, 'M_MktPave', 0), ('ExtFar', FAR, 'M_Paving', 0), ('ExtPaint', PT, 'M_VCMatte', 0), ('ExtKerb', KT, 'M_VCMatte', 0), ('ExtLawn', GRS, 'M_Lawn', 0), ('ExtPath', PTH, 'M_MktBed', 0), ('ExtWall', WAL, 'M_HomeWall', 0), ('ExtCoping', COP, 'M_CineConcrete', 0), ('ExtHedge', HED, 'M_ProduceLeaf', 0)): ext(n, b, m, s_)
-for w, x, y, a in ((6, 11.6, 1.5, 178), (10, 9.7, 1.75, 184), (8, 1.9, 2.6, 190), (2, 15.8, 12.95, 180), (7, -22.0, 7.5, 92), (4, -13.0, 1.6, 5), (9, -30.0, 1.9, 182), (3, 26.0, 2.2, 176)): person(w, x, y, a, 0. if 4 < y < 12 else .15)
+for n, b, m, s_ in (('ExtRoad', GR, 'M_Asphalt', 0), ('ExtPave', GP, 'M_MktPave', 0), ('ExtFar', FAR, 'M_Paving', 0), ('ExtPaint', PT, 'M_VCMatte', 0), ('ExtKerb', KT, 'M_VCMatte', 0), ('ExtLawn', GRS, 'M_HomeLawn', 0), ('ExtPath', PTH, 'M_MktBed', 0), ('ExtWall', WAL, 'M_HomeWall', 0), ('ExtCoping', COP, 'M_CineConcrete', 0), ('ExtHedge', HED, 'M_ProduceLeaf', 0)): ext(n, b, m, s_)
+for w, x, y, a in ((9, 12.2, 1.35, 4), (10, 10.2, 1.75, 186), (4, 1.9, 2.6, 190), (2, 15.8, 12.95, 180), (7, -22.0, 7.5, 92), (6, -13.0, 1.6, 5), (8, -30.0, 1.9, 182), (3, 26.0, 2.2, 176)): person(w, x, y, a, 0. if 4 < y < 12 else .15)
 for x, y, a, k in ((-1.2, 5.05, -90, 'sedan'), (-6.9, 5.0, -90, 'sedan'), (-12.4, 5.05, -90, 'sedan'), (-17.6, 5.05, -90, 'taxi_b'), (-36.5, 5.0, -90, 'van'), (-42.3, 5.0, -90, 'taxi_a'), (-48.2, 5.05, -90, 'sedan'), (-54, 5.0, -90, 'sedan'), (-40.5, 10.3, 90, 'taxi_a'), (-78, 8.6, 90, 'sedan')): put('X_' + k, x, y, 0, a)
 def ped(x, y, z, a):
     if all(math.hypot(x - q[0], y - q[1]) > .9 for q in near_) and all(math.hypot(x - v['eye'][0], y - v['eye'][1]) > 8 for v in P['shots'].values()): put(f'X_ped{(1, 2, 3, 4, 6)[R.randint(0, 4)]}', x, y, z, a - 90); near_.append((x, y, z))

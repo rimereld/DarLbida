@@ -72,7 +72,8 @@ def home(x1, x0):
             R_ = 1.25; K = Side(S.p(a, 0, -R_)[:2], S.p(b, 0, -R_)[:2]); w = b - a; nd = 2 if w < 8 else 3; ho = []
             for f in range(1, N + 1):
                 z = fz(f) + .06
-                for i in range(nd):
+                if f == 4 and a == 19.4: ho += [rect(3.95, 5.45, z, z + 2.35), rect(1.45, 2.85, z + .98, z + 2.35)]; shutters(K, 3.95, 5.45, z + .02, z + 2.33, .01)      # Simo's flat: real rooms behind, see home_rooms.py
+                for i in range(nd if not (f == 4 and a == 19.4) else 0):
                     q = w * (i + .5) / nd; ho.append(rect(q - .55, q + .55, z, z + 2.45)); window(K, q - .55, q + .55, z, z + 2.45, .2, rr, 0, 2); k = (i + f) % 3
                     if k < 2: shutters(K, q - .55, q + .55, z + .02, z + 2.43, .01)
                     else: [K.box(SH, q + e - .26, q + e + .26, z + .02, z + 2.43, -.16, -.12, (.19, .20, .20)) for e in (-.28, .28)]; [K.box(SH, q + e - .20, q + e + .20, zz, zz + .035, -.12, -.10, (.14, .15, .15)) for e in (-.28, .28) for zz in np.arange(z + .1, z + 2.35, .07)]
@@ -93,9 +94,13 @@ def home(x1, x0):
             plane(S, WH, a, b, fz(1), ZT, 0, ho, .24, c); S.box(WH, b - .28, b, fz(1), ZT, 0, .14, c)
     S.box(WH, 0, L, ZT - .02, ZT + .18, -.3, 1.15, c); S.box(WH, 0, L, ZT + .18, ZT + 1.1, -.3, .0, c); S.box(WH, 0, L, ZT + 1.1, ZT + 1.2, -.36, .08, c)
     # ground floor: shutters and shops with awnings, the zellige door
-    DR = (20.15, 23.35); SHOPS = [(.3, 4.6, 'open'), (4.9, 9.4, None), (9.7, 14.2, 'open'), (15.2, 19.5, 'shut'), (24.1, 28.0, 'open'), (28.3, 30.9, 'shut'), (31.0, 33.8, 'open')]; op = [sbox(a + .35, .15, b - .35, 3.35) for a, b, k in SHOPS]; T_ = lambda s: S.p(s, 0)
+    DR = (20.15, 23.35); SHOPS = [(.3, 4.6, 'open'), (4.9, 9.4, 'garage'), (9.7, 14.2, 'open'), (15.2, 19.5, 'shut'), (24.1, 28.0, 'open'), (28.3, 30.9, 'shut'), (31.0, 33.8, 'open')]; op = [sbox(a + .35, .15, b - .35, 3.35) for a, b, k in SHOPS]; T_ = lambda s: S.p(s, 0)
     gw = sbox(0, 0, L, G1).difference(unary_union([*[sbox(a, 0, b, 4.55) for a, b, k in SHOPS], sbox(DR[0], 0, DR[1], 4.6)])); pane(S, ST, gw, 0, c); Z_ = Side(S.p(0, 0, 0)[:2], S.p(L, 0, 0)[:2])
     for (a, b, k), (out, col) in zip(SHOPS, ((1.5, (.30, .20, .12)), (1.3, (.12, .11, .10)), (1.5, (.34, .27, .18)), (.95, (.36, .30, .21)), (2.0, (.40, .31, .20)), (1.7, (.38, .30, .20)), (1.5, (.13, .12, .11)))):
+        if k == 'garage':      # way down to the garage: rolled-up gate, steel guides, worn corner guards
+            [S.box(ST, *e, -.42, .0, c) for e in ((a - .3, a + .12, .0, 4.9), (b - .12, b + .3, .0, 4.9), (a, b, 3.75, G1))]; S.box(SH, a + .12, b - .12, 3.38, 3.75, -.40, -.08, (.16, .165, .17)); [S.box(SH, a + .12, b - .12, 3.08 + .06 * i, 3.133 + .06 * i, -.26, -.24, (.19, .195, .20)) for i in range(5)]; S.box(SH, a + .12, b - .12, 3.0, 3.08, -.28, -.22, (.10, .10, .11)); [S.box(SH, *e, .15, 3.4, -.30, -.20, (.10, .10, .105)) for e in ((a + .12, a + .18), (b - .18, b - .12))]
+            for e in ((a + .10, a + .16), (b - .16, b - .10)): [S.box(SH, e[0], e[1], .15 + i * .16, .31 + i * .16, -.10, .012, (.42, .28, .012) if i % 2 else (.02, .02, .02)) for i in range(7)]
+            S.box(SH, a + .9, b - .9, 3.95, 4.50, .0, .06, (.012, .055, .19)); write(SIGN, S, 'LGARAGE DYAL SSOKKAN', (a + b) / 2 - 1.15, 4.14, .17, .066, (.55, .54, .50), 0, 2.3); continue
         U = Buf(); n0 = len(SH.f); S_ = Side(S.p(0, 0)[:2], S.p(L, 0)[:2]); k_ = {'shut': 'shut', 'open': 'open', None: None}[k]; kz = len(S_.p(0, 0)); S2 = type('Z', (Side,), {'p': lambda s, x, z, d=0.: Side.p(s, x, z + .15, d)})(S.p(0, 0)[:2], S.p(L, 0)[:2]); mshop(S2, a, b, 3.2, 3.2, k != 'shut', k_); S.box(ST, a, b, 4.5, G1, -.1, .0, c); awning(S, a + .15, b - .15, 3.95 if k != 'shut' else 4.0, out, .95 if out > 1.2 else .55, col)
         if k == 'shut': grid(S, a + .36, b - .36, .18, 2.45, .02)
     a, b = DR; zt = 4.55; fw = .58; H2 = 3.62      # door: band of tiles, blue edges, a step back, carved leaves
@@ -170,7 +175,7 @@ def corner(x0, x1, yb=-20., R_=5.2):
         n = max(1, round(S.l / 2.6)); [(S.hole(WH, k * S.l / n, (k + 1) * S.l / n, ZT, ZT + 3.1, k * S.l / n + .25, (k + 1) * S.l / n - .25, ZT + .9, ZT + 2.4, .2, c), window(S, k * S.l / n + .25, (k + 1) * S.l / n - .25, ZT + .9, ZT + 2.4, .18, rr, .4, 2)) for k in range(n)]
     ring_(.45, ZT + 3.1, ZT + 3.3, q0=q); q2 = offset(p, 5.2); ring_(0, ZT + 3.3, ZT + 5.6, q0=q2); roofjunk(q2, ZT + 5.6, rr, 5); [leafs((*(q[i] + (p[i] - q[i]) * .45), ZT + 1.0), .5, .7, 170) for i in range(2, 13, 2)]
 home(34., 0.); colonnade(0., -27.); corner(-55.5, -33.5)
-exec(open(f'{ROOT}/blender/home_street.py').read())
+exec(open(f'{ROOT}/blender/home_rooms.py').read()); exec(open(f'{ROOT}/blender/home_street.py').read())
 for n_, b, m_, s_ in (('White', WH, 'M_HomeWhite', 0), ('Ground', ST, 'M_HomeGround', 0), ('Panel', PN, 'M_AvPanel', 0), ('Peel', PEEL, 'M_AvPeel', 0), ('PeelEdge', W, 'M_HomeGround', 0), ('Metal', MET, 'M_FencePaint', .8), ('Shops', SH, 'M_VCMatte', 0), ('ShopLight', LIT, 'M_CineGlow', 0), ('Floor', FLR, 'M_CineConcrete', 0), ('Cables', DARK, 'M_Cable', 0), ('Cloth', CLO, 'M_MktCloth', .8), ('SignText', SIGN, 'M_VCMatte', 0), ('Tiles', TIL, 'M_HomeZellige', 0), ('Glaze', ZEL, 'M_TramPaint', 0), ('Door', WOOD, 'M_HomeDoor', .7), ('Plants', PLT, 'M_ProduceLeaf', 0), ('LampGlass', LB, 'M_LampLens', 0)): emit(n_, b, m_, s_)
 pieces('Hs', ['White', 'Ground', 'Panel', 'Peel', 'PeelEdge', 'Metal', 'Shops', 'ShopLight', 'Floor', 'Cables', 'Cloth', 'Tiles', 'Glaze', 'Door', 'Plants', 'LampGlass'], 17., False); pieces('Town', TOWN, 40., False); pieces('Ext', EXT, 50., False)
 finish()

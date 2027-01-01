@@ -329,5 +329,97 @@
    "TICKETS W CARTE",
    "tickets and card"
   ]
+ ],
+ "home": [
+  [
+   "HANOUT LHAJ",
+   "the Haj's corner shop"
+  ],
+  [
+   "KHODRA D DERB",
+   "vegetables of the neighbourhood"
+  ],
+  [
+   "TAPISSERIE ZINA",
+   "nice upholstery"
+  ],
+  [
+   "COIFFEUR CHEZ MIMO",
+   "hairdresser"
+  ],
+  [
+   "LMAKTABA",
+   "the bookshop"
+  ],
+  [
+   "PRESSING NQI",
+   "clean dry cleaner"
+  ],
+  [
+   "SNACK BOCADILLO",
+   "sandwich snack bar"
+  ],
+  [
+   "QUINCAILLERIE LKHIR",
+   "hardware shop of good"
+  ],
+  [
+   "LKHOBZ W LHLIB",
+   "bread and milk"
+  ],
+  [
+   "TELEBOUTIQUE",
+   "phone shop"
+  ],
+  [
+   "LGARAGE DYAL SSOKKAN",
+   "the residents garage"
+  ]
+ ],
+ "garage": [
+  [
+   "KHROJ",
+   "exit"
+  ],
+  [
+   "GARAGE DYAL SSOKKAN",
+   "residents garage"
+  ],
+  [
+   "TEHT LARD",
+   "below ground"
+  ],
+  [
+   "SSANSOUR",
+   "lift"
+  ],
+  [
+   "Sir b chwiya",
+   "drive slowly"
+  ],
+  [
+   "Tfi lmotor mli tweqqef",
+   "turn off the engine when you stop"
+  ],
+  [
+   "Mamnou3 tkmi hna",
+   "no smoking here"
+  ],
+  [
+   "TIYOU D L3AFYA",
+   "fire hose"
+  ],
+  [
+   "RMEL",
+   "sand"
+  ],
+  [
+   "MAMNOU3 DDKHOUL",
+   "no entry"
+  ],
+  [
+   "Lhed f ssbah",
+   "Sunday morning"
+  ]
  ]
 }

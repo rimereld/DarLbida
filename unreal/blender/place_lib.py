@@ -47,7 +47,7 @@ def box(B, c, w, l, z0, z1, a=0., col=(1, 0, .5)):
     ca, sa = math.cos(a), math.sin(a); q = np.array([(-w / 2, -l / 2), (w / 2, -l / 2), (w / 2, l / 2), (-w / 2, l / 2)]) @ np.array([[ca, sa], [-sa, ca]]) + c; B.wall(q, z0, z1, col); B.flat([q], z1, col); return q
 def tube(B, P_, rad, k=8, col=(1, 0, .5)):
     P_ = np.asarray(P_, float); rad = np.broadcast_to(rad, len(P_)); t = np.gradient(P_, axis=0); t /= np.linalg.norm(t, axis=1)[:, None]; up = np.array([0, 0, 1.]) if abs(t[0][2]) < .9 else np.array([1., 0, 0]); R_ = []; u = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P_, axis=0), axis=1))]
-    for q, d, r_ in zip(P_, t, rad): x = np.cross(up, d); x /= np.linalg.norm(x); y = np.cross(d, x); R_.append([q + r_ * (math.cos(h) * x + math.sin(h) * y) for h in np.linspace(0, 2 * math.pi, k + 1)])
+    for q, d, r_ in zip(P_, t, rad): x = np.cross(up, d); x = x if np.linalg.norm(x) > 1e-3 else np.cross([1., 0, 0] if abs(d[0]) < .9 else [0, 1., 0], d); x /= np.linalg.norm(x); y = np.cross(d, x); R_.append([q + r_ * (math.cos(h) * x + math.sin(h) * y) for h in np.linspace(0, 2 * math.pi, k + 1)])
     for i in range(len(P_) - 1):
         for j in range(k): B.poly([R_[i][j], R_[i][j + 1], R_[i + 1][j + 1], R_[i + 1][j]], [(j / k, u[i]), ((j + 1) / k, u[i]), ((j + 1) / k, u[i + 1]), (j / k, u[i + 1])], col)
 def lathe(B, c, prof, k=32, col=(1, 0, .5), rib=0., nr=16):
