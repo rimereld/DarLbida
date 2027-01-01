@@ -1,7 +1,7 @@
 # The tram mimi wants to ride, and its stop on Boulevard Mohammed V; run by avenue.py after avenue_street.py.
 # Size from public data on the city's trams (32 m units in pairs, 2.65 m wide, low floor); shape and colours follow mimi's photos (references/tram.jpg, references/tram/; the first, rounded type; the nose mainly after tram/nose.jpg and close.png), without the maker's or the operator's logo.
 # Everything is a prop at its own origin (x along the tram, rail top = 0), the door leaves apart so that the game can open them. TRAM_DOORS lists them.
-HW, FLZ, WZ0, WZ1, DZ1 = 1.325, .35, 1.02, 2.50, 2.44; TB, TI, TG, TS, TL, TW, TC, TH, TK, TRG = [Buf() for _ in range(10)]
+HW, FLZ, WZ0, WZ1, DZ1 = 1.325, .35, 1.02, 2.50, 2.44; TB, TI, TG, TS, TL, TW, TC, TH, TK, TRG, TWG = [Buf() for _ in range(11)]
 WHT, RED, BLK, GRY, LIN, DGR = (.62, .60, .55), (.56, .058, .024), (.008, .009, .010), (.045, .047, .050), (.58, .57, .545), (.135, .129, .122)
 MODS = [(-16.2, -9.35, 'end'), (-9.0, -2.35, 'mid'), (-2.0, 2.0, 'bog'), (2.35, 9.0, 'mid'), (9.35, 16.2, 'end')]; NB = 13.55
 DOORS = [(s * c, w) for s in (-1, 1) for c, w in ((3.55, 1.3), (7.8, 1.3), (12.75, .84))]
@@ -93,22 +93,39 @@ def headlight(sg, m):      # a real lamp: steel rim on the skin, mirror bowl wit
     TN.poly([(sg * (x0 + .0232), y0 + .006 * math.cos(t) * sg, LZ + .006 * math.sin(t)) for t in np.linspace(0, 6.2832, 17)[:-1]], [(.5 + .04 * math.cos(t), .5 + .04 * math.sin(t)) for t in np.linspace(0, 6.2832, 17)[:-1]], (.5, .5, .5))
     for B, n0 in G_: B.v[n0:] = [(v[0] + sg * (gy_ * (v[1] - y0) + gz_ * (v[2] - LZ)), v[1], v[2]) for v in B.v[n0:]]      # leans back with the skin
 TN = Buf()
+def lin_(P_, sg):      # the nose seen from inside the cab: dark lining three centimetres behind the skin
+    if P_[0][2] > .5: TI.poly([(sg * (p[0] - .035), p[1] * .97, p[2] - .03 * (p[2] > 2.9)) for p in (P_[::-1] if sg > 0 else P_)], [(0, 0)] * len(P_), (.040, .041, .043))
+def drivers_cab(sg):      # what shows faintly behind the tinted windscreen: floor, desk with screens and keys, drive lever, roller blind, seat
+    X = lambda P_: [(sg * x, y, z) for x, y, z in P_]; pl = lambda B, P_, c: [B.poly(X(q), [(0, 0)] * len(q), c) for q in (P_, P_[::-1])]; GR2, DK = (.085, .087, .092), (.028, .029, .031); i = int(np.searchsorted(ZR, .62)); fl = [(q[0] - .05, q[1] * .96, .62) for q in GN[i]]; pl(TI, fl, DK); pl(TI, [(13.60, -1.2, .62), (13.60, 1.2, .62), (13.60, 1.2, FLZ), (13.60, -1.2, FLZ)], DK)
+    Y = np.linspace(-1.12, 1.12, 25); out, inn = [surf(y, 1.10, -.06) for y in Y], [np.array((15.46 - .42 * (y / 1.12) ** 2, y, 1.02)) for y in Y]
+    for a, b, c, d in zip(out, out[1:], inn, inn[1:]): pl(TI, [a, b, d, c], GR2); pl(TI, [c, d, d - (.05, 0, .09), c - (.05, 0, .09)], DK); pl(TI, [c - (.05, 0, .09), d - (.05, 0, .09), d + (.12, 0, -.40), c + (.12, 0, -.40)], GR2)
+    for y, w, h, c in ((-.34, .26, .17, (.10, .30, .42)), (.0, .30, .19, (.16, .34, .30)), (.34, .26, .17, (.42, .30, .10))):      # three screens under a hood, leaning back
+        o = np.array((15.62, y, 1.05)); u, v, n = np.array((0, 1., 0)), np.array((.35, 0, .94)), np.array((-.94, 0, .35)); q = lambda a, b, e=0.: tuple(o + u * a + v * b + n * e); pl(TI, [q(-w / 2 - .02, 0), q(w / 2 + .02, 0), q(w / 2 + .02, h + .04), q(-w / 2 - .02, h + .04)], DK); pl(TW, [q(-w / 2, .02, .004), q(w / 2, .02, .004), q(w / 2, .02 + h, .004), q(-w / 2, .02 + h, .004)], tuple(.30 * k for k in c)); [pl(TI, [q(-w / 2 - .02, h + .04), q(w / 2 + .02, h + .04), q(w / 2 + .02, h + .03, .10), q(-w / 2 - .02, h + .03, .10)], DK)]
+        for k in range(4): pl(TW, [q(-w / 2 + .03, .05 + k * .03, .006), q(-w / 2 + .05 + .04 * ((k * 7) % 4), .05 + k * .03, .006), q(-w / 2 + .05 + .04 * ((k * 7) % 4), .06 + k * .03, .006), q(-w / 2 + .03, .06 + k * .03, .006)], (.9, .9, .85))
+    for k in range(16): y = -.60 + k * .08; box(TI, (sg * (15.52 - .42 * (y / 1.12) ** 2), y), .028, .028, 1.022, 1.036, 0, ((.45, .05, .03), (.06, .06, .065), (.42, .34, .05), (.05, .30, .12), (.50, .50, .48))[(k * 3) % 5])
+    for y in (-.62, .62): tube(TS, X([(15.25, y, 1.03), (15.22, y, 1.15)]), .011, 10, (.4, .4, .4)); tube(TI, X([(15.22, y, 1.14), (15.215, y, 1.17), (15.21, y, 1.20)]), [.022, .030, .016], 12, DK)
+    bl = [[surf(y, z, -.07) for y in np.linspace(-.80, .80, 21)] for z in (2.30, 2.36)]; [pl(TI, [a, b, d, c], (.20, .20, .195)) for a, b, c, d in zip(bl[0], bl[0][1:], bl[1], bl[1][1:])]; tube(TI, X([bl[0][0], *bl[0][1:-1], bl[0][-1]]), .014, 8, (.25, .25, .25))
+    n0 = [len(B.v) for B in (TI, TS)]; seat(sg * 14.62, 0, sg, .50)
+    for B, n in zip((TI, TS), n0): B.v[n:] = [(v[0], v[1], v[2] + .26) for v in B.v[n:]]
+    pl(TI, [surf(y, z, -.10) for y, z in ((-.70, 2.37), (.70, 2.37), (.66, 2.66), (-.66, 2.66))], (.012, .012, .013))      # dark case behind the line number
 for sg in (1, -1):
     for i in range(len(ZR) - 1):
         for k in range(NK):
             q = [GN[i][k], GN[i][k + 1], GN[i + 1][k + 1], GN[i + 1][k]]
             for f, c in ZONES:
-                a, q = split(q, f); a and c and lay(TB, a, c, sg); a and c == (.30, .012, .014) and lay(TRG, [np.array(v) + (.014, 0, 0) for v in a], (.5, .02, .02), sg)      # red glass over the corner lamps
+                a, q = split(q, f); GL_ = c in ((.016, .026, .028), (.010, .015, .016)); a and c and lay(TWG if GL_ else TB, a, c, sg); a and c and not GL_ and lin_(a, sg); a and c == (.30, .012, .014) and lay(TRG, [np.array(v) + (.014, 0, 0) for v in a], (.5, .02, .02), sg)      # red glass over the corner lamps
                 if not q: break
-            if q: lay(TB, q, RED, sg)
+            if q: lay(TB, q, RED, sg); lin_(q, sg)
     lay(TB, list(GN[-1]), RED, sg)
     for m in (-1, 1):      # round lamps in the shield, red lamps running up at its sides, the joint of the bumper
         headlight(sg, m)
         for y, z in ((.592, .885), (.605, .955), (.640, 1.010), (.690, 1.055)): a = surf(m * y, z); [disc(B_, sg, a[0] + o, m * y, z, r_, c, 12) for B_, o, r_, c in ((TC, .002, .015, (.5, .5, .5)), (TK, .006, .008, (.5, .02, .02)))]
         jt = [(.66, .72), (.78, .58), (.90, .40), (.98, .20)]; decal(TB, jt + [(y + .012, z + .006) for y, z in jt[::-1]], (.03, .006, .005), sg, .002, m)
-    for x, r_ in ((.10, 1), (-.10, -1)): tube(TI, [(lambda v: (sg * v[0], v[1], v[2]))(surf(x + r_ * e, z, .03)) for e, z in ((0, 1.20), (.16, 1.50), (.34, 1.95))], .010, 5, (.01, .01, .01))      # wipers
+    for y0, m_ in ((.12, 1), (-.12, -1)):      # two big wipers: bowed arm with its second rod, blade standing upright on the glass
+        W_ = lambda y, z, o: (lambda v: (sg * v[0], v[1], v[2]))(surf(m_ * y, z, o)); arm = [(.12, 1.13, .035), (.16, 1.24, .060), (.27, 1.46, .055), (.40, 1.68, .034)]; tube(TI, [W_(*q) for q in arm], [.016, .012, .011, .008], 8, (.012, .012, .013)); tube(TI, [W_(y + .045, z - .01, o) for y, z, o in arm], .006, 6, (.012, .012, .013)); tube(TI, [W_(.12, 1.13, -.01), W_(.12, 1.13, .05)], .030, 14, (.02, .02, .021))
+        bl_ = [(.36 + .03 * k / 12, 1.28 + .84 * k / 12) for k in range(13)]; [tube(TI, [W_(y, z, o) for y, z in bl_], r_, 6, (.008, .008, .009)) for o, r_ in ((.026, .0075), (.016, .0045), (.008, .0030))]
     V, F, w_, hh = letters('T1  LCORNICHE', 1); k = min(.15 / hh, 1.10 / w_)
-    for f in F: lay(TW, [surf(V[a][0] * k * 1., 2.46 + V[a][1] * k, .012) for a in f] if sg > 0 else [surf(-V[a][0] * k, 2.46 + V[a][1] * k, .012) for a in f][::-1], (1.5, .62, .05), sg)
+    for f in F: lay(TW, [surf(V[a][0] * k * 1., 2.46 + V[a][1] * k, -.05) for a in f] if sg > 0 else [surf(-V[a][0] * k, 2.46 + V[a][1] * k, -.05) for a in f][::-1], (3.2, 1.3, .10), sg)
     box(TI, (sg * 14.5, 0), 1.8, 1.5, .10, .30, 0, (.012, .012, .013)); tube(TI, [(sg * 15.9, 0, .28), (sg * 16.22, 0, .28)], .05, 8, GRY)
 for bx_ in (-11.1, 0, 11.1):      # wheels and frames
     for dx in (-.9, .9): [lathe_ for lathe_ in [tube(TI, [(bx_ + dx, s * .67, .30), (bx_ + dx, s * .80, .30)], .30, 18, (.05, .048, .045)) for s in (-1, 1)]]
@@ -127,6 +144,7 @@ def seat(x, y, s, w=.415):      # s = way the sitter looks (+1/-1 along x); shel
         for k in (0, 1): [TI.poly([a[k], b[k], d[k], e[k]], [(0, 0)] * 4, c) for a, b, d, e in zip(R1, R1[1:], R2_[1:], R2_)]
         for k in (0, -1): TI.poly([R1[k][0], R1[k][1], R2_[k][1], R2_[k][0]], [(0, 0)] * 4, c)
     tube(TS, [(x - s * .285, y - w * .33, 1.47), (x - s * .315, y - w * .33, 1.56), (x - s * .315, y + w * .33, 1.56), (x - s * .285, y + w * .33, 1.47)], .012, 7, (.4, .4, .4))
+[drivers_cab(e) for e in (1, -1)]
 for s in (-1, 1):
     for y in (.60, 1.02):
         for x, d in ((-1.55, 1), (-.28, -1), (.28, 1), (1.55, -1)): seat(x, s * y, d)
@@ -174,14 +192,14 @@ def some(B, ok):      # the faces whose colour passes
         if ok(tuple(B.c[f[0]][:3])): O.poly([B.v[i] for i in f], [B.uv[i] for i in f], B.c[f[0]][:3])
     return O
 metres(TI); near = lambda *cs: (lambda c: any(max(abs(a - b) for a, b in zip(c, q)) < 1e-4 for q in cs)); CLOTH, FLOOR, RUBB = near(FAB), near((.055, .057, .062)), near((.022, .022, .024), (.016, .016, .017), (.03, .03, .03), (.02, .02, .02))
-for n, b, m, sm in (('P_TramBody', shiny(TB), 'M_TramMetal', .6), ('P_TramInside', some(TI, lambda c: not (CLOTH(c) or FLOOR(c) or RUBB(c))), 'M_TramPlastic', .6), ('P_TramCloth', some(TI, CLOTH), 'M_TramCloth', .9), ('P_TramFloor', some(TI, FLOOR), 'M_TramFloor', 0), ('P_TramRubber', some(TI, RUBB), 'M_TramRubber', .6), ('P_TramGlass', TG, 'M_ShopGlass', 0), ('P_TramSteel', shiny(TS), 'M_TramMetal', .7), ('P_TramLight', TL, 'M_TramLight', 0), ('P_TramGlow', TW, 'M_GlowVC', 0), ('P_TramChrome', TC, 'M_LampChrome', .7), ('P_TramBulbs', TH, 'M_LampBulb', .7), ('P_TramLens', TN, 'M_LampGlass', .7), ('P_TramRedGlass', TRG, 'M_LampRed', .6), ('P_TramRedLeds', TK, 'M_LampLed', 0)): emit(n, b, m, sm, world=True)
+for n, b, m, sm in (('P_TramBody', shiny(TB), 'M_TramMetal', .6), ('P_TramInside', some(TI, lambda c: not (CLOTH(c) or FLOOR(c) or RUBB(c))), 'M_TramPlastic', .6), ('P_TramCloth', some(TI, CLOTH), 'M_TramCloth', .9), ('P_TramFloor', some(TI, FLOOR), 'M_TramFloor', 0), ('P_TramRubber', some(TI, RUBB), 'M_TramRubber', .6), ('P_TramGlass', TG, 'M_ShopGlass', 0), ('P_TramWindow', metres(TWG), 'M_TramWindow', .9), ('P_TramSteel', shiny(TS), 'M_TramMetal', .7), ('P_TramLight', TL, 'M_TramLight', 0), ('P_TramGlow', TW, 'M_GlowVC', 0), ('P_TramChrome', TC, 'M_LampChrome', .7), ('P_TramBulbs', TH, 'M_LampBulb', .7), ('P_TramLens', TN, 'M_LampGlass', .7), ('P_TramRedGlass', TRG, 'M_LampRed', .6), ('P_TramRedLeds', TK, 'M_LampLed', 0)): emit(n, b, m, sm, world=True)
 # one door leaf: origin at the foot of its middle, looking towards +y
 for nm, w in (('A', .65), ('B', .42)):
     D, G_ = Buf(), Buf(); S = Side((w / 2, 0), (-w / 2, 0)); o_ = sbox(.004, .0, w - .004, DZ1 - FLZ); h_ = sbox(.07, .20, w - .07, DZ1 - FLZ - .10).buffer(-.05).buffer(.05); pane(S, D, o_.difference(h_), .0, DGR); pane(S, D, o_.difference(h_), -.045, LIN); pane(S, D, sbox(.06, .66, w - .06, .78), -.044, LIN); reveal(S, D, list(o_.exterior.coords)[::-1], 0, -.045, GRY); reveal(S, D, list(h_.exterior.coords), 0, -.045, BLK); pane(S, G_, h_, -.02, (.5, .5, .5)); S.box(D, w * .5 - .02, w * .5 + .02, .9, 1.02, 0, .006, (.35, .25, .02)) if 0 else None
     emit(f'P_TramDoor{nm}', shiny(D), 'M_TramMetal', world=True); emit(f'P_TramDoor{nm}Glass', G_, 'M_ShopGlass', world=True)
 TRAM_DOORS = []
 def tram(x, y, open_=0):      # open_ = side whose doors stand open (+1 = +y)
-    for n in ('Body', 'Inside', 'Cloth', 'Floor', 'Rubber', 'Glass', 'Steel', 'Light', 'Glow', 'Chrome', 'Bulbs', 'Lens', 'RedGlass', 'RedLeds'): put('P_Tram' + n, x, y, 0)
+    for n in ('Body', 'Inside', 'Cloth', 'Floor', 'Rubber', 'Glass', 'Window', 'Steel', 'Light', 'Glow', 'Chrome', 'Bulbs', 'Lens', 'RedGlass', 'RedLeds'): put('P_Tram' + n, x, y, 0)
     for s in (-1, 1):
         for c, w in DOORS:
             for e in (-1, 1): k = 'A' if w > 1 else 'B'; o = s == open_; q = (x + c + e * (w / 4 + (w / 2 + .01) * o), y + s * (HW + .002 + .075 * o)); [put(f'P_TramDoor{k}{g_}', *q, FLZ, 0 if s > 0 else 180) for g_ in ('', 'Glass')]; TRAM_DOORS.append([*q, s, e])
@@ -218,19 +236,5 @@ for xc in (-97., -143.):
     M4 = Side((xc + 7.5, 14.9), (xc + 6.9, 14.9)); M4.box(SV, .22, .38, PZ, 3.3, -.05, .05, ST_); M4.box(SV, -.25, .85, 2.75, 3.2, -.05, .05, (.050, .046, .043)); write(SW, M4, 'LMARCHE', .3, 2.97, .15, .022, (.60, .58, .53), 1, .95); M5 = Side((xc + 6.9, 14.9), (xc + 7.5, 14.9)); M5.quad(SV, -.25, .85, 2.75, 3.2, .05, (.050, .046, .043)); M5.quad(SV, .22, .38, PZ, 3.3, .05, ST_); write(SW, M5, 'LMARCHE', .3, 2.97, .15, .022, (.60, .58, .53), 1, .95)
     S.box(SV, .8, 3.0, PZ + .42, PZ + .47, .12, .52, (.16, .075, .028)); [S.box(SV, x - .03, x + .03, PZ, PZ + .42, .2, .45, ST_) for x in (1.1, 2.7)]
     S.box(SV, 4.5, 5.9, 1.05, 2.15, .03, .07, (.03, .03, .032)); [S.box(SV, 4.7, 5.7, z, z + .018, .07, .074, (.45, .30, .05)) for z in (1.35, 1.6, 1.85)]
-# ticket gates at the end of the platform, after mimi's close photo: steel cabinets with a sloping head, red card reader, three turning arms
-GS, GV, GC = Buf(), Buf(), (.34, .335, .325); GX = -88.3; GP = [(.55, 0), (.55, .84), (.20, 1.12), (-.55, 1.12), (-.55, 0)]; sl = lambda u, v, y, o=0.: (GX + .55 - .35 * v + .625 * o, y + u, PZ + .84 + .28 * v + .78 * o)
-for gy in (12.35, 13.25, 14.15):
-    for s in (-1, 1): q = [(GX + x, gy + s * .15, PZ + z) for x, z in GP]; GS.poly(q if s < 0 else q[::-1], [(0, 0)] * 5, GC)
-    for (xa, za), (xb, zb) in zip(GP, GP[1:]): GS.poly([(GX + xa, gy - .15, PZ + za), (GX + xa, gy + .15, PZ + za), (GX + xb, gy + .15, PZ + zb), (GX + xb, gy - .15, PZ + zb)], [(0, 0)] * 4, GC)
-    for w, v0, v1, o, c in ((.100, .14, .86, .010, (.34, .050, .022)), (.082, .20, .80, .020, (.42, .066, .030)), (.056, .30, .70, .023, (.006, .007, .008))):      # red reader with its dark glass, corners cut
-        e = w * .22; ve = e / .448; GV.poly([sl(u, v, gy, o) for u, v in ((-w + e, v0), (w - e, v0), (w, v0 + ve), (w, v1 - ve), (w - e, v1), (-w + e, v1), (-w, v1 - ve), (-w, v0 + ve))], [(0, 0)] * 8, c)
-    K5 = Side((GX + .55, gy - .15), (GX + .55, gy + .15)); K5.box(GV, .105, .195, PZ + .50, PZ + .62, 0, .004, (.006, .006, .007)); K5.box(GV, .0, .30, PZ + .70, PZ + .706, 0, .002, (.10, .10, .10)); [K5.box(GV, x, x + .012, PZ + z, PZ + z + .012, 0, .004, (.12, .12, .12)) for x in (.03, .258) for z in (.08, .66)]
-    for s in (-1, 1): box(GV, (GX + .10, gy + s * .151), .004, .004, PZ, PZ + 1.12, 0, (.10, .10, .10)); box(GV, (GX, gy), 1.16, .32, PZ, PZ + .03, 0, (.12, .12, .12))
-    if gy < 14:      # the arms, across the way in
-        h = np.array((GX, gy + .15, PZ + .84)); tube(GS, [tuple(h), tuple(h + (0, .09, 0))], .060, 14, (.26, .26, .255))
-        for d in ((.0, .50, .0), (.33, .18, -.33), (-.33, .18, -.33)): a = h + (0, .07, 0); tube(GS, [tuple(a), tuple(a + np.array(d))], .019, 10, (.42, .415, .40)); tube(GV, [tuple(a + np.array(d) * .999), tuple(a + np.array(d) * 1.02)], .021, 10, (.03, .03, .03))
-for ya, yb_ in ((14.45, 15.25),): [tube(GS, [(GX, ya, PZ), (GX, ya, PZ + 1.02), (GX, yb_, PZ + 1.02), (GX, yb_, PZ)], .025, 10, GC), tube(GS, [(GX, ya, PZ + .55), (GX, yb_, PZ + .55)], .016, 8, GC)]
-ext('ExtGateSteel', GS, 'M_Steel'); ext('ExtGateReaders', GV, 'M_VCSatin')
-B_ = np.array([-118., 14.5]); box(SV, B_, .75, .5, PZ, 1.95, 0, (.10, .105, .11)); box(SV, B_ - (0, .26), .6, .02, 1.25, 1.75, 0, (.02, .05, .09)); box(SV, B_, .8, .55, 1.95, 2.02, 0, (.050, .046, .043)); K4 = Side(B_ + (-.35, -.25), B_ + (.35, -.25)); K4.box(SV, .12, .58, 1.34, 1.66, .012, .03, (.20, .34, .40)); [K4.box(SV, .14 + .15 * i, .26 + .15 * i, 1.38, 1.46, .03, .036, (.36, .25, .03)) for i in range(3)]; K4.box(SV, .12, .32, .98, 1.10, 0, .02, (.36, .25, .03)); K4.box(SV, .14, .30, 1.035, 1.045, .02, .022, (.01, .01, .01)); K4.box(SV, .40, .60, .62, .80, 0, .02, (.01, .01, .01)); N = Side(B_ + (-.35, -.27), B_ + (.35, -.27)); write(SW, N, 'TICKETS W CARTE', .35, 1.84, .075, .0, (.55, .53, .48), 1, .6)
+exec(open(ROOT + '/blender/tram_gates.py').read())
 for n, b, m in (('StopFloor', SP, 'M_Paving'), ('StopEdge', SE, 'M_CineConcrete'), ('StopThings', SV, 'M_VCSatin'), ('StopGlass', SG, 'M_ShopGlass'), ('StopText', SW, 'M_VCMatte')): ext('Ext' + n, b, m)

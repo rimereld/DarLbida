@@ -40,12 +40,8 @@ for q in gaps:
     for x in q: y = float(np.interp(x, *np.array(pl.coords).T)) + .17; box(WAL, (x, y), .55, .55, .15, 1.25, 0, (1, 0, .9)); box(COP, (x, y), .66, .66, 1.25, 1.36, 0, (1, 0, .8))
 wy = lambda x: float(np.interp(x, *np.array(pl.coords).T))
 # ------------------------------------------------ garden: palms, trees, hedges, flower bushes, benches
-HED = Buf()
-def bush(x, y, rx, ry, h, n, z=.30, tone=1.):      # leaves on the skin of a rounded bush
-    for _ in range(n):
-        a = g.uniform(0, 6.283); t = math.acos(g.uniform(0, 1)) ; q = g.uniform(.58, 1.07) if g.random() < .4 else g.uniform(.88, 1.05); nrm = np.array([math.sin(t) * math.cos(a), math.sin(t) * math.sin(a), math.cos(t)]); o = np.array([x + rx * q * nrm[0], y + ry * q * nrm[1], z + .05 + h * q * max(.02, nrm[2] ** .7)]); d = nrm + g.normal(0, .45, 3); d /= np.linalg.norm(d); w = np.cross(d, (0, 0, 1.)); w /= max(.1, np.linalg.norm(w)); l = g.uniform(.045, .085); w = w * l * .26; up = nrm * l * .09; c_ = tuple(np.array((.035, .075, .016)) * tone * g.uniform(.5, 1.6) * (.35 + .65 * min(1, max(0, (q - .6) / .35))) * (np.array((1.5, 1.15, .7)) if g.random() < .06 else 1)); tip = o + d * l - nrm * l * .18
-        for sd in (1, -1): HED.poly([o, o + d * l * .32 + w * sd + up, o + d * l * .68 + w * sd * .72 + up * .7, tip][::sd], [(0, 0), (1, 0), (1, 1), (0, 1)], c_)      # two halves folded along the middle rib
-    lathe(HED, (x, y), [(0, z), (min(rx, ry) * .58, z), (min(rx, ry) * .62, z + h * .42), (min(rx, ry) * .40, z + h * .62), (0, z + h * .68)], 10, (.008, .014, .004))
+exec(open(f'{ROOT}/blender/bushes.py').read()); bushes()
+def bush(x, y, rx, ry, h, n=0, z=.27, tone=1.): put(f'P_Bush{int(g.choice((1, 2, 3), p=(.42, .34, .24)))}', x, y, z, float(g.uniform(0, 360)), [2 * rx, 2 * ry, h * 1.08])
 x = 31.
 while x > -120:
     if not any(q[0] - 1.5 < x < q[1] + 1.5 for q in gaps): h = float(g.choice((.75, .9, 1.1, 1.5))); bush(x, wy(x) + 1.6 + g.uniform(0, .5), .85, .75, h, 1000 if x > 4 else 420 if x > -45 else 160)
@@ -61,6 +57,10 @@ for _ in range(190):
 for _ in range(60):
     x, y = float(g.uniform(-60, 40)), float(g.uniform(20, 46)); p_ = Point(x, y)
     if PARK.contains(p_) and not pathw.buffer(1.2).contains(p_): bush(x, y, g.uniform(.6, 1.2), g.uniform(.6, 1.2), g.uniform(.5, 1.3), 380 if y < 30 else 150, tone=float(g.uniform(.7, 1.5)))
+for gx in np.arange(-34, 44, 1.12):      # real grass where one walks past
+    for gy in np.arange(13, 33, 1.12):
+        x, y = float(gx + g.uniform(-.2, .2)), float(gy + g.uniform(-.2, .2))
+        if PARK.buffer(-.75).contains(Point(x, y)) and not pathw.buffer(.7).contains(Point(x, y)): put('P_Turf', x, y, .295, float(g.uniform(0, 360)), float(g.uniform(.9, 1.15)))
 BN = Buf(); [box(BN, (0, e), 1.8, .09, .44, .48, 0, (.10, .16, .06)) for e in (-.18, -.06, .06, .18)]; [box(BN, (0, .26 + .02 * i), 1.8, .035, .58 + .13 * i, .67 + .13 * i, 0, (.10, .16, .06)) for i in range(3)]; [box(BN, (e, .03), .06, .5, 0, .44, 0, (.03, .03, .03)) for e in (-.75, .75)]; [box(BN, (e, .28), .05, .05, .44, .98, 0, (.03, .03, .03)) for e in (-.75, .75)]; emit('P_ParkBench', BN, 'M_VCSatin', world=True)
 for x, y, a in ((4, 31.0, 0), (-28, 31.2, 0), (-50, 30.6, 0), (30, 31.5, 20), (-10, 41, 0)): put('P_ParkBench', x, y, .31, a)
 # ------------------------------------------------ street lamps, signs, bins
@@ -95,12 +95,13 @@ for q in LOTS:
         if len(r) < 3: continue
         m = r.mean(0); building(r, 300 + nb, int(g.choice((5, 6, 6, 7))), ('deco', 'hr', 'deco')[int(g.integers(3))], ground=4.9, fh=3.4, tone=float(g.uniform(.85, 1))); nb += 1
 for k, b in FB.items(): emit('F_' + k, b, FM[k]); b.f and TOWN.append('F_' + k)
-for n, b, m, s_ in (('ExtRoad', GR, 'M_Asphalt', 0), ('ExtPave', GP, 'M_MktPave', 0), ('ExtFar', FAR, 'M_Paving', 0), ('ExtPaint', PT, 'M_VCMatte', 0), ('ExtKerb', KT, 'M_VCMatte', 0), ('ExtLawn', GRS, 'M_HomeLawn', 0), ('ExtPath', PTH, 'M_MktBed', 0), ('ExtWall', WAL, 'M_HomeWall', 0), ('ExtCoping', COP, 'M_CineConcrete', 0), ('ExtHedge', HED, 'M_ProduceLeaf', 0)): ext(n, b, m, s_)
+PT, PTD = halves(PT)
+for n, b, m, s_ in (('ExtPaintDark', PTD, 'M_VCMatte', 0), ('ExtRoad', GR, 'M_Asphalt', 0), ('ExtPave', GP, 'M_MktPave', 0), ('ExtFar', FAR, 'M_Paving', 0), ('ExtPaint', PT, 'M_RoadPaint', 0), ('ExtKerb', KT, 'M_VCMatte', 0), ('ExtLawn', GRS, 'M_HomeLawn', 0), ('ExtPath', PTH, 'M_MktBed', 0), ('ExtWall', WAL, 'M_HomeWall', 0), ('ExtCoping', COP, 'M_CineConcrete', 0)): ext(n, b, m, s_)
 exec(open(f'{ROOT}/blender/street_details.py').read()); street_details(ROAD, land.difference(PARK).difference(HOLES), 0, .15, (20, 8), 95., leaves=1.8)
 for w, x, y, a in ((9, 12.2, 1.35, 4), (10, 10.2, 1.75, 186), (4, 1.9, 2.6, 190), (2, 15.8, 12.95, 180), (7, -22.0, 7.5, 92), (6, -13.0, 1.6, 5), (8, -30.0, 1.9, 182), (3, 26.0, 2.2, 176)): person(w, x, y, a, 0. if 4 < y < 12 else .15)
 for x, y, a, k in ((-1.2, 5.05, -90, 'sedan'), (-6.9, 5.0, -90, 'sedan'), (-12.4, 5.05, -90, 'sedan'), (-17.6, 5.05, -90, 'taxi_b'), (-36.5, 5.0, -90, 'van'), (-42.3, 5.0, -90, 'taxi_a'), (-48.2, 5.05, -90, 'sedan'), (-54, 5.0, -90, 'sedan'), (-40.5, 10.3, 90, 'taxi_a'), (-78, 8.6, 90, 'sedan')): put('X_' + k, x, y, 0, a)
 def ped(x, y, z, a):
     if all(math.hypot(x - q[0], y - q[1]) > .9 for q in near_) and all(math.hypot(x - v['eye'][0], y - v['eye'][1]) > 8 for v in P['shots'].values()): put(f'X_ped{(1, 2, 3, 4, 6)[R.randint(0, 4)]}', x, y, z, a - 90); near_.append((x, y, z))
-for i in range(60): x = float(g.uniform(-58, 50)); y = float(g.choice((g.uniform(1.0, 3.0), g.uniform(13, 14.3)), p=(.8, .2))); ok = not (-33.5 < x < -27 and y < 4) and not (0 < x < 9 and y < 3); ok and ped(x, y, .15, float(g.choice((0, 180)) + g.uniform(-14, 14)))
+for i in range(60): x = float(g.uniform(-58, 50)); y = float(g.choice((g.uniform(1.0, 3.0), g.uniform(13, 14.3)), p=(.8, .2))); ok = not (-33.5 < x < -27 and y < 4) and not (0 < x < 9 and y < 3) and not (27.6 < x < 35.6); ok and ped(x, y, .15, float(g.choice((0, 180)) + g.uniform(-14, 14)))
 for i in range(14): x, y = float(g.uniform(-60, 36)), float(g.uniform(28, 36)); pathw.contains(Point(x, y)) and ped(x, y, .31, float(g.uniform(0, 360)))
 print('STREET houses', nb, 'trees', len(TREES), 'land', round(PARK.area))

@@ -22,9 +22,27 @@ class Buf:
         for i in range(len(l) - 1): s.poly([(*a[i], z), (*a[i + 1], z), (*b[i + 1], z), (*b[i], z)], [(u[i], 0), (u[i + 1], 0), (u[i + 1], w), (u[i], w)], c)
 def offset(p, d):      # inwards for a counter-clockwise ring
     e = np.roll(p, -1, 0) - p; e /= np.hypot(e[:, 0], e[:, 1])[:, None]; n = np.stack([-e[:, 1], e[:, 0]], 1); m = n + np.roll(n, 1, 0); k = np.maximum((m * n).sum(1), .35); return p + m * (d / k)[:, None]
+def halves(b):      # white stripes apart from the dark things drawn on the road in the same buffer
+    w, d = Buf(), Buf(); k = 0
+    for f in b.f: n = len(f); c = b.c[f[0]]; q_ = np.array([b.v[i] for i in f]); thin = np.hypot(*(np.roll(q_, -1, 0) - q_)[:, :2].T).min() < .10; (w if c[0] > .15 and not thin else d).poly([b.v[i] for i in f], b.uv[k:k + n], tuple(c[:3])); k += n
+    return w, d
+def stripes(b):      # road paint: a border 4 cm wide round every stripe (colour R 0 at the edge, 1 inside) and B = one number for each stripe, so that edges crumble and no two stripes wear alike
+    import bmesh; me = bpy.data.meshes.new('t'); me.from_pydata(b.v, [], b.f); bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=.001); rim = {v for e in bm.edges if len(e.link_faces) == 1 for v in e.verts}
+    bmesh.ops.inset_region(bm, faces=bm.faces[:], thickness=.04, use_boundary=True, use_even_offset=True); rim = {v for e in bm.edges if len(e.link_faces) == 1 for v in e.verts}; seen, o = {}, Buf(); rr = random.Random(5)
+    for f in bm.faces:
+        if f in seen: continue
+        k, st = rr.random(), [f]; seen[f] = k
+        while st:
+            for e in st.pop().edges:
+                for q in e.link_faces:
+                    if q not in seen: seen[q] = k; st.append(q)
+    for f in bm.faces:
+        q = [tuple(v.co) for v in f.verts]; o.poly(q, [(v[0], v[1]) for v in q], (1, 0, seen[f])); o.c[-len(q):] = [(0. if v in rim else 1., 0, seen[f], 1)[:len(o.c[-1])] for v in f.verts]
+    bm.free(); return o
 meshes, info = {}, {}
 def emit(name, b, mat):
     if not b.f: return
+    if mat == 'M_RoadPaint': b = stripes(b)
     me = bpy.data.meshes.new(name); me.from_pydata(b.v, [], b.f); me.uv_layers.new(name='UVMap').data.foreach_set('uv', np.array(b.uv, 'f').ravel()); a = me.color_attributes.new('Col', 'FLOAT_COLOR', 'CORNER'); a.data.foreach_set('color', np.array(b.c, 'f').ravel()); me.color_attributes.active_color = a
     o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); meshes[name] = (o, mat)
 bpy.ops.wm.read_factory_settings(use_empty=True)
