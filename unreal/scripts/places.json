@@ -258,7 +258,7 @@
   "ev": 13.4,
   "temp": 6600.0,
   "contrast": 1.1,
-  "shots": {
+  "shots": {"palms": {"eye": [259.5, -15.6, 1.7], "look": [243, -12.2, 4.6], "focal": 24, "ev": 12.4, "temp": 6800}, 
    "aquarium": {
     "eye": [
      164.6,

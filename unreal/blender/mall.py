@@ -18,12 +18,12 @@ def emit(name, b, mat, smooth=0, world=False):      # local -> scene metres; smo
 PROPS, LIGHTS = [], []
 def put(n, x, y, z=0., rz=0., s=1.): q = W2((x, y)); PROPS.append([n, float(q[0]), float(q[1]), float(z), float(rz - (90 - TURN) if 0 else rz + TURN), s])      # turn 0 = model's +x along the building
 def lamp(x, y, z, cd, r=12, c=(1, .93, .84)): q = W2((x, y)); LIGHTS.append([float(q[0]), float(q[1]), z, cd, r, list(c)])
-R = random.Random(8); A, B_ = np.array([75., -6.]), np.array([187., -6.]); RA, RB = 21., 24.; Z = [0., 5.5, 11.]; TOP = 15.8
+R = random.Random(8); A, B_ = np.array([75., -6.]), np.array([187., -6.]); RA, RB = 21., 24.; C_, RC = np.array([246., -12.]), 15.; Z = [0., 5.5, 11.]; TOP = 15.8
 # ------------------------------------------------ plan
 mid = lambda s: -6 + 5 * math.sin(math.pi * (s - 102) / 55) if s < 157 else -6 - 6 * math.sin(math.pi * (s - 217) / 64) if s > 217 else -6
 line = lambda a, b: LineString([(s, mid(s)) for s in np.linspace(a, b, 60)]); strip = lambda a, b, w: line(a, b).buffer(w, cap_style=2)
 disk = lambda c, r: Point(*c).buffer(r, quad_segs=32)
-hall = unary_union([disk(A, RA + 6.2), disk(B_, RB + 6.2), LineString([(6, -6), (75, -6)]).buffer(10, cap_style=2), strip(98, 162, 8.6), strip(212, 281, 8.6)]).buffer(6).buffer(-6)
+hall = unary_union([disk(A, RA + 6.2), disk(B_, RB + 6.2), LineString([(6, -6), (75, -6)]).buffer(10, cap_style=2), strip(98, 162, 8.6), strip(212, 281, 8.6), disk(C_, RC + 6.2)]).buffer(6).buffer(-6)
 def tongues(k):      # landings that carry the escalators
     t = []
     for c, sides_ in ((A, (1, -1)), (B_, (1,))):
@@ -31,8 +31,8 @@ def tongues(k):      # landings that carry the escalators
             if k == 1: t += [(c[0] - 19.5, 10.9, c[0] - 14.4, 15.4, sg, c), (c[0] + 8.4, 14.9, c[0] + 13, 23.5, sg, c)]
             else: t += [(c[0] - 9, 14.9, c[0] - 4.1, 23.5, sg, c)]
     return unary_union([sbox(a, c[1] + min(sg * b, sg * d), e, c[1] + max(sg * b, sg * d)) for a, b, e, d, sg, c in t])
-halls = unary_union([disk(A, RA), disk(B_, RB)]); wells = unary_union([strip(109, 151, 4.3), strip(223, 268, 4.3)]).buffer(-1.5).buffer(1.5, quad_segs=12)
-hole = {k: unary_union([halls.difference(tongues(k)).buffer(-.4).buffer(.4), wells]) for k in (1, 2)}; hole[3] = unary_union([halls, wells])
+halls = unary_union([disk(A, RA), disk(B_, RB)]); atr = disk(C_, RC); tonC = {1: unary_union([sbox(C_[0] - 14, C_[1] - 12.3, C_[0] - 5.6, C_[1] - 7.7), sbox(C_[0] + 5.6, C_[1] + 7.7, C_[0] + 14, C_[1] + 12.3)]), 2: sbox(C_[0] - 14, C_[1] + 7.7, C_[0] - 5.6, C_[1] + 12.3)}; wells = unary_union([strip(109, 151, 4.3)]).buffer(-1.5).buffer(1.5, quad_segs=12)
+hole = {k: unary_union([halls.difference(tongues(k)).buffer(-.4).buffer(.4), wells, atr.difference(tonC[k]).buffer(-.4).buffer(.4)]) for k in (1, 2)}; hole[3] = unary_union([halls, wells, atr])
 def rings(g):
     for q in getattr(g, 'geoms', [g]): yield q
 def seg(ring, st):      # points about st apart on a closed ring, counter-clockwise
@@ -58,7 +58,7 @@ def sweep(B, ring, prof, c=(1, 0, .5), flip=False):      # profile [(towards the
         v += dv
 ringt = lambda B, ring, z, r, k=6: tube(B, [(*q, z) for q in np.r_[ring, ring[:2]]], r, k)
 # ------------------------------------------------ floors, balconies, rails, planting, columns
-FL, CE, WH, GL, HR, LED, LV, BK, ST, HG = [Buf() for _ in range(10)]; g3 = np.random.default_rng(3)
+OaG, OaC = Buf(), Buf(); FL, CE, WH, GL, HR, LED, LV, BK, ST, HG = [Buf() for _ in range(10)]; g3 = np.random.default_rng(3)
 slab(FL, HALL, 0)
 for k in (1, 2, 3):
     z = Z[k] if k < 3 else TOP; g = HALL.difference(hole[k])
@@ -68,7 +68,7 @@ for k in (1, 2, 3):
         r = seg(q.exterior, .9)
         if k < 3:
             sweep(WH, r, [(0, z - .55), (.06, z - .95), (.22, z - 1.0), (.30, z - .8), (.30, z + .18), (.12, z + .24), (.0, z + .24), (.0, z)]); sweep(LED, r, [(-.35, z - .57), (-.12, z - .57)], flip=True); sweep(LED, r, [(.02, z - .62), (.05, z - .80)])
-            sweep(GL, r, [(.16, z + .22), (.16, z + 1.15)]); ringt(HR, offset(r, .16), z + 1.18, .032)
+            sweep(OaG if q.contains(Point(*C_)) else GL, r, [(.16, z + .22), (.16, z + 1.15)]); ringt(HR, offset(r, .16), z + 1.18, .032)
             for i in range(0, len(r), 2): p = offset(r, .13)[i]; HR.wall(np.array([p + (-.02, -.02), p + (.02, -.02), p + (.02, .02), p + (-.02, .02)]), z + .2, z + 1.16)
         rr = offset(r, .34); e = np.roll(rr, -1, 0) - rr
         if q.area > 900 and k < 3:      # greenery hanging over the balconies of the two halls
@@ -82,12 +82,13 @@ for q in rings(hole[3]):      # columns under the balcony edges
     for p in r:
         if not HALL.buffer(-2).contains(Point(*p)): continue
         if q.area > 900: [lathe(WH, p, [(.42, a), (.42, b)], 24) for a, b in ((0, Z[1] - .5), (Z[1], Z[2] - .5), (Z[2], TOP))]
+        elif q.contains(Point(*C_)): [lathe(OaC, p, [(.52, a), (.52, a + .12), (.46, a + .16), (.46, b)], 28, (.030, .014, .006)) for a, b in ((0, Z[1] - .5), (Z[1], Z[2] - .5), (Z[2], TOP))]
         else:      # galleries: square columns in black glass with a lit dotted panel
             S4 = [Side(a, b) for a, b in zip(*(lambda s_: (s_, np.roll(s_, -1, 0)))(np.array([(-1, -1), (1, -1), (1, 1), (-1, 1)]) * .55 + p))]
             for S in S4:
                 S.quad(BK, 0, S.l, 0, TOP)
                 for z in Z: S.quad(ST, .2, .9, z + .5, z + 2.0, .012, (.62, .72, .70)); S.quad(ST, .2, .9, z + 2.5, z + 4.2, .012, (.62, .72, .70))
-emit('Floor', FL, 'M_MallFloor'); emit('Ceiling', CE, 'M_MallCeiling'); emit('Balcony', WH, 'M_WhitePaint', .7); emit('RailGlass', GL, 'M_GlassRail'); emit('Handrail', HR, 'M_Steel', .9); emit('LedStrip', LED, 'M_LedPurple'); emit('Hanging', LV, 'M_PalmLeaf'); emit('Hedge', HG, 'M_VCMatte'); emit('BlackGlass', BK, 'M_BlackGloss'); emit('DottedPanels', ST, 'M_LitPanel')
+emit('Floor', FL, 'M_MallFloor'); emit('Ceiling', CE, 'M_MallCeiling'); emit('Balcony', WH, 'M_WhitePaint', .7); emit('RailGlass', GL, 'M_GlassRail'); emit('OaRailGlass', OaG, 'M_GlassGreen'); emit('OaColumns', OaC, 'M_VCSatin', .8); emit('Handrail', HR, 'M_Steel', .9); emit('LedStrip', LED, 'M_LedPurple'); emit('Hanging', LV, 'M_PalmLeaf'); emit('Hedge', HG, 'M_VCMatte'); emit('BlackGlass', BK, 'M_BlackGloss'); emit('DottedPanels', ST, 'M_LitPanel')
 # down-lights in the ceilings
 DL = Buf()
 for k in (1, 2, 3):
@@ -122,7 +123,7 @@ for q in rings(wells):
             for j in range(8): SK.poly([prev[j], prev[j + 1], arc[j + 1], arc[j]], [(0, 0), (1, 0), (1, 1), (0, 1)]); tube(MU, [prev[j], arc[j]], .025, 5)
         prev = arc
 emit('Drum', DR, 'M_WhitePaint', .7); emit('Mullions', MU, 'M_WhitePaint', .9); emit('SkyGlass', SK, 'M_SkyGlass'); emit('StarCeiling', BL, 'M_NightBlue', .8); emit('Stars', SR, 'M_Star'); emit('Spots', SP, 'M_BlackGloss')
-RF = Buf(); drums = unary_union([disk(A, RA + .7), disk(B_, RB + .7), wells.buffer(.4)]); shell = HALL.buffer(9.6); slab(RF, shell.difference(drums), TOP + .6); ro = seg(shell.exterior, 6.); [RF.wall(np.array([a_, b_]), -.1, TOP + .6) for a_, b_ in zip(ro, np.roll(ro, -1, 0)) if not ((a_ + b_)[0] / 2 < 6 and -17 < (a_ + b_)[1] / 2 < 5)]
+RF = Buf(); drums = unary_union([disk(A, RA + .7), disk(B_, RB + .7), wells.buffer(.4), atr.buffer(.4)]); shell = HALL.buffer(9.6); slab(RF, shell.difference(drums), TOP + .6); ro = seg(shell.exterior, 6.); [RF.wall(np.array([a_, b_]), -.1, TOP + .6) for a_, b_ in zip(ro, np.roll(ro, -1, 0)) if not ((a_ + b_)[0] / 2 < 6 and -17 < (a_ + b_)[1] / 2 < 5)]
 for q in rings(drums): RF.wall(seg(q.exterior, .9), TOP + .6, TOP + (3.05 if q.area > 900 else 1.4))
 slab(RF, shell, -.06, down=True); emit('Roof', RF, 'M_MallRoof')
 # ------------------------------------------------ letters
@@ -280,6 +281,7 @@ for c, ss in ((A, (1, -1)), (B_, (1,))):
     for sg in ss:
         for o in (-.95, .95): escalator(c[0] - 4.8, c[1] + sg * 13.1 + o, 0); escalator(c[0] + 7.0, c[1] + sg * 17.2 + o, Z[1])
 emit('EscSides', SC, 'M_Scales'); emit('EscSteps', SB, 'M_StepMetal'); emit('EscGlass', GLE, 'M_GlassRail'); emit('EscHandrail', HB, 'M_Rubber', .9)
+exec(open(f'{ROOT}/blender/mall_oasis.py').read())
 # ------------------------------------------------ the two planted columns of the escalator hall
 CO, IV = Buf(), Buf()
 for sg in (1, -1):
@@ -352,7 +354,7 @@ for s in range(104, 160, 14): lamp(s, mid(s), TOP - .6, 1800, 22)
 own, emit = emit, raw; feather('P_Date1', 1, 7.4, .24, 60, 3.4, 1.4, 1.7, .52, .03); feather('P_Date2', 2, 6.2, .24, 54, 3.2, 1.35, 1.8, .5, .03); emit = own; PT, BN = Buf(), Buf()
 def tree(x, y, n, s=1.):
     lathe(PT, (x, y), [(.75, 0), (.85, .55), (.78, .58), (.7, .5), (0, .5)], 32); [put(f'P_Date{n}{q}', x, y, .4, R.uniform(0, 360), s) for q in ('_Leaves', '_Trunk')]
-for i, s in enumerate((113, 122, 131, 140, 148, 228, 240, 252, 263)): tree(s, mid(s) + (1.4 if i % 2 else -1.4), 1 + i % 2, .95 + .1 * (i % 3))
+for i, s in enumerate((113, 122, 131, 140, 148)): tree(s, mid(s) + (1.4 if i % 2 else -1.4), 1 + i % 2, .95 + .1 * (i % 3))
 for x, y, a in [(118, .6, 0), (127, 1.0, .1), (136, .8, 0), (144, -.6, -.2)] + [(B_[0] + 14 * math.cos(h), B_[1] + 14 * math.sin(h), h + 1.57) for h in (.9, 2.1, 3.9, 5.2)]:
     y = mid(x) + (y - 0) if x < 157 else y; box(BN, np.array([x, y]), 2.0, .5, .38, .46, a, (.36, .23, .13)); box(BN, np.array([x, y]), 1.8, .35, 0, .38, a, (.05, .05, .05))
 emit('Planters', PT, 'M_WhitePaint', .8); emit('Benches', BN, 'M_VCSatin')
@@ -373,6 +375,8 @@ for i in range(26):
     x, y = A[0] + R.uniform(3, 26), A[1] + R.uniform(-9, 9)
     if (abs(x - A[0] - 11) > 1.6 or abs(abs(y - A[1]) - 5.5) > 1.6): ped(x, y, 0, R.choice((0, 180)) + R.uniform(-30, 30))
 for i in range(16): s = R.uniform(122, 158); ped(s, mid(s) + R.choice((-1, 1)) * R.uniform(4.5, 7), 0, R.choice((0, 180)) + R.uniform(-15, 15))
+for w, x, y, a in ((8, 9.5, 8.6, 200), (4, 8.6, 7.6, 190), (7, 1.5, -7.2, 10), (6, -3.5, -6.6, 185), (9, 11.5, -3.0, 95)): person(w, C_[0] + x, C_[1] + y, a)
+for i in range(16): h, rr = R.uniform(0, 6.28), R.uniform(11.2, 19.5); x, y = C_[0] + rr * math.cos(h), C_[1] + rr * math.sin(h); abs(abs(y - C_[1]) - 10) > 2.6 and ped(x, y, 0, math.degrees(h) + 90 + R.uniform(-30, 30))
 g = HALL.difference(hole[1]).buffer(-1.0)
 for k in (1, 2):
     n = 0

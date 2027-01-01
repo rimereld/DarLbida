@@ -12,6 +12,8 @@ def painted():      # plain painted things (walls, shutters, doors, counters): w
         m.out(m.lerp(m.mul((vc, ''), k), k3(m, .105, .085, .062), m.mul(low, .42 * am)), 'BASE_COLOR'); m.out(m.sat(m.add(ro - .08, m.add(m.mul(f_, .12), m.mul(low, .2)))), 'ROUGHNESS'); m.done()
 k2 = lambda m, a, b: m.e('Constant2Vector', r=a, g=b)
 def mall_materials():
+    m = Mat('M_OasisFloor'); u = m.uv(m.c(1 / 4.)); mac = m.tex('Macro', 'rough_plasterbrick_05_disp', m.uv(m.c(1 / 7.))); m.out(m.mul(m.tex('Color', 'mall_oasis_diff', u), m.lerp(.72, 1.05, (mac, 'R'))), 'BASE_COLOR'); m.out(m.tex('Normal', 'mall_oasis_nor_dx', u), 'NORMAL'); m.out(m.lerp(.24, .46, (mac, 'R')), 'ROUGHNESS'); m.done()
+    m = Mat('M_GreenMarble', two=True); m.out(m.tex('Color', 'mall_greenmarble_diff', m.mul(m.e('TextureCoordinate'), m.c(1 / 3.))), 'BASE_COLOR'); m.out(m.c(.12), 'ROUGHNESS'); m.out(m.c(.55), 'SPECULAR'); m.done()
     m = Mat('M_MallFloor'); u = m.uv(m.c(1 / 4.8)); D, N, A_ = m.tex('Color', 'mall_marble_diff', u), m.tex('Normal', 'mall_marble_nor_dx', u), m.tex('ARM', 'mall_marble_arm', u); mac = m.tex('Macro', 'rough_plasterbrick_05_disp', m.uv(m.c(1 / 11.)))
     m.out(m.mul(m.mul(D, m.vp('Tint', (1.18, 1.17, 1.15))), m.lerp(.93, 1.04, (mac, 'R'))), 'BASE_COLOR'); m.out(m.nstr(N, m.c(.6)), 'NORMAL'); m.out(m.add(m.mul((A_, 'G'), m.sp('Rough', .6)), m.mul((mac, 'R'), m.sp('Scuff', .03))), 'ROUGHNESS'); m.out(m.c(.5), 'SPECULAR'); m.done()
     m = Mat('M_DarkStone', two=True); m.out(m.tex('Color', 'mall_dark_diff', m.uv(m.c(.5))), 'BASE_COLOR'); m.out(m.c(.14), 'ROUGHNESS'); m.done()
@@ -27,7 +29,7 @@ def mall_materials():
     m = Mat('M_Reef', two=True); vc = m.e('VertexColor'); u = m.uv(m.c(.9)); T1, N1 = m.tex('Rock', 'rough_plaster_broken_disp', u), m.tex('Normal', 'rough_plaster_broken_nor_dx', u); m.out(m.mul((vc, ''), m.lerp(.45, 1.5, (T1, 'R'))), 'BASE_COLOR'); m.out(m.nstr(N1, m.c(1.5)), 'NORMAL'); m.out(m.c(.8), 'ROUGHNESS'); m.done()
     painted()
     m = Mat('M_SignLit', two=True); vc = m.e('VertexColor'); m.out((vc, ''), 'BASE_COLOR'); m.out(m.mul((vc, ''), m.sp('Nits', 5200)), 'EMISSIVE_COLOR'); m.out(m.c(.4), 'ROUGHNESS'); m.done()
-    glass('M_GlassRail', (.50, .60, .57), .10); glass('M_ShopGlass', (.45, .50, .50), .05, .03); glass('M_SkyGlass', (.75, .80, .82), .12, .1)
+    glass('M_GlassRail', (.50, .60, .57), .10); glass('M_ShopGlass', (.45, .50, .50), .05, .03); glass('M_GlassGreen', (.16, .46, .36), .24, .04); glass('M_SkyGlass', (.75, .80, .82), .12, .1)
     # the tank: the further one looks through the water, the more its colour takes over
     m = Mat('M_AquaWater', two=False, blend=TL); m.m.set_editor_property('translucency_lighting_mode', ue.TranslucencyLightingMode.TLM_SURFACE_PER_PIXEL_LIGHTING); d = m.sub(m.e('SceneDepth'), m.e('PixelDepth')); x = m.e('Exponential') if hasattr(ue, 'MaterialExpressionExponential') else None
     pw = m.e('Power'); m.link(m.c(math.exp(-1)), pw, 'Base'); m.link(m.mul(d, m.sp('Density', .0021)), pw, 'Exp'); z = m.e('ComponentMask', r=False, g=False, b=True); m.link(m.e('WorldPosition'), z, ''); up = m.sat(m.mul(z, m.c(1 / 930.)))
@@ -47,7 +49,7 @@ def mall_outside_materials():
     sm = ue.load_asset('/Game/Materials/M_ScanMaster'); tx = lambda n: dict(Color=n + '_diff', Normal=n + '_nor_dx', ARM=n + '_arm')
     inst('M_RedPaving', sm, dict(TileU=.42, TileV=.42, Desat=.6, MacroLo=.7, MacroHi=1.15, VarLo=1, VarHi=1), dict(Tint=(1.25, .62, .50)), tx('square_concrete_pavers')); inst('M_Lawn', sm, dict(TileU=.35, TileV=.35, Desat=.1, MacroLo=.7, MacroHi=1.2, VarLo=1, VarHi=1, NormalAmt=1.4), dict(Tint=(.75, .95, .5)), tx('leafy_grass'))
     for n, c, r_ in (('M_Lagoon', (.02, .16, .24), .06), ('M_Sea', (.008, .045, .075), .14)): m = Mat(n, two=True); N, N2 = m.tex('Normal', 'rough_plaster_broken_nor_dx', m.uv(m.c(.21 if 'Lag' in n else .035))), m.tex('Normal2', 'rough_plaster_broken_nor_dx', m.uv(m.c(.083 if 'Lag' in n else .009))); m.out(k3(m, *c), 'BASE_COLOR'); m.out(m.nstr(m.lerp(N, N2, .5), m.c(.35)), 'NORMAL'); m.out(m.c(r_), 'ROUGHNESS'); m.done()
-CLEAR = {'M_GlassRail', 'M_ShopGlass', 'M_SkyGlass', 'M_AquaWater', 'M_LampGlass', 'M_LampRed', 'M_TramWindow', 'M_PetBottle'}      # see-through: no Nanite, no shadow
+CLEAR = {'M_GlassRail', 'M_ShopGlass', 'M_SkyGlass', 'M_AquaWater', 'M_LampGlass', 'M_LampRed', 'M_TramWindow', 'M_PetBottle', 'M_GlassGreen'}      # see-through: no Nanite, no shadow
 def mall_lamps(spawn, U):
     for i, (x, y, z, cd, r_, c) in enumerate(L['lights']):
         k = spawn(ue.PointLight, U(x, y, z), None, f'Lamp{i}').point_light_component; k.set_mobility(ue.ComponentMobility.MOVABLE); k.set_editor_property('intensity_units', ue.LightUnits.CANDELAS); k.set_intensity(cd * P.get('lampk', 1.)); k.set_attenuation_radius(r_ * 100); k.set_light_color(ue.LinearColor(*c, 1)); k.set_editor_property('source_radius', 25.); k.set_editor_property('cast_shadows', r_ > 30 and i % 2 == 0)      # shadows of every second big lamp: each one costs over a millisecond
