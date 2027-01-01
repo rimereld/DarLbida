@@ -73,6 +73,15 @@ A full-size tram with open doors, seats and a map of the stops, waiting at its s
 |---|---|
 | ![The tram at its stop](unreal/renders/readme/tram_stop.jpg) | ![Inside the tram](unreal/renders/readme/tram_inside.jpg) |
 
+### Rue Felix et Max Guedj
+Simo's street: white balconies, the tiled door of his building, the shops, the palm garden across the road, his flat upstairs and the shared garage below. It runs at 49 to 59 frames per second on the same Mac.
+
+![Simo's street and the garden](unreal/renders/readme/home_street.jpg)
+
+| The door | The flat | The garage entrance |
+|---|---|---|
+| ![The carved door and its tiles](unreal/renders/readme/home_door.jpg) | ![Simo's flat](unreal/renders/readme/home_flat.jpg) | ![The garage under the balconies](unreal/renders/readme/home_garage.jpg) |
+
 ### The medina alley
 The first test of the look: old walls, zellige and the first people.
 
@@ -92,7 +101,7 @@ The first test of the look: old walls, zellige and the first people.
 - [x] Bab Marrakech and the edge of the old medina
 - [x] The arcades of Boulevard Mohammed V
 - [x] The tram and its first stop (riding it comes with walking)
-- [ ] Rue Felix et Max Guedj, with Simo's flat and the garage
+- [x] Rue Felix et Max Guedj, with Simo's flat and the garage
 - [ ] Hassan II Mosque and its esplanade
 - [ ] Maarif, with the Twin Center towers and the Onomo hotel
 - [ ] Anfa

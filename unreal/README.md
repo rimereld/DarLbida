@@ -69,5 +69,14 @@ Each place is its own level, built at real scale (1 unit = 1 cm, origin = the pl
 
 The tram (`blender/tram.py`) is made of props around its own centre: body, inside, glass, steel, lights, and every door leaf apart so the game can open it.
 
+### Rue Felix et Max Guedj (home)
+1. `python3 scripts/home_textures.py` and `python3 scripts/room_textures.py` (tiles, wood, pictures of the rooms; once). The rooms come from `source/rooms/`, shared outside GitHub.
+2. `Blender -b -P blender/home.py` (also runs `home_street.py` and `home_rooms.py`)
+3. `PLACE=rue_guedj PLACE_STEPS=tex,mat,home,mesh,level scripts/ue.sh place`. Build Marché Central and the boulevard first, their materials are shared.
+4. `scripts/render_place.sh rue_guedj <log>`. Use `PLACE_EV=10.8` for pictures inside the flat.
+
+### The tram's surfaces
+`python3 scripts/tram_textures.py` makes the metal, cloth, floor, plastic, rubber and lamp glass (once); step `tram` of the boulevard builds the materials.
+
 ## Source files
 `source/` holds what the scripts start from: the street map (`osm/`, from OpenStreetMap, rebuilt with `scripts/osm_casa.py`), walking poses (`people/`), background cars (`traffic/`) and background people (`models/`, Microsoft Rocketbox). Street furniture and palms in `scripts/place_props.py` come from bought models that may not be published, so they are shared outside GitHub.
