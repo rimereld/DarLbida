@@ -66,6 +66,13 @@ The arcades next to the market: the old stone block with its café, the white ca
 |---|---|
 | ![Café tables between the pillars](unreal/renders/readme/boulevard_mohammed_v_cafe.jpg) | ![People walking past the shops](unreal/renders/readme/boulevard_mohammed_v_arcade.jpg) |
 
+### The tram
+A full-size tram with open doors, seats and a map of the stops, waiting at its stop on Boulevard Mohammed V. Riding it comes after walking is built. It runs at 50 to 60 frames per second on the same Mac.
+
+| At the stop | Inside |
+|---|---|
+| ![The tram at its stop](unreal/renders/readme/tram_stop.jpg) | ![Inside the tram](unreal/renders/readme/tram_inside.jpg) |
+
 ### The medina alley
 The first test of the look: old walls, zellige and the first people.
 
@@ -83,7 +90,7 @@ The first test of the look: old walls, zellige and the first people.
 - [x] Marché Central
 - [x] Bab Marrakech and the edge of the old medina
 - [x] The arcades of Boulevard Mohammed V
-- [ ] The tram you can ride, with its stops
+- [x] The tram and its first stop (riding it comes with walking)
 - [ ] Rue Felix et Max Guedj, with Simo's flat and the garage
 - [ ] Hassan II Mosque and its esplanade
 - [ ] The seven main characters
