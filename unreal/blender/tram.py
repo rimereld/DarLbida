@@ -1,8 +1,8 @@
 # The tram mimi wants to ride, and its stop on Boulevard Mohammed V; run by avenue.py after avenue_street.py.
-# Size from public data on the city's trams (32 m units in pairs, 2.65 m wide, low floor); colours, star band and names are our own, no operator's logo.
+# Size from public data on the city's trams (32 m units in pairs, 2.65 m wide, low floor); colours follow mimi's photo references/tram.jpg, without the maker's or the operator's logo.
 # Everything is a prop at its own origin (x along the tram, rail top = 0), the door leaves apart so that the game can open them. TRAM_DOORS lists them.
 HW, FLZ, WZ0, WZ1, DZ1 = 1.325, .35, 1.02, 2.50, 2.44; TB, TI, TG, TS, TL, TW = [Buf() for _ in range(6)]
-WHT, RED, BLK, GRY, LIN = (.62, .60, .55), (.36, .018, .016), (.008, .009, .010), (.045, .047, .050), (.42, .41, .385)
+WHT, RED, BLK, GRY, LIN, DGR = (.62, .60, .55), (.36, .018, .016), (.008, .009, .010), (.045, .047, .050), (.42, .41, .385), (.085, .083, .084)
 MODS = [(-16.2, -9.35, 'end'), (-9.0, -2.35, 'mid'), (-2.0, 2.0, 'bog'), (2.35, 9.0, 'mid'), (9.35, 16.2, 'end')]; NB = 13.55
 DOORS = [(s * c, w) for s in (-1, 1) for c, w in ((3.55, 1.3), (7.8, 1.3), (12.75, .84))]
 WINS = [(-1.72, -.06), (.06, 1.72)] + [tuple(sorted((s * a, s * b))) for s in (-1, 1) for a, b in ((4.42, 5.62), (5.73, 6.93), (9.62, 10.84), (10.95, 12.12))]
@@ -14,12 +14,10 @@ for sd in (1, -1):      # the two long sides: outer skin, lining, windows
     dh = [bx(c - w / 2, c + w / 2, FLZ, DZ1) for c, w in DOORS]; wh = [bx(a, b, WZ0 + .06, WZ1 - .06).buffer(-.07).buffer(.07) for a, b in WINS]; cut = unary_union(dh + wh)
     for a, b, k in MODS:
         a, b = max(a, -NB), min(b, NB)
-        for z0, z1, c in ((.17, .34, GRY), (.34, .96, WHT), (.96, 2.58, BLK), (2.58, 2.93, WHT)): pane(S, TB, bx(a, b, z0, z1).difference(cut), 0, c)
+        for z0, z1, c in ((.17, .34, GRY), (.34, .46, RED), (.46, .96, DGR), (.96, 2.58, BLK), (2.58, 2.78, DGR), (2.78, 2.93, RED)): pane(S, TB, bx(a, b, z0, z1).difference(cut), 0, c)
         pane(S, TI, bx(a, b, FLZ, 2.42).difference(cut), -.085, LIN)
-        for (y0, z0), (y1, z1) in zip(ROOF, ROOF[1:]): TB.poly([(a, sd * y0, z0), (b, sd * y0, z0), (b, sd * y1, z1), (a, sd * y1, z1)], [(0, 0)] * 4, WHT)
-        if k != 'bog': [pane(S, TB, Polygon(star(sx(x), .65, .20)).difference(Polygon(star(sx(x), .65, .11))), .003, RED) for x in np.arange(a + .3, b - .2, .46) if not any(abs(x - c) < w / 2 + .24 for c, w in DOORS)]
-        else: [pane(S, TB, Polygon(star(sx(x), .65, .20)).difference(Polygon(star(sx(x), .65, .11))), .003, RED) for x in np.arange(-1.61, 1.7, .46)]
-        pane(S, TB, bx(a, b, .36, .395).difference(cut), .003, RED); pane(S, TB, bx(a, b, .905, .94).difference(cut), .003, RED)
+        for (y0, z0), (y1, z1) in zip(ROOF, ROOF[1:]): TB.poly([(a, sd * y0, z0), (b, sd * y0, z0), (b, sd * y1, z1), (a, sd * y1, z1)], [(0, 0)] * 4, RED if z0 < 3.1 else DGR)
+        for x in np.arange(a + 1.15, b - .5, 1.15): pane(S, TB, bx(x - .006, x + .006, .47, .95).difference(cut), .002, GRY)      # panel joints
     for h, w in [(h, 1) for h in wh] + [(h, 0) for h in dh]: r_ = list(h.exterior.coords); reveal(S, TI, r_, 0, -.085, BLK if w else GRY)
     for h in wh: pane(S, TG, h, -.03, (.5, .5, .5))
     for c, w in DOORS: S.box(TI, sx(c) - w / 2 - .05, sx(c) + w / 2 + .05, DZ1 + .02, 2.56, -.20, -.086, LIN); S.box(TS, sx(c) - w / 2, sx(c) + w / 2, FLZ - .03, FLZ + .002, -.10, .035, (.3, .3, .3)); S.box(TW, sx(c) - w / 2 + .05, sx(c) + w / 2 - .05, DZ1 + .025, DZ1 + .035, -.206, -.20, (.25, .22, .15))
@@ -41,8 +39,8 @@ for x0, x1 in ((-9.35, -9.0), (-2.35, -2.0), (2.0, 2.35), (9.0, 9.35)):
         ga, gb = .80 + (ka - .935) * .8, .80 + (kb - .935) * .8; [TI.poly([(xa, s * ga, FLZ), (xb, s * gb, FLZ), (xb, s * gb, 2.34), (xa, s * ga, 2.34)], [(0, 0)] * 4, (.10, .10, .105)) for s in (-1, 1)]; TI.poly([(xa, -.9, 2.33), (xb, -.9, 2.33), (xb, .9, 2.33), (xa, .9, 2.33)], [(0, 0)] * 4, (.10, .10, .105))
     box(TS, ((x0 + x1) / 2, 0), x1 - x0 + .12, 1.5, FLZ - .01, FLZ + .008, 0, (.3, .3, .3))
 # the two rounded noses: one skin for paint and windscreen
-NZ = [.17, .36, .36, .70, 1.0, 1.0, 1.35, 1.8, 2.25, 2.66, 2.66, 2.85, 2.95, 3.06, 3.17, 3.25]; NF = [15.98, 16.10, 16.10, 16.20, 16.16, 16.16, 16.0, 15.68, 15.30, 14.90, 14.90, 14.72, 14.62, 14.45, 14.2, 13.9]; NW = [1.28, 1.315, 1.315, HW, HW, HW, HW, HW, HW, HW, HW, HW, 1.32, 1.27, 1.17, .95]
-TH = np.linspace(-90, 90, 41); e_ = 2 / 3.3
+NZ = [.17, .36, .36, .70, 1.0, 1.0, 1.35, 1.8, 2.25, 2.66, 2.66, 2.85, 2.95, 3.06, 3.17, 3.25]; NF = [15.98, 16.10, 16.10, 16.20, 16.19, 16.19, 16.12, 15.94, 15.70, 15.42, 15.42, 15.26, 15.12, 14.92, 14.6, 14.1]; NW = [1.28, 1.315, 1.315, HW, HW, HW, HW, HW, HW, HW, HW, HW, 1.32, 1.27, 1.17, .95]
+TH = np.linspace(-90, 90, 61); e_ = 2 / 3.3
 def nose(t, i): t = math.radians(t); return np.array([NB + (NF[i] - NB) * abs(math.cos(t)) ** e_, NW[i] * math.copysign(abs(math.sin(t)) ** e_, t), NZ[i]])
 def nz(t, z): i = next(i for i in range(len(NZ) - 1) if NZ[i] <= z <= NZ[i + 1] and NZ[i + 1] > NZ[i]); k = (z - NZ[i]) / (NZ[i + 1] - NZ[i]); return nose(t, i) * (1 - k) + nose(t, i + 1) * k
 def patch(B, t0, t1, z0, z1, off, c, sg, n=6):
@@ -52,7 +50,7 @@ for sg in (1, -1):
     for i in range(len(NZ) - 1):
         if NZ[i] == NZ[i + 1]: continue
         for a, b in zip(TH, TH[1:]):
-            m = (NZ[i] + NZ[i + 1]) / 2; q = [nose(a, i), nose(b, i), nose(b, i + 1), nose(a, i + 1)]; c = GRY if m < .36 else BLK if 1.0 < m < 2.66 and q[0][0] > NB + .0 else RED; q = [(sg * v[0], v[1], v[2]) for v in q]; TB.poly(q if sg > 0 else q[::-1], [(0, 0)] * 4, c)
+            m = (NZ[i] + NZ[i + 1]) / 2; q = [nose(a, i), nose(b, i), nose(b, i + 1), nose(a, i + 1)]; t_ = abs(a + b) / 2; c = GRY if m < .36 else BLK if 1.0 < m < 2.66 and t_ < 47 else BLK if 1.0 < m < 2.66 and t_ > 63 else DGR if .36 < m < 1.0 and (t_ < 47 or t_ > 63) else DGR if 2.66 < m < 2.95 and t_ < 40 else RED; q = [(sg * v[0], v[1], v[2]) for v in q]; TB.poly(q if sg > 0 else q[::-1], [(0, 0)] * 4, c)
     top_ = [nose(a, len(NZ) - 1) for a in TH]; TB.poly([(sg * v[0], v[1], v[2]) for v in (top_ if sg > 0 else top_[::-1])], [(0, 0)] * len(top_), RED)
     for s in (-1, 1):
         t0, t1 = sorted((s * 20, s * 52)); patch(TB, t0, t1, .60, .84, .004, BLK, sg); a0, a1 = sorted((s * 23, s * 36)); patch(TW, a0, a1, .65, .79, .010, (1.6, 1.55, 1.4), sg); a0, a1 = sorted((s * 39, s * 49)); patch(TW, a0, a1, .67, .77, .010, (.55, .02, .015), sg)
@@ -104,7 +102,7 @@ for a, b, k in MODS:      # ceiling joints and an air grille down the middle
 for n, b, m, sm in (('P_TramBody', TB, 'M_TramPaint', .6), ('P_TramInside', TI, 'M_VCSatin', .6), ('P_TramGlass', TG, 'M_ShopGlass', 0), ('P_TramSteel', TS, 'M_TramPaint', .7), ('P_TramLight', TL, 'M_TramLight', 0), ('P_TramGlow', TW, 'M_GlowVC', 0)): emit(n, b, m, sm, world=True)
 # one door leaf: origin at the foot of its middle, looking towards +y
 for nm, w in (('A', .65), ('B', .42)):
-    D, G_ = Buf(), Buf(); S = Side((w / 2, 0), (-w / 2, 0)); o_ = sbox(.004, .0, w - .004, DZ1 - FLZ); h_ = sbox(.085, .42, w - .085, DZ1 - FLZ - .12).buffer(-.05).buffer(.05); pane(S, D, o_.difference(h_), .0, RED); pane(S, D, o_.difference(h_), -.045, LIN); reveal(S, D, list(o_.exterior.coords)[::-1], 0, -.045, GRY); reveal(S, D, list(h_.exterior.coords), 0, -.045, BLK); pane(S, G_, h_, -.02, (.5, .5, .5)); S.box(D, w * .5 - .02, w * .5 + .02, .9, 1.02, 0, .006, (.35, .25, .02)) if 0 else None
+    D, G_ = Buf(), Buf(); S = Side((w / 2, 0), (-w / 2, 0)); o_ = sbox(.004, .0, w - .004, DZ1 - FLZ); h_ = sbox(.085, .42, w - .085, DZ1 - FLZ - .12).buffer(-.05).buffer(.05); pane(S, D, o_.difference(h_), .0, DGR); pane(S, D, o_.difference(h_), -.045, LIN); reveal(S, D, list(o_.exterior.coords)[::-1], 0, -.045, GRY); reveal(S, D, list(h_.exterior.coords), 0, -.045, BLK); pane(S, G_, h_, -.02, (.5, .5, .5)); S.box(D, w * .5 - .02, w * .5 + .02, .9, 1.02, 0, .006, (.35, .25, .02)) if 0 else None
     emit(f'P_TramDoor{nm}', D, 'M_TramPaint', world=True); emit(f'P_TramDoor{nm}Glass', G_, 'M_ShopGlass', world=True)
 TRAM_DOORS = []
 def tram(x, y, open_=0):      # open_ = side whose doors stand open (+1 = +y)
@@ -129,8 +127,8 @@ for xc in (-97., -143.):
     for x in (.1, 2.2, 4.2, 6.3): S.box(SV, x - .04, x + .04, PZ, 2.75, -.04, .04, ST_)
     for a, b in ((.14, 2.16), (2.24, 4.16), (4.24, 6.26)): S.quad(SG, a, b, PZ + .25, 2.45, 0, (.5, .5, .5)); S.box(SV, a, b, 2.45, 2.50, -.02, .02, ST_); S.box(SV, a, b, PZ + .21, PZ + .25, -.02, .02, ST_)
     box(SV, (xc, 14.05), 6.9, 2.0, 2.75, 2.87, 0, (.30, .016, .014)); box(SV, (xc, 14.05), 6.7, 1.8, 2.735, 2.75, 0, (.42, .41, .38))
-    N = Side((xc - 1.1, 13.3), (xc + 1.1, 13.3)); N.box(SV, .0, 2.2, 2.40, 2.70, -.03, .03, (.30, .016, .014)); [N.box(SV, x, x + .03, 2.70, 2.74, -.015, .015, ST_) for x in (.3, 1.87)]; write(SW, N, 'LMARCHE', 1.1, 2.55, .17, .002, (.60, .58, .53), 1); write(SW, Side(N.p(2.2, 0)[:2], N.p(0, 0)[:2]), 'LMARCHE', 1.1, 2.55, .17, .002, (.60, .58, .53), 1)
-    M4 = Side((xc + 7.5, 14.9), (xc + 6.9, 14.9)); M4.box(SV, .22, .38, PZ, 3.3, -.05, .05, ST_); M4.box(SV, -.25, .85, 2.75, 3.2, -.05, .05, (.30, .016, .014)); write(SW, M4, 'LMARCHE', .3, 2.97, .15, .022, (.60, .58, .53), 1, .95)
+    N = Side((xc - 1.1, 13.3), (xc + 1.1, 13.3)); N.box(SV, .0, 2.2, 2.40, 2.70, -.03, .03, (.30, .016, .014)); [N.box(SV, x, x + .03, 2.70, 2.74, -.015, .015, ST_) for x in (.3, 1.87)]; write(SW, N, 'LMARCHE', 1.1, 2.55, .17, .002, (.60, .58, .53), 1); N2 = Side(N.p(2.2, 0)[:2], N.p(0, 0)[:2]); N2.quad(SV, 0, 2.2, 2.40, 2.70, .03, (.30, .016, .014)); write(SW, N2, 'LMARCHE', 1.1, 2.55, .17, .002, (.60, .58, .53), 1)
+    M4 = Side((xc + 7.5, 14.9), (xc + 6.9, 14.9)); M4.box(SV, .22, .38, PZ, 3.3, -.05, .05, ST_); M4.box(SV, -.25, .85, 2.75, 3.2, -.05, .05, (.30, .016, .014)); write(SW, M4, 'LMARCHE', .3, 2.97, .15, .022, (.60, .58, .53), 1, .95); M5 = Side((xc + 6.9, 14.9), (xc + 7.5, 14.9)); M5.quad(SV, -.25, .85, 2.75, 3.2, .05, (.30, .016, .014)); M5.quad(SV, .22, .38, PZ, 3.3, .05, ST_); write(SW, M5, 'LMARCHE', .3, 2.97, .15, .022, (.60, .58, .53), 1, .95)
     S.box(SV, .8, 3.0, PZ + .42, PZ + .47, .12, .52, (.16, .075, .028)); [S.box(SV, x - .03, x + .03, PZ, PZ + .42, .2, .45, ST_) for x in (1.1, 2.7)]
     S.box(SV, 4.5, 5.9, 1.05, 2.15, .03, .07, (.03, .03, .032)); [S.box(SV, 4.7, 5.7, z, z + .018, .07, .074, (.45, .30, .05)) for z in (1.35, 1.6, 1.85)]
 B_ = np.array([-118., 14.5]); box(SV, B_, .75, .5, PZ, 1.95, 0, (.10, .105, .11)); box(SV, B_ - (0, .26), .6, .02, 1.25, 1.75, 0, (.02, .05, .09)); box(SV, B_, .8, .55, 1.95, 2.02, 0, (.30, .016, .014)); K4 = Side(B_ + (-.35, -.25), B_ + (.35, -.25)); K4.box(SV, .12, .58, 1.34, 1.66, .012, .03, (.20, .34, .40)); [K4.box(SV, .14 + .15 * i, .26 + .15 * i, 1.38, 1.46, .03, .036, (.36, .25, .03)) for i in range(3)]; K4.box(SV, .12, .32, .98, 1.10, 0, .02, (.36, .25, .03)); K4.box(SV, .14, .30, 1.035, 1.045, .02, .022, (.01, .01, .01)); K4.box(SV, .40, .60, .62, .80, 0, .02, (.01, .01, .01)); N = Side(B_ + (-.35, -.27), B_ + (.35, -.27)); write(SW, N, 'TICKETS W CARTE', .35, 1.84, .075, .0, (.55, .53, .48), 1, .6)

@@ -5,7 +5,7 @@ os.environ['R2_ONLY'] = 'none'; HERE_ = os.path.dirname(os.path.abspath(__file__
 exec(open(__file__).read())      # helpers only: import, material and instance functions
 PLACE = os.environ['PLACE']; P = json.load(open(HERE + '/places.json'))[PLACE]; KP = f'{ROOT}/kit/places/{PLACE}'; L = json.load(open(KP + '/layout.json')); STEPS = os.environ.get('PLACE_STEPS', 'tex,mat,mesh,level').split(','); DST = '/Game/Places/' + PLACE; TAG = PLACE
 if 'tex' in STEPS:
-    fs = [f for f in sorted(os.listdir(ROOT + '/textures')) if f.startswith(('asphalt_', 'concrete_pavement', 'painted_plaster', 'cirrus', 'yellow_plaster', 'white_plaster_02', 'square_concrete', 'denim', 'cotton_jersey', 'stretch_poplin', 'jogging', 'caban', 'crepe', 'palm_bark', 'mall_', 'leafy_grass', 'cine_', 'mkt_')) and not f.endswith('_rough.jpg') and not EAL.does_asset_exist('/Game/Textures/T_' + f[:-4])]
+    fs = [f for f in sorted(os.listdir(ROOT + '/textures')) if f.startswith(('asphalt_', 'concrete_pavement', 'painted_plaster', 'cirrus', 'yellow_plaster', 'white_plaster_02', 'square_concrete', 'denim', 'cotton_jersey', 'stretch_poplin', 'jogging', 'caban', 'crepe', 'palm_bark', 'mall_', 'leafy_grass', 'cine_', 'mkt_', 'home_')) and not f.endswith('_rough.jpg') and not EAL.does_asset_exist('/Game/Textures/T_' + f[:-4])]
     AT.import_asset_tasks([imp(f'{ROOT}/textures/{f}', '/Game/Textures', 'T_' + f[:-4]) for f in fs])
     for f in fs:
         t = ue.load_asset('/Game/Textures/T_' + f[:-4])
@@ -93,12 +93,13 @@ if 'cars' in STEPS:      # the five vehicles from blender/cars.py
     AT.import_asset_tasks([imp(f'{KC}/{n}.fbx', '/Game/Shared', n, fbx_()) for n in I]); SES = ue.get_editor_subsystem(ue.StaticMeshEditorSubsystem)
     for n in I: s = ue.load_asset('/Game/Shared/' + n); slots(s, lambda x: f'M_Body_{n[2:]}_0' if x.startswith('body') else x); ns = s.get_editor_property('nanite_settings'); ns.set_editor_property('enabled', True); SES.set_nanite_settings(s, ns, True); SES.remove_collisions(s); SES.add_simple_collisions(s, ue.ScriptCollisionShapeType.BOX); EAL.save_loaded_asset(s); log('CAR', n, [str(x.material_slot_name) for x in s.static_materials], s.get_bounding_box().max)
 MEN = json.load(open(HERE + '/men.json'))
-if PLACE in ('lkora_mall', 'cinegrama', 'marche_central', 'bab_marrakech', 'boulevard_mohammed_v'): exec(open(HERE + '/ue_mall.py').read())
+if PLACE in ('lkora_mall', 'cinegrama', 'marche_central', 'bab_marrakech', 'boulevard_mohammed_v', 'rue_guedj'): exec(open(HERE + '/ue_mall.py').read())
 else: CLEAR = set()
 if PLACE == 'cinegrama': exec(open(HERE + '/ue_cinema.py').read())
 if PLACE == 'marche_central': exec(open(HERE + '/ue_market.py').read())
 if PLACE == 'bab_marrakech': exec(open(HERE + '/ue_gate.py').read())
-if PLACE == 'boulevard_mohammed_v': exec(open(HERE + '/ue_avenue.py').read())
+if PLACE in ('boulevard_mohammed_v', 'rue_guedj'): exec(open(HERE + '/ue_avenue.py').read())
+if PLACE == 'rue_guedj': exec(open(HERE + '/ue_home.py').read())
 if 'mall' in STEPS: mall_materials()
 if 'mall' in STEPS or 'mallout' in STEPS: mall_outside_materials()
 if 'wear' in STEPS:      # everyday clothes from blender/streetwear.py
