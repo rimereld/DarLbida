@@ -1,5 +1,5 @@
 # The ground of the streets -> textures/street_*     python3 scripts/street_textures.py
-# street_pave2: pressed cement tiles of 33 cm with the octagon pattern of Casablanca's pavements (references/C4.jpg), 2.64 m; street_wear: what years do to a road, 16 m (R tar over cracks and joints, G smooth repairs, B stains)
+# street_pave3: pressed cement tiles of 33 cm with the octagon pattern of Casablanca's pavements (references/C4.jpg), 2.64 m; street_wear: what years do to a road, 16 m (R tar over cracks and joints, G smooth repairs, B stains)
 import numpy as np, os
 from PIL import Image
 from scipy.ndimage import gaussian_filter as gf, map_coordinates as mc
@@ -11,7 +11,7 @@ def nor(h, k): gx, gy = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * k, (np.roll(h, 
 # ---------------- pavement
 K = 8; wob = .00035; X, Y = x + wob * nz(30), y + wob * nz(30); i, j = np.floor(X * K).astype(int) % K, np.floor(Y * K).astype(int) % K; u, v = X * K % 1 - .5, Y * K % 1 - .5; px_ = K / N      # one pixel in tile units
 oct_ = lambda a, b: np.maximum(np.maximum(np.abs(a), np.abs(b)), (np.abs(a) + np.abs(b)) / 2 ** .5); line = lambda d, w: 1 - smooth(np.abs(d), w * .5, w * .5 + 1.5 * px_)
-ua, va = np.abs(u), np.abs(v); o = oct_(u, v); W = .020; g = line(o - .285, W)      # octagon, and the star arms that join it to the next tiles
+ua, va = np.abs(u), np.abs(v); o = oct_(u, v); W = .016; g = line(o - .285, W)      # octagon, and the star arms that join it to the next tiles
 c = oct_(ua - .5, va - .5); g = np.maximum(g, line(c - .175, W))
 for a, b in ((ua, va), (va, ua)): g = np.maximum(g, line(a - .118, W) * (b > .285) * (b < .5)); 
 joint = np.maximum(smooth(ua, .5 - .011, .5 - .006), smooth(va, .5 - .011, .5 - .006)); edge = np.maximum(ua, va); tone = r.normal(1, .08, (K, K))[j, i]; warm = r.normal(0, .030, (K, K))[j, i]; lev = r.normal(0, .5, (K, K)); tx, ty = r.normal(0, 1.5, (K, K))[j, i], r.normal(0, 1.5, (K, K))[j, i]
@@ -22,9 +22,9 @@ for _ in range(17):      # broken tiles
 crack = np.clip(gf(crack, 1.1, mode='wrap') * 3.2, 0, 1); sand = nz(.8) * .5 + nz(1.8) * .5; grit = (gf((r.random((N, N)) > .985).astype(float), .8, mode='wrap') * 3).clip(0, 1); gro = np.clip(np.maximum.reduce([g, joint, crack, chip * .8]), 0, 1); dirt = np.clip(gf(gro, 5, mode='wrap') * .9 + .25 * nz(50) + .12 * nz(12), 0, 1)
 gum = np.zeros((N, N))
 for _ in range(34): cx, cy, R = r.integers(N), r.integers(N), r.uniform(6, 15); d = np.hypot((np.arange(N) - cx + N // 2) % N - N // 2, 0)[None, :] ** 2 + ((np.arange(N) - cy + N // 2) % N - N // 2)[:, None] ** 2; gum = np.maximum(gum, 1 - smooth(np.sqrt(d) + 1.5 * nz(6)[0:1, :] * 0, R - 2, R))
-col = np.array((.300, .272, .232)) * (tone * (1 + .085 * sand + .03 * nz(25)))[..., None] * np.dstack([1 + warm, np.ones((N, N)), 1 - warm]); col *= (1 - .10 * grit)[..., None]; col = col * (1 - .42 * dirt[..., None]); col = col * (1 - gro[..., None] * .72) + np.array((.060, .050, .038)) * gro[..., None] * .72; col = col * (1 - .55 * gum[..., None]) + .035 * gum[..., None] * .55; LOST = np.zeros((K, K)); LOST[5, 6] = 1; lost = gf(LOST[j, i], .8, mode='wrap') * (1 - joint); fill = np.array((.215, .205, .190)) * (1 + .16 * sand + .09 * nz(18))[..., None]; fill[..., 2] *= .97; col = col * (1 - lost[..., None]) + fill * lost[..., None]      # lost tiles, filled with cement by hand
-png('pave2_diff', srgb(col))
-h = -1.6 * np.clip(g, 0, 1) - 2.6 * joint - 2. * crack - 2.2 * chip + .16 * sand + gf(lev[j, i] * 1.6, .8, mode='wrap') + (u * tx + v * ty) * 7 * (1 - joint) + .25 * gum; h = h * (1 - lost) + (-1.6 + .5 * nz(22) + .35 * sand) * lost; png('pave2_nor_dx', nor(gf(h, .7, mode='wrap'), 1.05)); png('pave2_arm', np.dstack((1 - .55 * gf(gro, 2, mode='wrap'), .80 + .08 * dirt - .20 * worn * (1 - gro) + .03 * sand - .15 * gum, np.zeros((N, N)))))
+col = np.array((.300, .272, .232)) * (tone * (1 + .085 * sand + .03 * nz(25)))[..., None] * np.dstack([1 + warm, np.ones((N, N)), 1 - warm]); col *= (1 - .10 * grit)[..., None]; col = col * (1 - .42 * dirt[..., None]); col = col * (1 - gro[..., None] * .56) + np.array((.060, .050, .038)) * gro[..., None] * .56; col = col * (1 - .55 * gum[..., None]) + .035 * gum[..., None] * .55; LOST = np.zeros((K, K)); LOST[5, 6] = 1; lost = gf(LOST[j, i], .8, mode='wrap') * (1 - joint); fill = np.array((.215, .205, .190)) * (1 + .16 * sand + .09 * nz(18))[..., None]; fill[..., 2] *= .97; col = col * (1 - lost[..., None]) + fill * lost[..., None]      # lost tiles, filled with cement by hand
+png('pave3_diff', srgb(col))
+h = -1.6 * np.clip(g, 0, 1) - 2.6 * joint - 2. * crack - 2.2 * chip + .16 * sand + gf(lev[j, i] * 1.6, .8, mode='wrap') + (u * tx + v * ty) * 7 * (1 - joint) + .25 * gum; h = h * (1 - lost) + (-1.6 + .5 * nz(22) + .35 * sand) * lost; png('pave3_nor_dx', nor(gf(h, .7, mode='wrap'), 1.05)); png('pave3_arm', np.dstack((1 - .55 * gf(gro, 2, mode='wrap'), .80 + .08 * dirt - .20 * worn * (1 - gro) + .03 * sand - .15 * gum, np.zeros((N, N)))))
 # ---------------- road wear, 16 m
 def walk(p, a, n, turn, step=1.):      # wandering line
     L = [p]

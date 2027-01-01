@@ -82,7 +82,7 @@ for q in rings(hole[3]):      # columns under the balcony edges
     for p in r:
         if not HALL.buffer(-2).contains(Point(*p)): continue
         if q.area > 900: [lathe(WH, p, [(.42, a), (.42, b)], 24) for a, b in ((0, Z[1] - .5), (Z[1], Z[2] - .5), (Z[2], TOP))]
-        elif q.contains(Point(*C_)): [lathe(OaC, p, [(.52, a), (.52, a + .12), (.46, a + .16), (.46, b)], 28, (.030, .014, .006)) for a, b in ((0, Z[1] - .5), (Z[1], Z[2] - .5), (Z[2], TOP))]
+        elif q.contains(Point(*C_)): [lathe(OaC, p, [(.52, a), (.52, a + .12), (.46, a + .16), (.46, b)], 28, (.36, .29, .21)) for a, b in ((0, Z[1] - .5), (Z[1], Z[2] - .5), (Z[2], TOP))]
         else:      # galleries: square columns in black glass with a lit dotted panel
             S4 = [Side(a, b) for a, b in zip(*(lambda s_: (s_, np.roll(s_, -1, 0)))(np.array([(-1, -1), (1, -1), (1, 1), (-1, 1)]) * .55 + p))]
             for S in S4:

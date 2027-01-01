@@ -72,6 +72,7 @@ def shoot(n, ob1, ob2):
     for i, (e, l, f) in enumerate(VIEWS): e, l = Vector(e), Vector(l); cam.location = e; cam.data.lens = f; cam.rotation_euler = (l - e).to_track_quat('-Z', 'Y').to_euler(); sc.render.filepath = f'{out_}/in_{n}_{i + 4 * (n == "truck")}.png'; bpy.ops.render.render(write_still=True)
 
 for n, K in CARS.items():
+    if os.environ.get('ONLY', n) != n: continue
     bpy.ops.wm.read_factory_settings(use_empty=True); meshes.clear(); bpy.ops.import_scene.fbx(filepath=f'{R}/X_{n}_fine.fbx'); o = [o for o in bpy.data.objects if o.type == 'MESH'][0]; me = o.data; me.calc_loop_triangles(); MW = np.array(o.matrix_world); mats = [m.name.split('.')[0] for m in me.materials]
     LT = np.array([t.loops for t in me.loop_triangles]); MI = np.array([t.material_index for t in me.loop_triangles]); vi = np.empty(len(me.loops), 'i'); me.loops.foreach_get('vertex_index', vi); co = np.array([v.co for v in me.vertices]) @ MW[:3, :3].T + MW[:3, 3]; uv = np.empty(len(me.loops) * 2, 'f'); me.uv_layers[0].data.foreach_get('uv', uv); uv = uv.reshape(-1, 2).astype(float); LN = unit(np.array([tuple(c.vector) for c in me.corner_normals]) @ np.linalg.inv(MW[:3, :3])); P, UV, N = co[vi[LT]], uv[LT], LN[LT]; body = np.array([mats[i].startswith('body') for i in MI]); pane_ = np.array([mats[i] == 'M_CarGlass' for i in MI])
     if n == 'taxi_a': P = P - np.array([.042, 0, 0])      # that scan sits off centre
@@ -109,6 +110,23 @@ for n, K in CARS.items():
     for _ in range(4): cf = np.polyfit(np.abs(X_[ok_]), Zm[ok_], 3); e_ = np.abs(np.polyval(cf, np.abs(X_)) - Zm); ok_ = ok_ & (e_ < max(.005, 2 * np.nanmedian(e_[ok_])))
     def grille(x, t): a = fx(x); b = np.stack([x, a[:, 1] + DG, np.polyval(cf, np.abs(x)) + .003], 1); a = a + [0, -.004, .002]; g_ = a + (b - a) * t[:, None]; g_[:, 2] += .010 * np.sin(np.pi * np.clip(t, 0, 1)) * 0 + .004 * (1 - t); return g_
     v_ = BD[..., :3].reshape(-1, 3); t_ = (v_[:, 1] - np.interp(v_[:, 0], X_, fx(X_)[:, 1])) / DG; zz_ = grille(np.clip(v_[:, 0], -WG, WG), np.clip(t_, 0, 1))[:, 2]; inn = (np.abs(v_[:, 0]) < WG + .01) & (t_ > -.35) & (t_ < .97) & (v_[:, 2] > zz_ - .03) & (v_[:, 2] < zz_ + .09); drop = inn.reshape(-1, 3).all(1); BD = BD[~drop]; print('  grille: cut', int(drop.sum()), 'faces, half width', round(float(WG), 2), 'bonnet', np.round(cf[-1], 3))
+    PIL = []      # the older taxi: torn scan between rear door window and quarter glass goes, a plain black pillar plate closes the gap
+    if n == 'taxi_a':
+        for sg in (1, -1):
+            a, b = sorted([w for w in WN if w.kind == 'side' and w.sg == sg], key=lambda w: w.mid[0])[:2]; zs = np.linspace(.872, 1.312, 23)
+            def side_y(w, far):      # edge of the pane at each height
+                out_ = []
+                for z in np.clip(zs, w.p[:, 1].min() + .03, w.p[:, 1].max() - .03): A, B = w.p, np.roll(w.p, -1, 0); k = (A[:, 1] > z) != (B[:, 1] > z); y = A[k, 0] + (z - A[k, 1]) / (B[k, 1] - A[k, 1]) * (B[k, 0] - A[k, 0]); out_.append(y.max() if far else y.min())
+                return np.array(out_)
+            y0, y1 = side_y(a, True), side_y(b, False); v = BD[..., :3].reshape(-1, 3); inz = (v[:, 0] * sg > .4) & (v[:, 1] > np.interp(v[:, 2], zs, y0) - .012) & (v[:, 1] < np.interp(v[:, 2], zs, y1) + .012) & (v[:, 2] > .878) & (v[:, 2] < 1.308) & (np.abs(depth_gap(b, v)) < .07); k = inz.reshape(-1, 3).any(1); BD = BD[~k]; print('  pillar: cut', int(k.sum())); PIL.append((b, b.at(np.stack([y0 - .012, zs], 1), .0022), b.at(np.stack([y1 + .012, zs], 1), .0022)))
+    def tuck(q):      # lining that would stick out through the side is pushed back behind it; across an opening it is left out
+        for w in WN:
+            if w.kind == 'side' and (q[:, 0] * w.sg > .3).all() and (np.abs(w.uv(q) - w.mid) < np.ptp(w.p, axis=0) / 2 + .07).all(1).any():
+                g = depth_gap(w, q) + .012
+                if (g > .002).any():
+                    if (w.sd(q) > .004).any(): return None, True
+                    q = q.copy(); q[:, 0] -= np.maximum(g, 0) * w.sg; return q, True
+        return q, False
     for w in WN: gls.append(w.sheet())
     GL = np.concatenate(gls); pane_ &= False if n != 'taxi_a' else True
     gc = GL[..., :3].mean(1); print('CAR', n, 'body', len(BD), 'glass', len(GL), 'windows', len(WN)); allT = BVHTree.FromPolygons([tuple(p) for p in np.concatenate([BD[..., :3], GL[..., :3]]).reshape(-1, 3)], [(3 * i, 3 * i + 1, 3 * i + 2) for i in range(len(BD) + len(GL))])
@@ -120,7 +138,12 @@ for n, K in CARS.items():
     # lining: the bodywork again, seen from inside and a little further in
     C = BD[..., :3].mean(1); NM = unit(BD[..., 5:].mean(1)); gn = np.cross(BD[:, 1, :3] - BD[:, 0, :3], BD[:, 2, :3] - BD[:, 0, :3]); inb = (C[:, 1] < yW + .12) & (C[:, 1] > YB) & (C[:, 2] > .2); wst = np.array([waist(y) for y in C[:, 1]])
     for t, nm, c, w in zip(BD[inb], NM[inb], C[inb], wst[inb]):
-        q = t[:, :3] - unit(t[:, 5:]) * .020; q = q[::-1]; lo = c[2] < w - .012; k = CARPET if nm[2] < -.4 or c[2] < .36 else hard if lo else LINING; ax = int(np.argmax(np.abs(nm))); i, j = [a for a in range(3) if a != ax]; (CL if not lo or k is CARPET else PL).poly(q, [(p[i], p[j]) for p in q], k)
+        q = t[:, :3] - unit(t[:, 5:]) * .020; q = q[::-1]
+        q, tk = tuck(q) if n == 'taxi_a' else (q, False)
+        if q is None: continue
+        lo = tk or c[2] < w - .012; k = CARPET if nm[2] < -.4 or c[2] < .36 else hard if lo else LINING; ax = int(np.argmax(np.abs(nm))); i, j = [a for a in range(3) if a != ax]; (CL if not lo or k is CARPET else PL).poly(q, [(p[i], p[j]) for p in q], k)
+    for w, a, b in PIL:
+        for i in range(len(a) - 1): q = [a[i], b[i], b[i + 1], a[i + 1]]; q = q if w.sg > 0 else q[::-1]; RB.poly(q, [(p[1], p[2]) for p in q], (.012, .012, .012)); RB.poly(q[::-1], [(p[1], p[2]) for p in q], (.012, .012, .012))
     for w in WN:      # a rubber seal round every window, and the edge of the steel behind it
         ring = lambda o, h: w.at(w.p - w.o * o, h); BLK = (.012, .012, .012); R_ = [ring(o, h) for o, h in ((-.014, -.005), (-.013, .0030), (-.005, .0048), (.007, .0042), (.014, .0020), (.015, -.006))]; u = w.len; m = len(w.p)
         for a, b in zip(R_, R_[1:]):

@@ -8,7 +8,7 @@ k2 = lambda m, a, b: m.e('Constant2Vector', r=a, g=b)
 exec(open(HERE + '/ue_worn.py').read())      # painted(): plaster, metal, fronts, shutters
 def mall_materials():
     m = Mat('M_OasisFloor'); u = m.uv(m.c(1 / 4.)); mac = m.tex('Macro', 'rough_plasterbrick_05_disp', m.uv(m.c(1 / 7.))); m.out(m.mul(m.tex('Color', 'mall_oasis_diff', u), m.lerp(.72, 1.05, (mac, 'R'))), 'BASE_COLOR'); m.out(m.tex('Normal', 'mall_oasis_nor_dx', u), 'NORMAL'); m.out(m.lerp(.24, .46, (mac, 'R')), 'ROUGHNESS'); m.done()
-    m = Mat('M_GreenMarble', two=True); m.out(m.tex('Color', 'mall_greenmarble_diff', m.mul(m.e('TextureCoordinate'), m.c(1 / 3.))), 'BASE_COLOR'); m.out(m.c(.12), 'ROUGHNESS'); m.out(m.c(.55), 'SPECULAR'); m.done()
+    m = Mat('M_GreenMarble', two=True); m.out(m.mul(m.tex('Color', 'mall_green2_diff', m.mul(m.e('TextureCoordinate'), m.c(1 / 3.))), m.c(1.3)), 'BASE_COLOR'); m.out(m.c(.12), 'ROUGHNESS'); m.out(m.c(.55), 'SPECULAR'); m.done()
     m = Mat('M_MallFloor'); u = m.uv(m.c(1 / 4.8)); D, N, A_ = m.tex('Color', 'mall_marble_diff', u), m.tex('Normal', 'mall_marble_nor_dx', u), m.tex('ARM', 'mall_marble_arm', u); mac = m.tex('Macro', 'rough_plasterbrick_05_disp', m.uv(m.c(1 / 11.)))
     m.out(m.mul(m.mul(D, m.vp('Tint', (1.18, 1.17, 1.15))), m.lerp(.93, 1.04, (mac, 'R'))), 'BASE_COLOR'); m.out(m.nstr(N, m.c(.6)), 'NORMAL'); m.out(m.add(m.mul((A_, 'G'), m.sp('Rough', .6)), m.mul((mac, 'R'), m.sp('Scuff', .03))), 'ROUGHNESS'); m.out(m.c(.5), 'SPECULAR'); m.done()
     m = Mat('M_DarkStone', two=True); m.out(m.tex('Color', 'mall_dark_diff', m.uv(m.c(.5))), 'BASE_COLOR'); m.out(m.c(.14), 'ROUGHNESS'); m.done()
