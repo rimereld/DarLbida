@@ -58,14 +58,14 @@ def dish(S, x, z, d, r=.45, a=.5, col=(.42, .41, .38)):
     tube(MET, [f(1, -1.57), o + ax * r * 1.1], .01, 5); tube(MET, [o, S.p(x, z - .2, 0)], .02, 6)
 def lanterns(S, s, z, d=0.):      # iron bracket with three brass-topped lamps, as on the boulevard
     IR, BR = (.016, .015, .014), (.20, .13, .04); S.box(SH, s - .07, s + .07, z - .55, z + .25, d, d + .06, IR); tube(SH, [S.p(s, z - .45, d + .05), S.p(s, z - .15, d + .55), S.p(s, z, d + 1.15)], .022, 7, IR); tube(SH, [S.p(s, z + .1, d + .05), S.p(s, z + .06, d + .7), S.p(s, z, d + 1.15)], .022, 7, IR)
-    for c, r_ in (((.28, -.1), .11), ((.62, -.04), .08)): tube(SH, [S.p(s, z + c[1] + r_ * math.sin(a), d + c[0] + r_ * math.cos(a)) for a in np.linspace(0, 5.6, 12)], .011, 5, IR)
+    for c, r_ in (((.19, -.06), .13), ((.43, -.04), .11)): tube(SH, [S.p(s, z + c[1] + r_ * math.sin(a), d + c[0] + r_ * math.cos(a)) for a in np.linspace(0, 5.6, 12)], .011, 5, IR)
     for e, o, dz in ((0, 1.15, .22), (-.34, .78, .0), (.34, .78, .0)):
         q = S.p(s + e, 0, d + o)[:2]; e and tube(SH, [S.p(s, z, d + .75), S.p(s + e, z - .02, d + o), S.p(s + e, z + .06 + dz, d + o)], .016, 6, IR); z_ = z + .06 + dz
         lathe(SH, q, [(0, z_ - .04), (.07, z_), (.05, z_ + .03)], 8, IR); lathe(LB, q, [(.085, z_ + .03), (.165, z_ + .42)], 8); [tube(SH, [(q[0] + .087 * math.cos(a), q[1] + .087 * math.sin(a), z_ + .03), (q[0] + .168 * math.cos(a), q[1] + .168 * math.sin(a), z_ + .42)], .009, 4, IR) for a in np.arange(8) * math.pi / 4]; lathe(SH, q, [(.19, z_ + .41), (.20, z_ + .44), (.14, z_ + .54), (.06, z_ + .60), (.05, z_ + .66), (.09, z_ + .70), (.02, z_ + .76), (0, z_ + .80)], 8, BR)
 # ------------------------------------------------ what the arcades of all blocks share
 DEP = 4.3
 def arcade(x1, x0, cols, zl, B, kind, cafe=()):      # x1 west end, x0 east end (x1 > x0); cols = s of the pillars
-    S = Side((x1, 0), (x0, 0)); I = Side((x1, -DEP), (x0, -DEP)); c = wc(); FLR.poly([S.p(0, .145, 0), S.p(S.l, .145, 0), S.p(S.l, .145, -DEP), S.p(0, .145, -DEP)][::1], [(0, 0), (S.l, 0), (S.l, DEP), (0, DEP)]); B.poly([S.p(0, 5.0, 0), S.p(0, 5.0, -DEP), S.p(S.l, 5.0, -DEP), S.p(S.l, 5.0, 0)], [(0, 0), (0, DEP), (S.l, DEP), (S.l, 0)], (1, 0, .6))
+    S = Side((x1, 0), (x0, 0)); I = Side((x1, -DEP), (x0, -DEP)); c = wc(); FLR.poly([S.p(0, .145, .05), S.p(S.l, .145, .05), S.p(S.l, .145, -DEP), S.p(0, .145, -DEP)][::1], [(0, 0), (S.l, 0), (S.l, DEP), (0, DEP)]); B.poly([S.p(0, 5.0, 0), S.p(0, 5.0, -DEP), S.p(S.l, 5.0, -DEP), S.p(S.l, 5.0, 0)], [(0, 0), (0, DEP), (S.l, DEP), (S.l, 0)], (1, 0, .6))
     S.box(B, 0, S.l, zl, 5.2, -.55, 0, c); T = Side(S.p(S.l, 0, -.55)[:2], S.p(0, 0, -.55)[:2]); T.quad(B, 0, S.l, zl, 5.05, 0, c)
     for s in cols:
         hw = .36 if kind == 'stone' else .24; q = S.p(s, 0, -.30 if kind == 'stone' else -.27)[:2]; a = math.atan2(S.t[1], S.t[0]); w = 2 * hw; box(B, q, w, w * .8 + .03, .14, zl + .02, a, (1, 0, float(g.uniform(.75, 1))))
@@ -76,7 +76,7 @@ def arcade(x1, x0, cols, zl, B, kind, cafe=()):      # x1 west end, x0 east end 
     for i, (a, b) in enumerate(zip(ed, ed[1:])):
         mshop(I, a, b, 3.2, 3.15, name=i not in cafe, kind='open' if i in cafe else None); x = (a + b) / 2; q = S.p(x, 0, -2.1)[:2]
         if i % 2 == 0: tube(SH, [(*q, 5.0), (*q, 4.45)], .008, 5, (.02, .02, .02)); lathe(SH, q, [(.02, 4.48), (.13, 4.40), (.15, 4.36)], 8, (.02, .02, .02)); lathe(LB, q, [(.14, 4.36), (.09, 4.05), (0, 4.03)], 8)
-        if i % 4 == 1: lamp(x1 - x, -2.1, 3.9, 130, 7, (1, .80, .58))
+        if i % 3 == 1: lamp(x1 - x, -2.3, 3.9, 4200, 9, (1, .88, .74))
     return S
 def shell(x1, x0, z1, B, yb=-16.8, z0=0.):      # back and end walls with plain windows, flat roof
     c = wc()
@@ -95,9 +95,9 @@ def stone_block(x1, x0, off):      # off = s of one pillar
     S.box(DK, 0, L, 5.25, 5.42, 0, .30, (1, 0, .4)); S.box(DK, 0, L, 5.42, 5.72, 0, .58, (1, 0, .5)); S.box(DK, 0, L, 5.72, 5.92, 0, .72, (1, 0, .35)); ho, ar = [], []
     for i, m in enumerate(cols):
         S.box(DK, m - 1.55, m + 1.55, 5.60, 5.95, 0, .92, (1, 0, .45)); S.box(DK, m - 1.40, m + 1.40, 5.46, 5.60, 0, .74, (1, 0, .4)); octo = (n - 1 - i) % 4 == 3
-        if octo: h = [(m - 1.45, 6.75), (m - 1.45, 8.75), (m - .75, 9.55), (m + .75, 9.55), (m + 1.45, 8.75), (m + 1.45, 6.75), (m + .9, 6.1), (m - .9, 6.1)]; ho.append(h); window(S, m - 1.3, m + 1.3, 6.3, 9.3, .62, rr, .9, 3); band(S, ST, h, .16, 0, .07, c) if 0 else None; continue
+        if octo: h = [(m - 1.45, 6.75), (m - 1.45, 8.75), (m - .75, 9.55), (m + .75, 9.55), (m + 1.45, 8.75), (m + 1.45, 6.75), (m + .9, 6.1), (m - .9, 6.1)]; ho.append(h); window(S, m - 1.47, m + 1.47, 6.08, 9.57, .62, rr, .9, 3); band(S, ST, h, .16, 0, .07, c) if 0 else None; continue
         h = arched(m, 1.27, 5.95, 8.3); ho.append(h); ar.append(m)
-    plane(S, ST, 0, L, 5.9, Z2, 0, ho, .60, c)
+    plane(S, ST, 0, L, 5.9, Z2, 0, ho, .60, c); S.quad(DK, .02, L - .02, 5.0, Z2 + .1, -.98, (1, 0, .1)); S.box(ST, 0, L, 5.15, 5.95, -.5, .02, c)
     for m in ar:      # dark recess, round white frame, roller shutter, small iron rail
         pane(S, DK, Polygon(arched(m, 1.27, 5.95, 8.3)).difference(Polygon(arched(m, .98, 5.95, 8.18))), -.60, (1, 0, .1)); fr = Polygon(arched(m, .98, 5.95, 8.18)).difference(Polygon(arched(m, .86, 5.95, 8.18))); pane(S, WH, fr, -.52, (1, 0, .9)); reveal(S, WH, arched(m, .86, 5.95, 8.18), -.52, -.72, (1, 0, .7)); op = Polygon(arched(m, .87, 5.95, 8.18)); hs = float(g.choice((6.6, 6.0, 7.4, 6.0))); k = (.30, .24, .15) if g.random() < .7 else (.38, .36, .32)
         pane(S, FB['Glass'], op, -.70, (1, 0, .4)); [pane(S, SH, op.intersection(sbox(m - 1, z, m + 1, z + .068)), -.62 - .012 * (q % 2), tuple(v * (1 - .32 * (q % 2)) for v in k)) for q, z in enumerate(np.arange(hs, 9.1, .068))]
@@ -174,6 +174,7 @@ def white_two(x1, x0, seed=0):
     [lanterns(S, s, 4.75, .0) for s in cols[2::4]]; shell(x1, x0, ZT - .3, WH); return S
 SB, SBC = stone_block(36.2, 0., 36.2 - 1.8); white_one(0., -18.6, 0); white_two(-18.6, -51.8, 0); white_one(-66.7, -88., 1); white_two(-88., -131.2, 1); white_one(-131.2, -164.6, 2)
 exec(open(f'{ROOT}/blender/avenue_street.py').read())
-for n_, b, m_, s_ in (('Stone', ST, 'M_AvStone', 0), ('White', WH, 'M_AvWhite', 0), ('DarkStone', DK, 'M_AvDark', 0), ('Panel', PN, 'M_AvPanel', 0), ('Peel', PEEL, 'M_MktPeel', 0), ('PeelEdge', W, 'M_AvStone', 0), ('Metal', MET, 'M_FencePaint', .8), ('LampGlass', LB, 'M_LampLens', 0), ('Shops', SH, 'M_VCMatte', 0), ('ShopLight', LIT, 'M_CineGlow', 0), ('Floor', FLR, 'M_CineConcrete', 0), ('Cables', DARK, 'M_Cable', 0), ('Cloth', CLO, 'M_MktCloth', .8), ('SignText', SIGN, 'M_VCMatte', 0)): emit(n_, b, m_, s_)
+exec(open(f'{ROOT}/blender/tram.py').read())
+for n_, b, m_, s_ in (('Stone', ST, 'M_AvStone', 0), ('White', WH, 'M_AvWhite', 0), ('DarkStone', DK, 'M_AvDark', 0), ('Panel', PN, 'M_AvPanel', 0), ('Peel', PEEL, 'M_AvPeel', 0), ('PeelEdge', W, 'M_AvStone', 0), ('Metal', MET, 'M_FencePaint', .8), ('LampGlass', LB, 'M_LampLens', 0), ('Shops', SH, 'M_VCMatte', 0), ('ShopLight', LIT, 'M_CineGlow', 0), ('Floor', FLR, 'M_CineConcrete', 0), ('Cables', DARK, 'M_Cable', 0), ('Cloth', CLO, 'M_MktCloth', .8), ('SignText', SIGN, 'M_VCMatte', 0)): emit(n_, b, m_, s_)
 pieces('Av', ['Stone', 'White', 'DarkStone', 'Panel', 'Peel', 'PeelEdge', 'Metal', 'LampGlass', 'Shops', 'ShopLight', 'Floor', 'Cables', 'Cloth'], 20., False); pieces('Town', TOWN, 40., False); pieces('Ext', EXT, 60., False)
 finish()

@@ -1,26 +1,333 @@
 {
  "note": "Invented shop names for signs, in Darija and French. mimi checks these. [text on the sign, meaning, kind of shop]",
- "mall": ["LKORA MALL", "لكورة مول"],
- "shops": [
-  ["ZWINA", "pretty (f.)", "beauty"], ["زوينة", "pretty (f.)", "beauty"], ["SEBBAT", "shoes", "shoes"], ["صباط", "shoes", "shoes"], ["HWAYEJ", "clothes", "clothes"], ["حوايج", "clothes", "clothes"],
-  ["BNIN", "tasty", "food"], ["بنين", "tasty", "food"], ["QAHWA W ATAY", "coffee and tea", "food"], ["قهوة و أتاي", "coffee and tea", "food"], ["KTABI", "my book", "books"], ["DAR W KOZINA", "home and kitchen", "home"],
-  ["L3ABI", "my toys", "toys"], ["RIHA ZWINA", "nice smell", "beauty"], ["CASA CHIC", "Casa chic", "clothes"], ["KSWA", "outfit", "clothes"], ["LMRAYA", "the mirror", "beauty"], ["TILIFOUN", "telephone", "tech"],
-  ["NDADER", "glasses", "tech"], ["LMAGANA", "the watch", "tech"], ["DHEB", "gold", "jewels"], ["LA BOUTIQUE DYALI", "my shop", "clothes"], ["SPORT W SAFI", "sport, that's it", "shoes"], ["HLIWAT", "sweets", "food"], ["BIT NNA3S", "bedroom", "home"], ["LE PETIT DERB", "the little neighbourhood", "home"]
+ "mall": [
+  "LKORA MALL",
+  "لكورة مول"
  ],
- "cinema": [["CINEGRAMA", "the cinema's name"], ["LWRAQ D'SINIMA", "cinema tickets"], ["POPCORN", "popcorn"], ["MCHROUB", "drinks"], ["L3ACHA", "dinner"], ["HLIWAT", "sweets"], ["QAHWA", "coffee"]], 
- "films": [["LILA F CASA", "a night in Casa"], ["L'B7AR", "the sea"], ["CHKOUN KLA LCOUSCOUS ?", "who ate the couscous?"], ["EL HANK", "El Hank, the lighthouse district"], ["CORNICHE 200 F SSA3A", "corniche at 200 an hour"], ["7OBB F TRAMWAY", "love on the tramway"], ["DERB LMERRIKH", "Mars street"], ["DAR JEDDI", "my grandfather's house"]],
+ "shops": [
+  [
+   "ZWINA",
+   "pretty (f.)",
+   "beauty"
+  ],
+  [
+   "زوينة",
+   "pretty (f.)",
+   "beauty"
+  ],
+  [
+   "SEBBAT",
+   "shoes",
+   "shoes"
+  ],
+  [
+   "صباط",
+   "shoes",
+   "shoes"
+  ],
+  [
+   "HWAYEJ",
+   "clothes",
+   "clothes"
+  ],
+  [
+   "حوايج",
+   "clothes",
+   "clothes"
+  ],
+  [
+   "BNIN",
+   "tasty",
+   "food"
+  ],
+  [
+   "بنين",
+   "tasty",
+   "food"
+  ],
+  [
+   "QAHWA W ATAY",
+   "coffee and tea",
+   "food"
+  ],
+  [
+   "قهوة و أتاي",
+   "coffee and tea",
+   "food"
+  ],
+  [
+   "KTABI",
+   "my book",
+   "books"
+  ],
+  [
+   "DAR W KOZINA",
+   "home and kitchen",
+   "home"
+  ],
+  [
+   "L3ABI",
+   "my toys",
+   "toys"
+  ],
+  [
+   "RIHA ZWINA",
+   "nice smell",
+   "beauty"
+  ],
+  [
+   "CASA CHIC",
+   "Casa chic",
+   "clothes"
+  ],
+  [
+   "KSWA",
+   "outfit",
+   "clothes"
+  ],
+  [
+   "LMRAYA",
+   "the mirror",
+   "beauty"
+  ],
+  [
+   "TILIFOUN",
+   "telephone",
+   "tech"
+  ],
+  [
+   "NDADER",
+   "glasses",
+   "tech"
+  ],
+  [
+   "LMAGANA",
+   "the watch",
+   "tech"
+  ],
+  [
+   "DHEB",
+   "gold",
+   "jewels"
+  ],
+  [
+   "LA BOUTIQUE DYALI",
+   "my shop",
+   "clothes"
+  ],
+  [
+   "SPORT W SAFI",
+   "sport, that's it",
+   "shoes"
+  ],
+  [
+   "HLIWAT",
+   "sweets",
+   "food"
+  ],
+  [
+   "BIT NNA3S",
+   "bedroom",
+   "home"
+  ],
+  [
+   "LE PETIT DERB",
+   "the little neighbourhood",
+   "home"
+  ]
+ ],
+ "cinema": [
+  [
+   "CINEGRAMA",
+   "the cinema's name"
+  ],
+  [
+   "LWRAQ D'SINIMA",
+   "cinema tickets"
+  ],
+  [
+   "POPCORN",
+   "popcorn"
+  ],
+  [
+   "MCHROUB",
+   "drinks"
+  ],
+  [
+   "L3ACHA",
+   "dinner"
+  ],
+  [
+   "HLIWAT",
+   "sweets"
+  ],
+  [
+   "QAHWA",
+   "coffee"
+  ]
+ ],
+ "films": [
+  [
+   "LILA F CASA",
+   "a night in Casa"
+  ],
+  [
+   "L'B7AR",
+   "the sea"
+  ],
+  [
+   "CHKOUN KLA LCOUSCOUS ?",
+   "who ate the couscous?"
+  ],
+  [
+   "EL HANK",
+   "El Hank, the lighthouse district"
+  ],
+  [
+   "CORNICHE 200 F SSA3A",
+   "corniche at 200 an hour"
+  ],
+  [
+   "7OBB F TRAMWAY",
+   "love on the tramway"
+  ],
+  [
+   "DERB LMERRIKH",
+   "Mars street"
+  ],
+  [
+   "DAR JEDDI",
+   "my grandfather's house"
+  ]
+ ],
  "market": [
-  ["KHODRA W LKHIR", "vegetables and plenty"],
-  ["L7OUT D LBARH", "yesterday's fish (a joke)"],
-  ["FROMAGE W ZITOUN", "cheese and olives"],
-  ["LWARD D CASA", "flowers of Casa"],
-  ["QAHWA MARCHE", "market coffee"],
-  ["L3TTAR", "spice seller"],
-  ["DAR LMESWAK", "house of the meswak"],
-  ["LFAKIA", "fruit"],
-  ["CHEZ BA HMAD", "at Ba Hmad's"],
-  ["LKHOBZ SKHOUN", "hot bread"],
-  ["L7EM TRI", "fresh meat"],
-  ["BATATA W MATICHA", "potatoes and tomatoes"]
+  [
+   "KHODRA W LKHIR",
+   "vegetables and plenty"
+  ],
+  [
+   "L7OUT D LBARH",
+   "yesterday's fish (a joke)"
+  ],
+  [
+   "FROMAGE W ZITOUN",
+   "cheese and olives"
+  ],
+  [
+   "LWARD D CASA",
+   "flowers of Casa"
+  ],
+  [
+   "QAHWA MARCHE",
+   "market coffee"
+  ],
+  [
+   "L3TTAR",
+   "spice seller"
+  ],
+  [
+   "DAR LMESWAK",
+   "house of the meswak"
+  ],
+  [
+   "LFAKIA",
+   "fruit"
+  ],
+  [
+   "CHEZ BA HMAD",
+   "at Ba Hmad's"
+  ],
+  [
+   "LKHOBZ SKHOUN",
+   "hot bread"
+  ],
+  [
+   "L7EM TRI",
+   "fresh meat"
+  ],
+  [
+   "BATATA W MATICHA",
+   "potatoes and tomatoes"
+  ]
+ ],
+ "boulevard": [
+  [
+   "PHARMACIE LKHIR",
+   "pharmacy of good"
+  ],
+  [
+   "LIBRAIRIE D CASA",
+   "bookshop of Casa"
+  ],
+  [
+   "PATISSERIE LHLIWA",
+   "sweet pastry shop"
+  ],
+  [
+   "HANOUT SI DRISS",
+   "Si Driss's corner shop"
+  ],
+  [
+   "SALON LHLAQA",
+   "barber (the haircut / the circle)"
+  ],
+  [
+   "TABAC W JRAYED",
+   "tobacco and newspapers"
+  ],
+  [
+   "LKHIYYAT D LBOULEVARD",
+   "tailor of the boulevard"
+  ],
+  [
+   "OPTIQUE CHOUF MZYAN",
+   "see well, optician"
+  ],
+  [
+   "SBABET W SSAK",
+   "shoes and bags"
+  ],
+  [
+   "TELEPHONE W CHARGEUR",
+   "phones and chargers"
+  ],
+  [
+   "ATAY W LOUZ",
+   "tea and almonds"
+  ],
+  [
+   "PHOTO ZWINA",
+   "nice photo"
+  ],
+  [
+   "QAHWA D LCORNICHE",
+   "cafe of the corniche"
+  ],
+  [
+   "QAHWA W ATAY",
+   "coffee and tea"
+  ],
+  [
+   "FTOUR W GHDA",
+   "breakfast and lunch"
+  ],
+  [
+   "LYOUMA",
+   "today (cafe board)"
+  ]
+ ],
+ "tram": [
+  [
+   "LCORNICHE",
+   "where the tram is going"
+  ],
+  [
+   "LMARCHE",
+   "name of the stop"
+  ],
+  [
+   "TICKETS W CARTE",
+   "tickets and card"
+  ]
  ]
 }

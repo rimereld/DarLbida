@@ -57,6 +57,15 @@ The stone gate of the old medina with its carved arch, the rampart, and the stre
 |---|---|
 | ![Spices and fruit under parasols](unreal/renders/readme/bab_marrakech_market.jpg) | ![The gate seen from inside](unreal/renders/readme/bab_marrakech_inside.jpg) |
 
+### Boulevard Mohammed V
+The arcades next to the market: the old stone block with its café, the white carved fronts and their balconies, twelve invented shops and the rails of the tram. It runs at 50 to 65 frames per second on the same Mac.
+
+![The boulevard with its white balconies](unreal/renders/readme/boulevard_mohammed_v_street.jpg)
+
+| The café | Under the arcades |
+|---|---|
+| ![Café tables between the pillars](unreal/renders/readme/boulevard_mohammed_v_cafe.jpg) | ![People walking past the shops](unreal/renders/readme/boulevard_mohammed_v_arcade.jpg) |
+
 ### The medina alley
 The first test of the look: old walls, zellige and the first people.
 
@@ -73,13 +82,14 @@ The first test of the look: old walls, zellige and the first people.
 - [x] CINEGRAMA
 - [x] Marché Central
 - [x] Bab Marrakech and the edge of the old medina
-- [ ] The arcades of Boulevard Mohammed V
+- [x] The arcades of Boulevard Mohammed V
+- [ ] The tram you can ride, with its stops
 - [ ] Rue Felix et Max Guedj, with Simo's flat and the garage
 - [ ] Hassan II Mosque and its esplanade
 - [ ] The seven main characters
 
 **Stage 2: a living city**
-- [ ] Walk, run and drive
+- [ ] Walk, run, drive and ride the tram
 - [ ] Traffic, trams and people who move and react
 - [ ] Day, night, rain and city sound
 

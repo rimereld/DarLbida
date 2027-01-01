@@ -44,13 +44,19 @@ for a, b in zip(c2, c2[1:] + [SB.l - .4]):
     if b - a < 2: continue
     S.box(SH, a + .36, b - .36, 2.45, 3.05, -.62, -.48, AMB); S.box(SH, a + .36, b - .36, 3.05, 4.25, -.60, -.52, (.012, .012, .012)); [S.box(MET, x, x + .02, 3.1, 4.2, -.52, -.50) for x in np.arange(a + .45, b - .4, .13)]
 sign('QAHWA D LCORNICHE', (c2[1] + c2[2]) / 2, 2.75, .20, 2.5); sign('QAHWA W ATAY', (c2[2] + c2[3]) / 2, 2.75, .20, 2.2); sign('FTOUR W GHDA', (c2[0] + c2[1]) / 2, 2.75, .20, 2.2)
-CANE, WEAVE = (.27, .135, .045), (.44, .30, .125)
-def rattan(B):      # bistro chair facing +y
-    for sx in (-1, 1): tube(B, [(.19 * sx, .19, 0), (.20 * sx, .18, .44)], .013, 7, CANE)
-    A_ = np.linspace(math.pi * 1.06, -math.pi * .06, 15); hoop = [(.235 * math.cos(a), -.19 - .05 * math.sin(a), .46 + .46 * max(0, math.sin(a)) ** .75) for a in A_]; tube(B, [(-.20, -.24, 0)] + hoop + [(.20, -.24, 0)], .014, 7, CANE); tube(B, [(.23 * math.cos(a), .0 + .22 * math.sin(a), .445) for a in np.linspace(0, 6.283, 21)], .017, 7, CANE); tube(B, [(.19 * math.cos(a), .0 + .19 * math.sin(a), .20) for a in np.linspace(0, 6.283, 17)], .008, 5, CANE)
-    q = [(.215 * math.cos(a), .205 * math.sin(a)) for a in np.linspace(0, 6.283, 21)[:-1]]; B.flat([np.array(q)], .458, WEAVE); B.poly([(*p, .440) for p in q[::-1]], [(0, 0)] * 20, WEAVE)
-    for i in range(9): x = -.19 + i * .0475; h = .46 + .44 * max(0, 1 - (x / .235) ** 2) ** .40; w = .021; [B.poly([(x - w, -.205, .47), (x + w, -.205, .47), (x + w, -.235, h), (x - w, -.235, h)][::o], [(0, 0)] * 4, tuple(v * (1 + .12 * (i % 2)) for v in WEAVE)) for o in (1, -1)]
-    for j in range(9): z = .50 + j * .045; hw = .225 * max(0, 1 - ((z - .46) / .46) ** 2.6) ** .5; d = -.200 - .030 * (z - .46) / .44; hw > .04 and [B.poly([(-hw, d, z), (hw, d, z), (hw, d - .002, z + .022), (-hw, d - .002, z + .022)][::o], [(0, 0)] * 4, tuple(v * .82 for v in WEAVE)) for o in (1, -1)]
+CANE, WEAVE = (.20, .095, .032), (.33, .235, .115)
+RW, RH, RP = .225, .47, .50; top = lambda x: .45 + RH * max(0, 1 - (x / RW) ** 2) ** (RP / 2); back = lambda z: -.195 - .055 * (z - .45) / RH      # outline and lean of the back
+def rattan(B):      # bistro chair facing +y: round woven back inside a cane hoop
+    tube(B, [(.215 * math.cos(a), .215 * math.sin(a), .445) for a in np.linspace(0, 6.283, 25)], .016, 8, CANE); tube(B, [(.185 * math.cos(a), .185 * math.sin(a), .20) for a in np.linspace(0, 6.283, 19)], .008, 6, CANE)
+    for sx in (-1, 1): tube(B, [(.185 * sx, .185, 0), (.165 * sx, .145, .43)], .013, 8, CANE)
+    hoop = [(RW * math.cos(a), back(top(RW * math.cos(a))), top(RW * math.cos(a))) for a in np.linspace(math.pi, 0, 29)]; tube(B, [(-.20, -.235, 0), (-.215, -.20, .30)] + hoop + [(.215, -.20, .30), (.20, -.235, 0)], .014, 8, CANE)
+    q = [(.205 * math.cos(a), .205 * math.sin(a)) for a in np.linspace(0, 6.283, 25)[:-1]]; B.flat([np.array(q)], .458, WEAVE); B.poly([(*p, .440) for p in q[::-1]], [(0, 0)] * 24, WEAVE)
+    n, m = 16, 20; dx = 2 * RW / n; dz = RH / m      # woven cells, over and under
+    for a in range(n):
+        for b in range(m):
+            x0, x1, z0, z1 = -RW + a * dx, -RW + (a + 1) * dx, .45 + b * dz, .45 + (b + 1) * dz; e = lambda x, z: min(z, top(x) - .004)
+            if min(top(x0), top(x1)) < z0 + .004: continue
+            k = tuple(v * (1.08 if (a + b) % 2 else .66) for v in WEAVE); p = [(x0, z0), (x1, z0), (x1, e(x1, z1)), (x0, e(x0, z1))]; [B.poly([(u, back(v) + .003 * o, v) for u, v in p][::o], [(0, 0)] * 4, k) for o in (1, -1)]
 B = Buf(); rattan(B); emit('P_Rattan', B, 'M_VCMatte', .7, world=True); B = Buf(); lathe(B, (0, 0), [(0, .70), (.33, .70), (.35, .715), (.35, .735), (.33, .745), (0, .745)], 26, (.30, .17, .07)); lathe(B, (0, 0), [(.22, 0), (.22, .015), (.05, .05), (.028, .10), (.028, .70)], 14, (.018, .017, .016))
 for x, y, k in ((.12, .08, (.36, .16, .025)), (-.13, -.05, (.07, .03, .012))): lathe(B, (x, y), [(.0, .748), (.026, .748), (.033, .84), (.030, .84), (.026, .815), (0, .815)], 10, k)
 lathe(B, (-.02, .15), [(0, .746), (.06, .746), (.07, .757), (0, .752)], 12, (.50, .48, .44)); emit('P_BistroTable', B, 'M_VCMatte', .7, world=True)
@@ -74,7 +80,7 @@ for y in (6.95, 10.45): [tube(WIR, [(x, y, 6.55), (x + 30, y, 6.55)], .007, 4) f
 ext('ExtWires', WIR, 'M_Cable')
 emit_, emit = emit, (lambda n, b, m, *a: raw(n, b, m)); feather('P_Date', 5, 8.5, .24, 60, 3.6, 1.35, 1.5, .52, .022); emit = emit_; [put('P_Date' + e, x, y, .14, a) for x, y, a in ((-183, 16.6, 40), (-232, 16.6, 200), (-300, 16.8, 120)) for e in ('_Leaves', '_Trunk')]
 # ------------------------------------------------ cars, people
-for x, y, a, k in ((6.2, 3.05, -90, 'van'), (1.3, 3.0, -90, 'sedan'), (-3.5, 3.05, -90, 'sedan'), (-8.8, 3.0, -90, 'taxi_b'), (-18.5, 3.0, -90, 'sedan'), (-24.3, 3.05, -90, 'van'), (-33, 3.0, -90, 'sedan'), (-39, 3.0, -90, 'sedan'), (-72, 3., -90, 'sedan'), (-79, 3., -90, 'taxi_a'), (-92, 3., -90, 'sedan'), (-104, 3., -90, 'van'), (-117, 3., -90, 'sedan'), (-140, 3., -90, 'sedan'), (-20.5, 11.4, 90, 'sedan'), (-58, 11.2, 90, 'taxi_a'), (-112, 11.3, 90, 'sedan'), (-151, 11.2, 90, 'van'), (-88, 6.9, -90, 'sedan'), (-198, 7., -90, 'taxi_a'), (-30, 14.1, 90, 'sedan'), (-96, 14., 90, 'sedan'), (-128, 14., 90, 'taxi_b')): put('X_' + k, x, y, 0, a + 180 * 0)
+for x, y, a, k in ((6.2, 3.05, -90, 'van'), (1.3, 3.0, -90, 'sedan'), (-3.5, 3.05, -90, 'sedan'), (-8.8, 3.0, -90, 'taxi_b'), (-18.5, 3.0, -90, 'sedan'), (-24.3, 3.05, -90, 'van'), (-33, 3.0, -90, 'sedan'), (-39, 3.0, -90, 'sedan'), (-72, 3., -90, 'sedan'), (-79, 3., -90, 'taxi_a'), (-92, 3., -90, 'sedan'), (-104, 3., -90, 'van'), (-117, 3., -90, 'sedan'), (-140, 3., -90, 'sedan'), (-20.5, 11.4, 90, 'sedan'), (-58, 11.2, 90, 'taxi_a'), (-190, 11.3, 90, 'sedan'), (-212, 11.2, 90, 'van'), (-88, 6.9, -90, 'sedan'), (-198, 7., -90, 'taxi_a'), (-30, 14.1, 90, 'sedan'), (-205, 14., 90, 'sedan'), (-222, 14., 90, 'taxi_b')): put('X_' + k, x, y, 0, a + 180 * 0)
 near_ += [(x, y, 0) for x, y in xw]; BUSY = unary_union(TB)
 for w, x, y, a in ((9, 17.0, .75, 185), (4, 24.6, -2.9, 10), (3, 21.3, -3.1, 200), (8, 15.2, -2.0, 175), (10, -3.2, -1.2, 5), (6, -7.6, -2.9, 190), (2, 9.4, -2.4, 350), (7, 6.6, 6.4, 82), (4, -9.2, .6, 180), (9, 12.3, -3.0, 20)): person(w, x, y, a, 0. if y > 1.7 else .145)
 def ped(x, y, z, a):
