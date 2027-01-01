@@ -7,4 +7,5 @@ def avenue_materials():
     inst('M_AvPanel', sm, dict(TileU=1.45, TileV=1.45, Desat=.80, VarLo=.95, VarHi=1.05, MacroLo=.8, MacroHi=1.1, NormalAmt=1.3, Spec=.3), dict(Tint=(.88, .85, .78)), tx('mkt_carvedwhite'))
     inst('M_AvPeel', sm, dict(TileU=.8, TileV=.8, Desat=.6, VarLo=.8, VarHi=1.1, NormalAmt=1.3), dict(Tint=(.80, .70, .57)), tx('rough_plasterbrick_05'))
     m = Mat('M_TramPaint', two=True); vc = m.e('VertexColor'); m.out((vc, ''), 'BASE_COLOR'); m.out(m.c(.16), 'ROUGHNESS'); m.done()
+    m = Mat('M_TramLight', two=True); m.out(m.c(.8), 'BASE_COLOR'); m.out(m.mul(m.e('Constant3Vector', constant=ue.LinearColor(1, .96, .88, 1)), m.c(9000.)), 'EMISSIVE_COLOR'); m.done()
 if 'avenue' in STEPS: avenue_materials()

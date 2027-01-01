@@ -66,30 +66,42 @@ for bx_ in (-11.1, 0, 11.1):      # wheels and frames
 P0 = (.75, 0, 3.62); PK = (-.85, 0, 4.95); PH = (.55, 0, 6.42); [tube(TS, [(P0[0], s * .30, P0[2]), (PK[0], s * .10, PK[2])], .030, 7, (.3, .3, .3)) for s in (-1, 1)]; [tube(TS, [(PK[0], s * .10, PK[2]), (PH[0], s * .38, PH[2])], .020, 6, (.3, .3, .3)) for s in (-1, 1)]; [tube(TS, [(PH[0] + e, -.82, 6.36), (PH[0] + e, -.62, 6.47), (PH[0] + e, .62, 6.47), (PH[0] + e, .82, 6.36)], .022, 6, (.2, .2, .2)) for e in (-.14, .14)]; box(TS, (.2, 0), 1.6, .9, 3.52, 3.62, 0, (.2, .2, .2))
 # seats, poles, rails with straps, ticket readers, line map
 FAB, SHL = (.24, .020, .022), (.20, .205, .21)
-def seat(x, y, s, w=.43):      # s = way the sitter looks (+1/-1 along x)
-    f = lambda a, b, z: (x + s * a, y + b, z); h = w / 2
-    box(TI, (x + s * .02, y), .30, w * .6, FLZ, .66, 0, SHL)
-    def slab_(p, t, c):      # bent cushion: outline points (a, z), thickness t behind them
-        for (a0, z0), (a1, z1) in zip(p, p[1:]):
-            n = np.array([z1 - z0, -(a1 - a0)]); n = n / np.hypot(*n) * t; A_, B2, C_, D_ = (a0, z0), (a1, z1), (a1 + n[0], z1 + n[1]), (a0 + n[0], z0 + n[1]); TI.poly([f(A_[0], -h, A_[1]), f(A_[0], h, A_[1]), f(B2[0], h, B2[1]), f(B2[0], -h, B2[1])], [(0, 0)] * 4, c); TI.poly([f(D_[0], -h, D_[1]), f(D_[0], h, D_[1]), f(C_[0], h, C_[1]), f(C_[0], -h, C_[1])], [(0, 0)] * 4, SHL); [TI.poly([f(A_[0], e * h, A_[1]), f(B2[0], e * h, B2[1]), f(C_[0], e * h, C_[1]), f(D_[0], e * h, D_[1])], [(0, 0)] * 4, SHL) for e in (-1, 1)]
-        for q, c_ in ((p[0], SHL), (p[-1], SHL)): pass
-    slab_([(-.27, 1.50), (-.255, 1.46), (-.19, 1.0), (-.165, .84), (-.12, .79), (.0, .785), (.20, .80), (.235, .785), (.245, .75)][::1], .055, FAB); tube(TS, [f(-.30, -h + .05, 1.47), f(-.31, -h + .05, 1.55), f(-.31, h - .05, 1.55), f(-.30, h - .05, 1.47)], .013, 6, (.3, .3, .3))
+def seat(x, y, s, w=.415):      # s = way the sitter looks (+1/-1 along x); shell and cushion follow one bent line, narrower at the top
+    box(TI, (x + s * .02, y), .30, w * .6, FLZ, .68, 0, SHL); L_ = [(-.262, 1.515, .62), (-.262, 1.505, .80), (-.258, 1.475, .93), (-.25, 1.43, 1.), (-.19, 1.02, 1.), (-.165, .86, 1.), (-.14, .805, 1.), (-.09, .785, 1.), (.02, .78, 1.), (.17, .795, 1.), (.215, .79, .97), (.24, .765, .90)]; P2 = np.array([q[:2] for q in L_]); t = np.gradient(P2, axis=0); t /= np.linalg.norm(t, axis=1)[:, None]; N2 = np.c_[-t[:, 1], t[:, 0]]      # towards the sitter
+    rows = lambda off, k0, k1=None: [[(x + s * (p[0] + n[0] * off), y + e * w / 2 * q[2] * k0, p[1] + n[1] * off) for e in (-1, 1)] for p, n, q in zip(P2, N2, L_)]
+    def strip(R_, c, ix=None):
+        for a, b in zip(R_, R_[1:]): TI.poly([a[0], a[1], b[1], b[0]], [(0, 0)] * 4, c)
+    f0, b0, c0, c1 = rows(0, 1), rows(-.035, 1), rows(.0, .90), rows(.028, .86); strip(f0, SHL); strip(b0, SHL); strip(c1[1:-1], FAB)
+    for A_, B2, c, n0 in ((f0, b0, SHL, 0), (c0, c1, FAB, 1)):
+        R1, R2_ = (A_, B2) if not n0 else (A_[1:-1], B2[1:-1])
+        for k in (0, 1): [TI.poly([a[k], b[k], d[k], e[k]], [(0, 0)] * 4, c) for a, b, d, e in zip(R1, R1[1:], R2_[1:], R2_)]
+        for k in (0, -1): TI.poly([R1[k][0], R1[k][1], R2_[k][1], R2_[k][0]], [(0, 0)] * 4, c)
+    a, b = c1[3], c1[4]; m = lambda u, v: tuple(np.array(a[0]) * (1 - u) * (1 - v) + np.array(a[1]) * u * (1 - v) + np.array(b[0]) * (1 - u) * v + np.array(b[1]) * u * v + np.array((s * .003, 0, .001)))
+    for cu in (.25, .5, .75): o_ = star(0, 0, .030); H_ = b[0][2] - a[0][2]; W_ = abs(a[1][1] - a[0][1]); TI.poly([m(cu + p / W_, .22 + q / H_) for p, q in o_], [(0, 0)] * 16, (.42, .33, .20))
+    tube(TS, [(x - s * .285, y - w * .33, 1.47), (x - s * .315, y - w * .33, 1.56), (x - s * .315, y + w * .33, 1.56), (x - s * .285, y + w * .33, 1.47)], .012, 7, (.4, .4, .4))
 for s in (-1, 1):
     for y in (.60, 1.02):
         for x, d in ((-1.55, 1), (-.28, -1), (.28, 1), (1.55, -1)): seat(x, s * y, d)
         for m in (-1, 1): seat(m * 9.95, s * y, m); seat(m * 11.35, s * y, -m); seat(m * 11.92, s * y, m) if 0 else None; (s * m > 0) and (seat(m * 4.95, s * y, m), seat(m * 6.35, s * y, -m))
 pole = lambda x, y, z0=FLZ, z1=2.5: tube(TS, [(x, y, z0), (x, y, z1)], .0175, 10, (.4, .4, .4))
 for c, w in DOORS: [pole(c + e * (w / 2 + .12), s * .98) for e in (-1, 1) for s in (-1, 1)]; w > 1 and [pole(c, 0), *[box(TI, (c + e * (w / 2 + .12), .93 * s), .10, .13, 1.18, 1.42, 0, (.40, .25, .02)) for e, s in ((1, 1), (-1, -1))]]
+def hoop_(x, y, z, r=.052, q=.0065):      # grab ring
+    f = lambda i, j: (x + (r + q * math.cos(j * 1.0472)) * math.sin(i * .2618), y + q * math.sin(j * 1.0472), z + (r + q * math.cos(j * 1.0472)) * math.cos(i * .2618)); [TI.poly([f(i, j), f(i + 1, j), f(i + 1, j + 1), f(i, j + 1)], [(0, 0)] * 4, (.03, .03, .03)) for i in range(24) for j in range(6)]
 for s in (-1, 1):
     for a, b, k in MODS:
         a, b = max(a, -NB) + .25, min(b, NB) - .25; tube(TS, [(a, s * .50, 2.5), (a + .04, s * .50, 2.10), (b - .04, s * .50, 2.10), (b, s * .50, 2.5)], .0165, 9, (.4, .4, .4))
-        for x in np.arange(a + .5, b - .4, .62): TI.poly([(x - .012, s * .50, 2.10), (x + .012, s * .50, 2.10), (x + .012, s * .50, 1.93), (x - .012, s * .50, 1.93)], [(0, 0)] * 4, (.02, .02, .02)); tube(TI, [(x + .055 * math.sin(t), s * .50, 1.875 - .055 * math.cos(t) * -1) for t in np.linspace(0, 6.283, 13)], .008, 5, (.03, .03, .03))
+        for x in np.arange(a + .5, b - .4, .62): TI.poly([(x - .012, s * .50, 2.10), (x + .012, s * .50, 2.10), (x + .012, s * .50, 1.93), (x - .012, s * .50, 1.93)], [(0, 0)] * 4, (.02, .02, .02)); hoop_(x, s * .50, 1.878)
     for m in (-1, 1):      # standing room with a leaning rail
         if s * m < 0: tube(TS, [(m * 4.5, s * 1.17, .95), (m * 6.85, s * 1.17, .95)], .018, 8, (.4, .4, .4)); [box(TI, (m * x, s * 1.20), .9, .05, .86, 1.0, 0, FAB) for x in (5.05, 6.3)]
-STOPS = ['LMARCHE', 'PLACE', 'LMEDINA', 'LGARE', 'DERB', 'LCORNICHE']
-for s in (-1, 1):      # line map above the seats in the middle
-    T = Side((1.7, s * 1.235), (-1.7, s * 1.235)) if s < 0 else Side((-1.7, s * 1.235), (1.7, s * 1.235)); T.box(TI, 0, 3.4, 2.50 - .0, 2.50, 0, .01, LIN); C_ = (.60, .58, .53); T = Side(T.p(0, 0, .03)[:2], T.p(3.4, 0, .03)[:2]); pane(T, TI, sbox(.1, 2.475 - .0, .1, 2.475), 0, C_) if 0 else None
-for n, b, m, sm in (('P_TramBody', TB, 'M_TramPaint', .6), ('P_TramInside', TI, 'M_VCSatin', .6), ('P_TramGlass', TG, 'M_ShopGlass', 0), ('P_TramSteel', TS, 'M_Steel', .7), ('P_TramLight', TL, 'M_LitPanel', 0), ('P_TramGlow', TW, 'M_GlowVC', 0)): emit(n, b, m, sm, world=True)
+STOPS = ['LMARCHE', 'PLACE', 'LMEDINA', 'LGARE', 'DERB', 'PHARE', 'LCORNICHE']
+def linemap(x0, x1, sd):      # the stops of the line, on the slope between ceiling and windows
+    m = lambda u, v, o=.004: (u, sd * (1.03 + .18 * v), 2.4856 - .09 * v - o); q = lambda u0, u1, v0, v1, c, o: TI.poly([m(u0, v0, o), m(u1, v0, o), m(u1, v1, o), m(u0, v1, o)], [(0, 0)] * 4, c); q(x0, x1, .0, 1., (.60, .58, .53), .004); q(x0 + .12, x1 - .12, .66, .74, (.36, .018, .016), .006); n = len(STOPS)
+    for i, t in enumerate(STOPS):
+        u = x0 + .25 + (x1 - x0 - .5) * i / (n - 1); TI.poly([m(u + .020 * math.cos(a), .70 + .020 / .2 * math.sin(a), .008) for a in np.linspace(0, 6.283, 13)[:-1]], [(0, 0)] * 12, (.01, .01, .01)); V, F, w_, hh = letters(t, 1); k = .030 / hh; [TI.poly([m(u + sd * V[a][0] * k, .32 - V[a][1] * k / .2, .008) for a in f], [(0, 0)] * len(f), (.01, .01, .01)) for f in F]
+for sd in (-1, 1): [linemap(a, b, sd) for a, b in ((-1.7, 1.7), (-7.1, -4.25), (4.25, 7.1))]
+for a, b, k in MODS:      # ceiling joints and an air grille down the middle
+    a, b = max(a, -NB), min(b, NB); box(TI, ((a + b) / 2, 0), b - a - .5, .26, 2.488, 2.499, 0, (.16, .16, .16)); [box(TI, ((a + b) / 2, y), b - a - .5, .012, 2.484, 2.489, 0, (.45, .44, .41)) for y in np.arange(-.10, .11, .04)]; [box(TI, (x, 0), .006, 1.9, 2.497, 2.4995, 0, (.10, .10, .10)) for x in np.arange(a + 1.2, b - .4, 1.2)]
+for n, b, m, sm in (('P_TramBody', TB, 'M_TramPaint', .6), ('P_TramInside', TI, 'M_VCSatin', .6), ('P_TramGlass', TG, 'M_ShopGlass', 0), ('P_TramSteel', TS, 'M_TramPaint', .7), ('P_TramLight', TL, 'M_TramLight', 0), ('P_TramGlow', TW, 'M_GlowVC', 0)): emit(n, b, m, sm, world=True)
 # one door leaf: origin at the foot of its middle, looking towards +y
 for nm, w in (('A', .65), ('B', .42)):
     D, G_ = Buf(), Buf(); S = Side((w / 2, 0), (-w / 2, 0)); o_ = sbox(.004, .0, w - .004, DZ1 - FLZ); h_ = sbox(.085, .42, w - .085, DZ1 - FLZ - .12).buffer(-.05).buffer(.05); pane(S, D, o_.difference(h_), .0, RED); pane(S, D, o_.difference(h_), -.045, LIN); reveal(S, D, list(o_.exterior.coords)[::-1], 0, -.045, GRY); reveal(S, D, list(h_.exterior.coords), 0, -.045, BLK); pane(S, G_, h_, -.02, (.5, .5, .5)); S.box(D, w * .5 - .02, w * .5 + .02, .9, 1.02, 0, .006, (.35, .25, .02)) if 0 else None
@@ -102,6 +114,7 @@ def tram(x, y, open_=0):      # open_ = side whose doors stand open (+1 = +y)
             for e in (-1, 1): k = 'A' if w > 1 else 'B'; o = s == open_; q = (x + c + e * (w / 4 + (w / 2 + .01) * o), y + s * (HW + .002 + .075 * o)); [put(f'P_TramDoor{k}{g_}', *q, FLZ, 0 if s > 0 else 180) for g_ in ('', 'Glass')]; TRAM_DOORS.append([*q, s, e])
     for c in (-11, -5.6, 0, 5.6, 11): lamp(x + c, y, 2.3, 700, 4.5, (1, .95, .87))
 TY = 10.45; tram(-103.5, TY, 1); tram(-136.5, TY, 1)
+person(3, -95.7, 13.2, -92, .32); person(8, -107.05, 12.75, 88, .32); person(4, -112.5, 13.5, 185, .32)
 # ------------------------------------------------ the stop: low platform with ramps, shelters, bench, ticket machine
 PE, PX0, PX1, PZ = TY + HW + .11, -156., -86., .32; SP, SE, SV, SG, SS, SW = [Buf() for _ in range(6)]; yb = 15.34
 for a in np.arange(PX0, PX1 - .1, 10): SP.poly([(a, PE + .62, PZ), (a + 10, PE + .62, PZ), (a + 10, yb, PZ), (a, yb, PZ)], [(a, PE), (a + 10, PE), (a + 10, yb), (a, yb)])
