@@ -93,10 +93,9 @@ The first test of the look: old walls, zellige and the first people.
 - [x] The tram and its first stop (riding it comes with walking)
 - [ ] Rue Felix et Max Guedj, with Simo's flat and the garage
 - [ ] Hassan II Mosque and its esplanade
-- [ ] Maarif, with the Twin Center towers
+- [ ] Maarif, with the Twin Center towers and the Onomo hotel
 - [ ] Anfa
 - [ ] CFC (Casablanca Finance City)
-- [ ] The Onomo hotel
 - [ ] The seven main characters
 
 **Stage 2: a living city**
