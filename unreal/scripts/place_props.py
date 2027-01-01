@@ -31,8 +31,8 @@ def out(name, parts, M=Matrix()):      # parts: meshes; keeps material slots, sa
         mats.append(t)
     info[name] = mats; bpy.ops.export_scene.fbx(filepath=f'{OUT}/{name}.fbx', use_selection=True, apply_unit_scale=True, apply_scale_options='FBX_SCALE_UNITS', axis_forward='-Y', axis_up='Z', mesh_smooth_type='FACE', bake_anim=False); print('PROP', name, [round(v, 2) for v in o.dimensions], len(o.data.polygons), [(m.get('name'), list(m)[:4]) for m in mats])
 for n, f in dict(X_FanPalm='palm', X_ficus='ficus', X_kiosk='kiosk', X_busstop='busstop').items():
-    ob = [o for o in load(f'{G}/art-raw/artlist/{f}.glb') if o.type == 'MESH'][0]; bpy.context.view_layer.update(); me = bake(ob); z = min(v.co.z for v in me.vertices); out(n, [me], Matrix.Translation((0, 0, -z)))
-# people: the web game's Rocketbox passers-by (MIT), skinned here in a frame of their recorded walk
+    ob = [o for o in load(f'{ROOT}/source/artlist/{f}.glb') if o.type == 'MESH'][0]; bpy.context.view_layer.update(); me = bake(ob); z = min(v.co.z for v in me.vertices); out(n, [me], Matrix.Translation((0, 0, -z)))
+# people: the Rocketbox passers-by (MIT), skinned here in a frame of their recorded walk
 import numpy as np, struct
 from mathutils import Quaternion
 MV = json.load(open(ROOT + '/source/people/moves.json')); BIN = open(ROOT + '/source/people/moves.bin', 'rb').read(); WOMEN = {'ped2', 'ped4', 'ped6', 'ped9', 'ped12'}

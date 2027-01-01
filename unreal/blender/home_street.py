@@ -53,8 +53,8 @@ emit_, emit = emit, (lambda n, b, m, *a: raw(n, b, m)); feather('P_Date', 5, 7.2
 TREES = []
 def tr(n, x, y, s=1.):
     if not PARK.contains(Point(x, y)) or pathw.buffer(.6).contains(Point(x, y)) or any(math.hypot(x - a, y - b) < 2.6 for a, b in TREES): return
-    TREES.append((x, y)); [put(n + e, x, y, .25, float(g.uniform(0, 360)), s * {'X_ficus': 7.2, 'X_FanPalm': 11.}.get(n, 1)) for e in (('_Leaves', '_Trunk') if n.startswith('P_') else ('',))]
-tr('X_FanPalm', 10.5, 19.3, 1.12); tr('P_Date', -1.5, 19.6, 1.12); tr('P_Date', 14.8, 25.0, 1.2); tr('P_Date', -14, 21, 1.0); tr('P_Date', -19.5, 19.5, .92); tr('X_ficus', 2.6, 23.5, 1.); tr('X_ficus', 7.4, 27.5, 1.15); tr('X_ficus', 15.8, 18.6, .8); tr('P_Yucca', 12.2, 21.8, 1.2); tr('P_Yucca', 7.6, 22.4, 1.3); tr('X_ficus', -7.5, 18.8, .75); tr('X_FanPalm', -36, 20, 1.); tr('P_Date', -44, 19, 1.05); tr('X_FanPalm', 47, 20, 1.05); tr('P_Date', 56, 24, 1.1)
+    TREES.append((x, y)); [put(n + e, x, y, .25, float(g.uniform(0, 360)), s * {'X_ficus': 5.6, 'X_FanPalm': 11.}.get(n, 1)) for e in (('_Leaves', '_Trunk') if n.startswith('P_') else ('',))]
+tr('X_FanPalm', 10.5, 19.3, 1.12); tr('P_Date', -1.5, 19.6, 1.12); tr('P_Date', 14.8, 25.0, 1.2); tr('P_Date', -14, 21, 1.0); tr('P_Date', -19.5, 19.5, .92); tr('P_Date', 2.6, 23.5, 1.1); tr('X_ficus', 7.4, 27.5, 1.15); tr('P_Date', 16.6, 19.0, .8); tr('P_Yucca', 12.2, 21.8, 1.2); tr('P_Yucca', 7.6, 22.4, 1.3); tr('X_ficus', -7.5, 18.8, .75); tr('X_FanPalm', -36, 20, 1.); tr('P_Date', -44, 19, 1.05); tr('X_FanPalm', 47, 20, 1.05); tr('P_Date', 56, 24, 1.1)
 for _ in range(190):
     x, y = float(g.uniform(-128, 124)), float(g.uniform(16, 84)); k = g.random(); tr('X_ficus' if k < .62 else 'P_Date' if k < .84 else 'X_FanPalm' if k < .93 else 'P_Yucca', x, y, float(g.uniform(.8, 1.3))) if not (y < 19.5 and x > -10) else None
 for _ in range(60):

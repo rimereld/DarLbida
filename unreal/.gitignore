@@ -14,3 +14,5 @@ renders/ue/
 references/*
 !references/R2.png
 __pycache__/
+source/artlist/
+source/rooms/

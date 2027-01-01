@@ -1,9 +1,9 @@
-"""Pictures of the flat and the garage taken out of the old game's models, normal maps turned for Unreal, garage signs without formal Arabic: python3 scripts/room_textures.py"""
+"""Pictures of the flat and the garage taken out of their models, normal maps turned for Unreal, garage signs without formal Arabic: python3 scripts/room_textures.py"""
 import json, struct, os, io, numpy as np
 from PIL import Image, ImageDraw, ImageFont
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); F = lambda s, b=1: ImageFont.truetype('/System/Library/Fonts/HelveticaNeue.ttc', s, index=b)
-for f, pre in (('home/flat/flat.glb', 'f'), ('garage/room.glb', 'g')):
-    b = open(f'{R}/../src/{f}', 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; j = json.loads(b[20:20 + n]); b = b[28 + n:]; nor = {j['textures'][m['normalTexture']['index']]['source'] for m in j['materials'] if 'normalTexture' in m}
+for f, pre in (('flat.glb', 'f'), ('garage.glb', 'g')):
+    b = open(f'{R}/source/rooms/{f}', 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; j = json.loads(b[20:20 + n]); b = b[28 + n:]; nor = {j['textures'][m['normalTexture']['index']]['source'] for m in j['materials'] if 'normalTexture' in m}
     for i, im in enumerate(j['images']):
         v = j['bufferViews'][im['bufferView']]; o = v.get('byteOffset', 0); p = Image.open(io.BytesIO(b[o:o + v['byteLength']])).convert('RGB'); nm = im['name']
         if i in nor: a = np.array(p); a[..., 1] = 255 - a[..., 1]; Image.fromarray(a).save(f'{R}/textures/home_{pre}_{nm[:-2]}_nor_dx.jpg', quality=95); continue
