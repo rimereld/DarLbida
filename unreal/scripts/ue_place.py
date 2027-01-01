@@ -93,11 +93,12 @@ if 'cars' in STEPS:      # the five vehicles from blender/cars.py
     AT.import_asset_tasks([imp(f'{KC}/{n}.fbx', '/Game/Shared', n, fbx_()) for n in I]); SES = ue.get_editor_subsystem(ue.StaticMeshEditorSubsystem)
     for n in I: s = ue.load_asset('/Game/Shared/' + n); slots(s, lambda x: f'M_Body_{n[2:]}_0' if x.startswith('body') else x); ns = s.get_editor_property('nanite_settings'); ns.set_editor_property('enabled', True); SES.set_nanite_settings(s, ns, True); SES.remove_collisions(s); SES.add_simple_collisions(s, ue.ScriptCollisionShapeType.BOX); EAL.save_loaded_asset(s); log('CAR', n, [str(x.material_slot_name) for x in s.static_materials], s.get_bounding_box().max)
 MEN = json.load(open(HERE + '/men.json'))
-if PLACE in ('lkora_mall', 'cinegrama', 'marche_central', 'bab_marrakech'): exec(open(HERE + '/ue_mall.py').read())
+if PLACE in ('lkora_mall', 'cinegrama', 'marche_central', 'bab_marrakech', 'boulevard_mohammed_v'): exec(open(HERE + '/ue_mall.py').read())
 else: CLEAR = set()
 if PLACE == 'cinegrama': exec(open(HERE + '/ue_cinema.py').read())
 if PLACE == 'marche_central': exec(open(HERE + '/ue_market.py').read())
 if PLACE == 'bab_marrakech': exec(open(HERE + '/ue_gate.py').read())
+if PLACE == 'boulevard_mohammed_v': exec(open(HERE + '/ue_avenue.py').read())
 if 'mall' in STEPS: mall_materials()
 if 'mall' in STEPS or 'mallout' in STEPS: mall_outside_materials()
 if 'wear' in STEPS:      # everyday clothes from blender/streetwear.py
