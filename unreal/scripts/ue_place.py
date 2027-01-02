@@ -142,6 +142,8 @@ if PLACE in ('boulevard_mohammed_v', 'rue_guedj', 'maarif'): exec(open(HERE + '/
 if PLACE in ('rue_guedj', 'maarif'): exec(open(HERE + '/ue_home.py').read())
 if PLACE == 'hassan2': exec(open(HERE + '/ue_mosque.py').read())
 if PLACE == 'maarif': exec(open(HERE + '/ue_maarif.py').read())
+if CLEAR: exec(open(HERE + '/ue_goods.py').read())
+else: GD = dict(meshes={})
 if 'mall' in STEPS: mall_materials()
 if 'mall' in STEPS or 'mallout' in STEPS: mall_outside_materials()
 if 'wear' in STEPS:      # everyday clothes from blender/streetwear.py
@@ -211,8 +213,8 @@ if 'level' in STEPS:
     def spawn(c, loc, rot=None, label=None, folder='Light'):
         a = (EAS.spawn_actor_from_class if isinstance(c, type) else EAS.spawn_actor_from_object)(c, loc, rot or ue.Rotator(0, 0, 0)); a.set_editor_property('tags', [TAG]); a.set_folder_path(folder); a.set_actor_label(label or 'x'); return a
     for i, (n, x, y, z, rz, sc) in enumerate(L.get('props', [])):
-        for part in [n] + [n + e for e in ('_Lens', '_Pole') if n + e in L['meshes']]:
-            a = spawn(ue.load_asset(('/Game/Shared/' if n.startswith('X_') else '/Game/Places/nations_unies/' if n in ('P_Lamp',) and n not in L['meshes'] else DST + '/') + part), U(x, y, z), ue.Rotator(roll=0, pitch=0, yaw=-rz), f'{part}_{i}', 'Street'); a.set_actor_scale3d(ue.Vector(*sc) if isinstance(sc, list) else ue.Vector(sc, sc, sc)); k = [j for j in range(6) if EAL.does_asset_exist(f'/Game/Materials/M_Body_{n[2:]}_{j}')]
+        for part in [n] + [n + e for e in ('_Lens', '_Pole', '_Pane') if n + e in L['meshes'] or n + e in GD['meshes']]:
+            a = spawn(ue.load_asset(('/Game/Shared/' if n.startswith('X_') else '/Game/Goods/' if n in GD['meshes'] else '/Game/Places/nations_unies/' if n in ('P_Lamp',) and n not in L['meshes'] else DST + '/') + part), U(x, y, z), ue.Rotator(roll=0, pitch=0, yaw=-rz), f'{part}_{i}', 'Street'); a.set_actor_scale3d(ue.Vector(*sc) if isinstance(sc, list) else ue.Vector(sc, sc, sc)); part.endswith('_Pane') and a.static_mesh_component.set_editor_property('cast_shadow', False); k = [j for j in range(6) if EAL.does_asset_exist(f'/Game/Materials/M_Body_{n[2:]}_{j}')]
             if k: a.static_mesh_component.set_material(next(j for j, x in enumerate(a.static_mesh_component.static_mesh.static_materials) if str(x.material_slot_name).startswith('body')), ue.load_asset(f'/Game/Materials/M_Body_{n[2:]}_{k[i % len(k)]}')); [a.static_mesh_component.set_material(j, ue.load_asset(f'/Game/Materials/M_Plate_{(i * 7 + 3) % 32}')) for j, x in enumerate(a.static_mesh_component.static_mesh.static_materials) if str(x.material_slot_name).startswith('M_CarPlate')]
             if n.startswith('X_') and EAL.does_asset_exist(f'/Game/Shared/{n}_glass'): g_ = spawn(ue.load_asset(f'/Game/Shared/{n}_glass'), a.get_actor_location(), a.get_actor_rotation(), f'{part}_{i}_glass', 'Street'); g_.set_actor_scale3d(a.get_actor_scale3d()); g_.static_mesh_component.set_editor_property('cast_shadow', False); g_.attach_to_actor(a, '', ue.AttachmentRule.KEEP_WORLD, ue.AttachmentRule.KEEP_WORLD, ue.AttachmentRule.KEEP_WORLD, False)
         hp = dict(X_sedan=(-.37, -.06, .50), X_taxi_b=(-.37, -.16, .54), X_taxi_a=(-.33, -.20, .47), X_van=(-.37, -.06, .60)).get(n)      # hip points from blender/cars_inside.py; every taxi has its driver, of the other cars every third

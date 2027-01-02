@@ -58,7 +58,7 @@ def tower(r, blank, sign):
 TW_, TE_ = ccw(way[97667268]), ccw(way[75698627]); TW_ = ccw(Polygon(TW_).simplify(.3).exterior.coords); tower(TW_, np.array((1., 0)), 'ALLO'); tower(TE_, np.array((-1., 0)), None)
 # ------------------------------------------------ the podium: a white triangle of shops, blank ends with the name, small square windows
 POD = unary_union([Polygon(way[i]).buffer(.02) for i in (416499076, 416499077, 416499078)]).buffer(.3, join_style=2).buffer(-.3, join_style=2).simplify(.4); POD = max(rings(POD), key=lambda q: q.area); pr = ccw(POD.exterior.coords); HP = 16.4; HULL = unary_union([POD, Polygon(TW_), Polygon(TE_)]).convex_hull; COURT = HULL.difference(POD)
-SN = [("QAHWA D LBORJ", (.02, .10, .06)), ("HWAYEJ W SEBBAT", (.35, .02, .02)), ("RIHA ZWINA", (.05, .04, .05)), ("TILIFOUN", (.03, .08, .30)), ("LMAGANA", (.02, .02, .02)), ("SNACK BNIN", (.45, .16, .02)), ("LIBRAIRIE KTABI", (.05, .14, .20)), ("OPTIQUE CHOUF", (.30, .30, .28)), ("LA MODE DYALNA", (.04, .03, .04))]; ns = 0
+SN = [("QAHWA D LBORJ", (.02, .10, .06)), ("HWAYEJ W SEBBAT", (.35, .02, .02)), ("DAR ZWINA", (.05, .04, .05)), ("SEBBAT ZWIN", (.03, .08, .30)), ("LMAGANA", (.02, .02, .02)), ("SNACK BNIN", (.45, .16, .02)), ("LIBRAIRIE KTABI", (.05, .14, .20)), ("OPTIQUE CHOUF", (.30, .30, .28)), ("LA MODE DYALNA", (.04, .03, .04))]; ns = 0
 for a, b in zip(pr, np.roll(pr, -1, 0)):
     S = Side(a, b); out = POD.convex_hull.exterior.distance(Point(*S.p(S.l / 2, 0)[:2])) < 1.5; c = cs(.86)
     if S.l < 4: S.quad(TS, 0, S.l, 0, HP, 0, c); continue
@@ -71,7 +71,7 @@ for a, b in zip(pr, np.roll(pr, -1, 0)):
     pane(S, TS, sbox(0, 0, S.l, HP).difference(unary_union([sbox(u, .16, v, 3.55) for u, v in HO] + [sbox(x, z, x + 1.1, z + 1.25) for x, z in SQ])), 0, c)
     for x, z in SQ: reveal(S, TS, [(x, z), (x, z + 1.25), (x + 1.1, z + 1.25), (x + 1.1, z), (x, z)], 0, -.42, c); S.quad(TG, x, x + 1.1, z, z + 1.25, -.4, (1, 0, float(g.uniform(0, 1)))); S.box(TF, x + .52, x + .58, z, z + 1.25, -.4, -.34, (1, 0, .4))
     for u, v in HO:      # shop windows with goods lit behind them
-        reveal(S, TS, [(u, .16), (u, 3.55), (v, 3.55), (v, .16), (u, .16)], 0, -.6, c); s_ = SN[ns % len(SN)]; ns += 1; vitrine(S, u, v, .55, 2.98, .5, ('cafe', 'clothes', 'perfume', 'phones', 'watches', 'cafe', 'books', 'glasses', 'clothes')[(ns - 1) % 9]); S.box(TD, u, v, .16, .55, -.6, -.45, (.05, .05, .05)); S.box(TB, u, v, 2.98, 3.55, -.55, -.12, s_[1]); write(GW, S, s_[0], (u + v) / 2, 3.27, .30, -.12, (.75, .73, .68), ns % 4, (v - u) * .8); dx = u + (v - u) * .62
+        reveal(S, TS, [(u, .16), (u, 3.55), (v, 3.55), (v, .16), (u, .16)], 0, -.6, c); s_ = SN[ns % len(SN)]; ns += 1; vitrine(S, u, v, .55, 2.98, .5, ('cakes', 'clothes', 'decor', 'shoes', 'watches', 'cakes', 'books', 'glasses', 'clothes')[(ns - 1) % 9]); S.box(TD, u, v, .16, .55, -.6, -.45, (.05, .05, .05)); S.box(TB, u, v, 2.98, 3.55, -.55, -.12, s_[1]); write(GW, S, s_[0], (u + v) / 2, 3.27, .30, -.12, (.75, .73, .68), ns % 4, (v - u) * .8); dx = u + (v - u) * .62
         for x in (u + .03, dx, dx + 1.0, v - .03): S.box(TD, x - .03, x + .03, .16, 3.0, -.52, -.44, (.07, .07, .075))
         S.box(TD, dx + .1, dx + .13, .95, 1.35, -.44, -.38, (.5, .5, .5))
     [notch(S, .8 + k * 1.2, 4.75, .2) for k in range(int((S.l - 1) / 1.2))]; S.box(TS, 0, S.l, 3.9, 4.15, 0, .35, c)

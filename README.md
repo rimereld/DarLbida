@@ -129,7 +129,7 @@ The first test of the look: old walls, zellige and the first people.
 - [x] The tram and its first stop (riding it comes with walking)
 - [x] Rue Felix et Max Guedj, with Simo's flat and the garage
 - [x] Hassan II Mosque and its esplanade
-- [ ] Maarif, with the Twin Center towers and the Onomo hotel (built, shop windows still empty)
+- [ ] Maarif, with the Twin Center towers and the Onomo hotel (built, being finished)
 - [ ] Anfa
 - [ ] CFC (Casablanca Finance City)
 - [ ] The seven main characters
@@ -161,3 +161,5 @@ The first test of the look: old walls, zellige and the first people.
 Levels, people and large models are not in this repository. They are shared separately.
 
 Map data © OpenStreetMap contributors (ODbL). Shops and brands in the game are invented.
+
+Shoes and some other goods in the shop windows come from [Google Scanned Objects](https://research.google/blog/scanned-objects-by-google-research-a-dataset-of-3d-scanned-common-household-items/) by Google Research, licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); they were simplified and relit. Other models and textures come from [Poly Haven](https://polyhaven.com) (CC0).

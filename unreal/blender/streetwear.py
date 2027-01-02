@@ -2,8 +2,8 @@
 blender -b --python blender/streetwear.py -- <who> [preview dir]     who and "wear" (hoodie, shirt, jacket, sweater, tunic, djellaba) come from scripts/men.json
 -> people/SM_Top_<who>.fbx, SM_Legs_<who>.fbx, SM_Shoes_<who>.fbx (headscarf: blender/scarf.py, run afterwards). Space: metres, person faces -Y."""
 import sys, os, json, math
-ARG = sys.argv[sys.argv.index('--') + 1:]; WHO = ARG[0]; ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); CFG = json.load(open(ROOT + '/scripts/men.json'))[WHO]; WEAR = CFG['wear']
-sys.argv = ['x', '--', '2', str(CFG['step']), WHO]; src = open(ROOT + '/blender/djellaba.py').read(); exec(compile(src[:src.index('# ---------------------------------------------------------------- pattern')], 'body', 'exec'))      # body, poses, collision mesh
+ARG = sys.argv[sys.argv.index('--') + 1:]; WHO = ARG[0]; ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); CFG = json.load(open(ROOT + '/scripts/men.json'))[WHO]; WEAR = CFG['wear']; SFX = 'M' if os.environ.get('SHOP') else ''      # SHOP=1: on a dummy that stands still, for shops
+sys.argv = ['x', '--', '2', str(CFG['step']), WHO]; src = open(ROOT + ('/blender/djellaba_shop.py' if os.environ.get('SHOP') else '/blender/djellaba.py')).read(); exec(compile(src[:src.index('# ---------------------------------------------------------------- pattern')], 'body', 'exec'))      # body, poses, collision mesh
 from mathutils.bvhtree import BVHTree
 B0 = lbs(co, wt, TP); BE = lbs(co, wt, pose(END)); HZ = TP[ix['hand_l'], 2, 3]; HX = abs(TP[ix['hand_l'], 0, 3]); AZ = TP[ix['upperarm_l'], 2, 3]; HEADTOP = B0[:, 2].max(); T0B = BVHTree.FromPolygons(B0.tolist(), fc); TEB = BVHTree.FromPolygons(BE.tolist(), fc)
 armw = wt[:, [i for i, n in enumerate(names) if any(k in n for k in ('arm', 'hand', 'index', 'middle', 'ring_', 'pinky', 'thumb'))]].sum(1); TR = B0[armw < .3]      # trunk, legs and head without the arms
@@ -221,8 +221,8 @@ if WEAR == 'sweater': top_.append(collar([(.003, -.006, 0), (-.001, .006, 0), (-
 if WEAR == 'tunic': top_.append(collar([(.002, -.006, 0), (-.001, .010, 0), (-.003, .024, 0)], .0035, 'top', .005))
 def join(obs, name):
     bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in obs]; bpy.context.view_layer.objects.active = obs[0]; bpy.ops.object.transform_apply(location=True, rotation=True, scale=True); bpy.ops.object.join() if len(obs) > 1 else None; obs[0].name = name; return obs[0]
-OUTS = [join(top_, 'SM_Top_' + WHO)]
-cut = hemz + .10; keepL = [i for i, f in enumerate(LF) if min(LEGS[f, 2]) < cut]; LEGO = [mk('l', LEGS, [LF[i] for i in keepL], [LUV[i] for i in keepL], 'legs')]; LEGO.append(pick(LEGS, LF, LUV, LTAG, lambda t: t[0] == 'l' and t[2] == nl - 1, 'lhem', 'legs', .004)); OUTS.append(join(LEGO, 'SM_Legs_' + WHO))
+OUTS = [join(top_, 'SM_Top_' + WHO + SFX)]
+cut = hemz + .10; keepL = [i for i, f in enumerate(LF) if min(LEGS[f, 2]) < cut]; LEGO = [mk('l', LEGS, [LF[i] for i in keepL], [LUV[i] for i in keepL], 'legs')]; LEGO.append(pick(LEGS, LF, LUV, LTAG, lambda t: t[0] == 'l' and t[2] == nl - 1, 'lhem', 'legs', .004)); OUTS.append(join(LEGO, 'SM_Legs_' + WHO + SFX))
 # trainers: closed upper lofted round each bare foot, thick sole, laces
 PM = pose(END); REFR = np.asarray(W['ref']); shoes = []
 for s in 'lr':
@@ -244,8 +244,10 @@ for s in 'lr':
     sf = [[r_ * no + a, r_ * no + (a + 1) % no, (r_ + 1) * no + (a + 1) % no, (r_ + 1) * no + a] for r_ in range(4) for a in range(no)] + [list(range(no))[::-1]]; shoes.append(mk('sole', back(lv), sf, None, 'sole', 0, 0))
     for li in range(5):      # laces
         y = yb + LL * (.44 + .055 * li); i = int(round((y - yb + .008) / (LL + .02) * (ny - 1))); arc = [vs[i * na_ + a] for a in range(5, 12)]; pts = back(np.array(arc) + (0, 0, .003)); cu = bpy.data.curves.new('lace', 'CURVE'); cu.dimensions = '3D'; sp = cu.splines.new('POLY'); sp.points.add(len(pts) - 1); [setattr(sp.points[j], 'co', (*p, 1)) for j, p in enumerate(pts)]; cu.bevel_depth = .0025; cu.bevel_resolution = 2; o = bpy.data.objects.new('lace', cu); sc.collection.objects.link(o); bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o; bpy.ops.object.convert(target='MESH'); o = bpy.context.object; o.data.materials.append(M_['sole']); shoes.append(o)
-OUTS.append(join(shoes, 'SM_Shoes_' + WHO)); 
-np.save(D + f'pose_{WHO}.npy', PM)
+OUTS.append(join(shoes, 'SM_Shoes_' + WHO + SFX)); 
+np.save(D + f'pose_{WHO}{SFX}.npy', PM)
+if SFX:      # the shop dummy itself
+    me = bpy.data.meshes.new('man'); me.from_pydata(lbs(co, wt, pose(END)).tolist(), [], fc); me.shade_smooth(); me.materials.append(bpy.data.materials.new('dummy')); o = bpy.data.objects.new(f'SM_Man_{WHO}{SFX}', me); sc.collection.objects.link(o); OUTS.append(o)
 for o in OUTS:
     if o.name.startswith('SM_Shoes'):
         for p in o.data.uv_layers[0].data if o.data.uv_layers else []: pass

@@ -1,11 +1,11 @@
 """Shop window displays made of scanned things. Every display is one prop: P_Win_<kind>_<width in dm>, origin on the pavement side of the glass, in the middle, x along the window, +y into the shop.
-Blender -b -P blender/shop_goods.py -- preview <out.png> <kind:width> [...]     or     -- export
+Blender -b -P blender/shop_goods.py -- preview <out.png> <kind:width> [...]     or     -- export [<kind:width[:height]> ...]   -> kit/goods: one mesh for each display, the see-through shelves apart (_Pane), lamp light kept in the vertex colours, goods.json with the materials
 Sources (source/goods): gso_* Google Scanned Objects, CC BY 4.0; ph_* Poly Haven, CC0. Clothes: people/SM_Top_*, SM_Djellaba_* (own cloth simulations). Walls, floors, cloth: Poly Haven textures."""
 import bpy, bmesh, sys, os, json, math, glob
 import numpy as np
 from mathutils import Matrix, Vector, Euler
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); SRC = ROOT + '/source/goods/'; TEX = ROOT + '/textures/'; ARG = sys.argv[sys.argv.index('--') + 1:]
-bpy.ops.wm.read_factory_settings(use_empty=True); g = np.random.default_rng(12); LIB = {}; MAT = {}
+bpy.ops.wm.read_factory_settings(use_empty=True); g = np.random.default_rng(12); LIB = {}; MAT = {}; EXPORT = ARG[0] == 'export'; DET = .42 if EXPORT else 1.; TOPH = [2.62]
 def image(path, data=False): i = bpy.data.images.load(path, check_existing=True); i.colorspace_settings.name = 'Non-Color' if data else 'sRGB'; return i
 def material(name, diff=None, nor=None, arm=None, tint=(1, 1, 1), scale=1., rough=.5, metal=0., glass=False, glow=0., grey=0.):      # grey = gain on a colourless copy of the cloth photo, so that the tint alone gives the dye; MAT keeps the recipe for Unreal
     if name in MAT: return bpy.data.materials[name]
@@ -27,6 +27,7 @@ def dyed(n, scale, tint): return material('MG_' + n + '_dye%02x%02x%02x' % tuple
 def surf(n, scale=1., tint=(1, 1, 1)): a = lambda s: TEX + f'{n}_{s}.jpg' if os.path.exists(TEX + f'{n}_{s}.jpg') else None; return material('MG_' + n + ('' if tint == (1, 1, 1) else '_%02x%02x%02x' % tuple(int(min(1, v) * 255) for v in tint)), a('diff'), a('nor_dx'), a('arm'), tint, scale)
 def finish_mesh(o, name, tris, turn=0., up=True):      # one mesh, standing on z = 0, centred, at most this many triangles
     me = o.data; me.transform(o.matrix_world); o.matrix_world = Matrix(); o.parent = None; me.transform(Matrix.Rotation(math.radians(turn), 4, 'Z')); n = sum(len(p.vertices) - 2 for p in me.polygons)
+    tris *= DET
     if n > tris: bpy.context.view_layer.objects.active = o; m = o.modifiers.new('d', 'DECIMATE'); m.ratio = tris / n; bpy.ops.object.modifier_apply(modifier='d'); me = o.data
     co = np.array([v.co for v in me.vertices]); lo, hi = co.min(0), co.max(0); me.transform(Matrix.Translation((-(lo[0] + hi[0]) / 2, -(lo[1] + hi[1]) / 2, -lo[2]))); me.shade_smooth() if not name.startswith('ph_') else None
     while len(me.uv_layers) > 1: me.uv_layers.remove(me.uv_layers[-1])
@@ -68,16 +69,21 @@ def cloth(key, mats, tris=40000, turn=0.):      # people/SM_<key>.fbx with other
 OUT_ = []
 def put(name, x, y, z, a=0., s=1., tilt=0., mirror=False):      # a = degrees, 0 = facing the street
     me = LIB[name][0]; M_ = Matrix.Translation((x, y, z)) @ Euler((math.radians(tilt), 0, math.radians(a))).to_matrix().to_4x4() @ Matrix.Diagonal((-s if mirror else s, s, s, 1)); OUT_.append((me, M_))
+def grid(bm, lo, hi, st=.085):      # cuts a board into small squares, so that the light kept in its corners has somewhere to sit
+    for k in range(3):
+        n = int((hi[k] - lo[k]) / st); no = [0, 0, 0]; no[k] = 1
+        for i in range(1, n + 1):
+            co = [0, 0, 0]; co[k] = lo[k] + (hi[k] - lo[k]) * i / (n + 1); bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=co, plane_no=no)
 def board(mat, x0, x1, y0, y1, z0, z1, rot=False, bev=.004):      # a real board: rounded edges, grain along its length, its own piece of the texture
-    bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1); bmesh.ops.scale(bm, vec=(x1 - x0, y1 - y0, z1 - z0), verts=bm.verts); bev and bmesh.ops.bevel(bm, geom=bm.edges[:], offset=min(bev, (z1 - z0) / 3, (x1 - x0) / 3, (y1 - y0) / 3), segments=2, affect='EDGES', profile=.5); bmesh.ops.translate(bm, vec=((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), verts=bm.verts); u = bm.loops.layers.uv.new('UVMap'); off = g.uniform(0, 4, 2)
+    bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1); bmesh.ops.scale(bm, vec=(x1 - x0, y1 - y0, z1 - z0), verts=bm.verts); bev and bmesh.ops.bevel(bm, geom=bm.edges[:], offset=min(bev, (z1 - z0) / 3, (x1 - x0) / 3, (y1 - y0) / 3), segments=2, affect='EDGES', profile=.5); bmesh.ops.translate(bm, vec=((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), verts=bm.verts); EXPORT and not MAT[mat.name]['glass'] and grid(bm, (x0, y0, z0), (x1, y1, z1)); u = bm.loops.layers.uv.new('UVMap'); off = g.uniform(0, 4, 2)
     for f in bm.faces:
         n = f.normal; k = max(range(3), key=lambda i: abs(n[i]))
         for l in f.loops: c = l.vert.co; a = (c.y, c.z) if k == 0 else (c.x, c.z) if k == 1 else (c.x, c.y); a = a[::-1] if rot else a; l[u].uv = (a[0] + off[0], a[1] + off[1])
     me = bpy.data.meshes.new('board'); bm.to_mesh(me); bm.free(); me.materials.append(mat); me.shade_smooth(); me.set_sharp_from_angle(angle=.9); OUT_.append((me, Matrix()))
 def rod(mat, a, b, r, n=12):
     a, b = Vector(a), Vector(b); bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=n, radius1=r, radius2=r, depth=(b - a).length, calc_uvs=True); me = bpy.data.meshes.new('rod'); bm.to_mesh(me); bm.free(); me.materials.append(mat); me.shade_smooth(); me.set_sharp_from_angle(angle=.9); OUT_.append((me, Matrix.Translation((a + b) / 2) @ (b - a).to_track_quat('Z', 'Y').to_matrix().to_4x4()))
-def card(mat, x, y, z, w, h, a=0., tilt=-18, uv=(0, 0, 1, 1)):      # paper: price tag, poster, sticker
-    me = bpy.data.meshes.new('card'); n = 5; bend = g.uniform(-.004, .006); V = [(w * (i / n - .5), -bend * 4 * (i / n) * (1 - i / n), h * j) for j in (0, 1) for i in range(n + 1)]; me.from_pydata(V, [], [(i, i + 1, n + 2 + i, n + 1 + i) for i in range(n)]); L = me.uv_layers.new(name='UVMap').data
+def card(mat, x, y, z, w, h, a=0., tilt=-18, uv=(0, 0, 1, 1), flat=False):      # paper: price tag, poster, sticker
+    me = bpy.data.meshes.new('card'); n = 5; bend = 0 if flat else g.uniform(-.004, .006); V = [(w * (i / n - .5), -bend * 4 * (i / n) * (1 - i / n), h * j) for j in (0, 1) for i in range(n + 1)]; me.from_pydata(V, [], [(i, i + 1, n + 2 + i, n + 1 + i) for i in range(n)]); L = me.uv_layers.new(name='UVMap').data
     for p in me.polygons:
         for l in p.loop_indices: v = me.loops[l].vertex_index; L[l].uv = (uv[0] + (uv[2] - uv[0]) * (v % (n + 1)) / n, uv[1] + (uv[3] - uv[1]) * (v // (n + 1)))
     me.materials.append(mat); OUT_.append((me, Matrix.Translation((x, y, z)) @ Euler((math.radians(tilt), 0, math.radians(a))).to_matrix().to_4x4()))
@@ -88,21 +94,23 @@ def prices():      # sheet of 32 handwritten and printed price tags
     return material('MG_prices', p, rough=.6)
 def tag(x, y, z, a=0., w=.055): i = int(g.integers(32)); u, v = i % 8 / 8, i // 8 / 4; card(prices(), x, y, z, w, w * .62, a + g.uniform(-9, 9), -20, (u + .004, v + .004, u + .121, v + .246))
 steel = lambda: material('MG_steel', rough=.22, metal=1., tint=(.62, .61, .59)); brass = lambda: material('MG_brass', rough=.3, metal=1., tint=(.60, .42, .20)); pane = lambda: material('MG_shelfglass', tint=(.80, .92, .88), glass=True); lampm = lambda: material('MG_lamp', tint=(1, .82, .60), glow=30)
-def room(w, wall, floor, deep=1.45, top=2.62, rot=False, wtint=(1, 1, 1), ws=.5):      # back, sides, floor, ceiling with a strip of spotlights; the front part of the sides is open so the next window does not show
-    W = surf(wall, ws, wtint); board(W, -w / 2, w / 2, deep, deep + .03, 0, top, rot, 0); [board(W, x - .015, x + .015, 0.02, deep, 0, top, rot, 0) for x in (-w / 2 - .015, w / 2 + .015)]; board(surf(floor, .6), -w / 2, w / 2, 0.02, deep, -.02, .0, False, 0); board(surf('white_plaster_02', .5), -w / 2, w / 2, .02, deep, top, top + .02, False, 0)
+def room(w, wall, floor, deep=1.45, top=None, rot=False, wtint=(1, 1, 1), ws=.5):      # back, sides, floor, ceiling with a strip of spotlights; the front part of the sides is open so the next window does not show
+    top = top or TOPH[0]; W = surf(wall, ws, wtint); board(W, -w / 2, w / 2, deep, deep + .03, 0, top, rot, 0); [board(W, x - .015, x + .015, 0.02, deep, 0, top, rot, 0) for x in (-w / 2 - .015, w / 2 + .015)]; board(surf(floor, .6), -w / 2, w / 2, 0.02, deep, -.02, .0, False, 0); board(surf('white_plaster_02', .5), -w / 2, w / 2, .02, deep, top, top + .02, False, 0)
     board(surf(wall, ws, tuple(v * .5 for v in wtint)), -w / 2, w / 2, deep - .014, deep, 0, .09, True, .004)      # skirting
     rod(steel(), (-w / 2 + .1, .38, top - .07), (w / 2 - .1, .38, top - .07), .012); n = max(2, int(w / .75))
     for i in range(n): x = (i + .5) / n * w - w / 2; d = Vector((g.uniform(-.25, .25), .55, -1)).normalized(); c = Vector((x, .40, top - .12)); rod(steel(), c - d * .05, c + d * .06, .032, 20); rod(lampm(), c + d * .0605, c + d * .062, .027, 20); SPOT.append((c + d * .07, d))
 SPOT = []
 def pair(name, x, y, z, a, gap=.105): a += g.uniform(-7, 7); r = math.radians(a); dx = gap / 2; put(name, x - dx * math.cos(r), y - dx * math.sin(r), z, a + g.uniform(-4, 4)); put(name, x + dx * math.cos(r) + g.uniform(-.006, .006), y + dx * math.sin(r) + g.uniform(-.02, .02), z, a + g.uniform(-4, 4), mirror=True)
-exec(open(ROOT + '/blender/shop_displays.py').read())
-def build(kind, w):
-    OUT_.clear(); SPOT.clear(); DISPLAY[kind](w); bm = bmesh.new(); ms = []; me = bpy.data.meshes.new(f'P_Win_{kind}_{round(w * 10)}'); u = bm.loops.layers.uv.new('UVMap')
+exec(open(ROOT + '/blender/shop_displays.py').read()); exec(open(ROOT + '/blender/shop_rooms.py').read()); NAME_S = dict(shoes='SEBBAT ZWIN', clothes='HWAYEJ', books='KTABI', cakes='BNINA', glasses='CHOUF', watches='LMAGANA', decor='DARNA')
+def build(kind, w, top=3.0, D=7.):
+    TOPH[0] = HT[0] = top; OUT_.clear(); SPOT.clear(); LED.clear(); DISPLAY[kind](w, D, NAME_S[kind]); bm = bmesh.new(); ms = []; me = bpy.data.meshes.new(f'P_Win_{kind}_{round(w * 10)}'); u = bm.loops.layers.uv.new('UVMap')
     for src, M_ in OUT_:
         t = src.copy(); t.transform(M_); M_.determinant() < 0 and t.flip_normals(); mp = []
         for m in src.materials: mp.append(ms.index(m) if m in ms else (ms.append(m), len(ms) - 1)[1])
         for p in t.polygons: p.material_index = mp[p.material_index]
         bm.from_mesh(t); bpy.data.meshes.remove(t)
+    for _ in range(3):      # large flat parts of a model (a painting in its frame) need points for the light too
+        E_ = [e for e in bm.edges if e.calc_length() > .14] if EXPORT else []; E_ and bmesh.ops.subdivide_edges(bm, edges=E_, cuts=2, use_grid_fill=True)
     bm.to_mesh(me); bm.free(); [me.materials.append(m) for m in ms]; o = bpy.data.objects.new(me.name, me); bpy.context.scene.collection.objects.link(o); print('WINDOW', me.name, 'faces', len(me.polygons), 'materials', len(ms), flush=True); return o, list(SPOT)
 if ARG[0] == 'preview':
     sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.samples = 90; sc.cycles.use_denoising = True; sc.cycles.transparent_max_bounces = 12; x = 0; L = []
@@ -119,3 +127,51 @@ if ARG[0] == 'preview':
     for me, M_ in OUT_: o = bpy.data.objects.new('wall', me); o.matrix_world = M_; sc.collection.objects.link(o)
     wd = bpy.data.worlds.new('w'); wd.use_nodes = True; b = wd.node_tree.nodes['Background']; b.inputs[0].default_value = (.55, .68, .9, 1); b.inputs[1].default_value = .8; sc.world = wd
     c = bpy.data.cameras.new('c'); c.lens = float(os.environ.get('LENS', 32)); o = bpy.data.objects.new('c', c); sc.collection.objects.link(o); cx = json.loads(os.environ.get('CAM', 'null')) or [[bx / 2 - .9, -bx * .95 - .4, 1.65], [bx / 2 - .15, 0, 1.6]]; o.location = cx[0]; o.rotation_euler = (Vector(cx[1]) - Vector(cx[0])).to_track_quat('-Z', 'Y').to_euler(); sc.camera = o; sc.render.resolution_x, sc.render.resolution_y = 1700, 1000; sc.view_settings.view_transform = 'AgX'; sc.view_settings.exposure = .3; sc.render.filepath = ARG[1]; bpy.ops.render.render(write_still=True); print('PREVIEW DONE')
+def lit(me, S, warm=(1., .80, .58)):      # the light of the spot lamps with its shadows, and a soft fill, worked out for every corner and kept as colour
+    from mathutils.bvhtree import BVHTree
+    while len(me.color_attributes): me.color_attributes.remove(me.color_attributes[0])      # some models bring colours of their own
+    bm = bmesh.new(); bm.from_mesh(me); gl = {i for i, m in enumerate(me.materials) if MAT[m.name]['glass']}; bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.material_index in gl], context='FACES'); tree = BVHTree.FromBMesh(bm); bm.free()
+    n = len(me.vertices); P_ = np.empty(n * 3); me.vertices.foreach_get('co', P_); P_ = P_.reshape(-1, 3); N_ = np.empty(n * 3); me.vertices.foreach_get('normal', N_); N_ = N_.reshape(-1, 3); rr = np.random.default_rng(3); E = np.zeros(n); D_ = rr.normal(size=(9, 3)); D_ /= np.linalg.norm(D_, axis=1)[:, None]; O_ = P_ + N_ * .006
+    for p, d in S:
+        for j in range(2):
+            q = np.array(p) + rr.normal(size=3) * .022; v = q - O_; r_ = np.linalg.norm(v, axis=1); v /= r_[:, None]; c = np.clip((N_ * v).sum(1), 0, 1); a = -(v @ np.array(d)); cone = np.clip((a - .62) / .25, 0, 1); cone = cone * cone * (3 - 2 * cone) + .035; e = .5 * c * cone / (r_ * r_ + .12)
+            for i in np.nonzero(e > .004)[0]:
+                if tree.ray_cast(Vector(O_[i]), Vector(v[i]), float(r_[i]) - .09)[0] is not None: e[i] = 0
+            E += e
+    A = np.zeros(n)      # how open each corner is, towards the room and the street
+    for d in D_:
+        h = d * np.sign((N_ @ d))[:, None]; h = h + N_ * .6; h /= np.linalg.norm(h, axis=1)[:, None]
+        for i in range(n): A[i] += tree.ray_cast(Vector(O_[i]), Vector(h[i]), .30)[0] is None
+    A = A / len(D_); up = .75 + .25 * N_[:, 2]; L_ = E[:, None] * np.array(warm) + (.16 * A * A * up + .012)[:, None] * np.array((1., .84, .66)); L_ = np.clip(L_ / 1.5, 0, 1); col = np.c_[L_, np.ones(n)]; lv = np.empty(len(me.loops), 'i'); me.loops.foreach_get('vertex_index', lv); at = me.color_attributes.new('Col', 'FLOAT_COLOR', 'CORNER'); at.data.foreach_set('color', col[lv].astype('f').ravel()); me.color_attributes.active_color = at; return float(E.mean())
+def export(names):
+    import subprocess, time; OUT = ROOT + '/kit/goods'; os.makedirs(OUT + '/tex', exist_ok=True); J = OUT + '/goods.json'; I = json.load(open(J)) if os.path.exists(J) else dict(meshes={}, mats={}); TX = {}
+    def tx(p):      # copies of at most 1024 points, each file once
+        if not p: return None
+        b = os.path.basename(p); par = os.path.basename(os.path.dirname(os.path.dirname(os.path.dirname(p)))) if b == 'texture.png' else ''; n = ''.join(c if c.isalnum() else '_' for c in (par or os.path.splitext(b)[0])); f = f'{OUT}/tex/{n}.jpg'
+        if not os.path.exists(f): subprocess.run(['sips', '-Z', '2048' if 'goods_' in n else '1024', '-s', 'format', 'jpeg', '-s', 'formatOptions', '92', p, '--out', f], check=True, stdout=subprocess.DEVNULL)
+        return n
+    for a in names:
+        q = a.split(':'); k, w, top = q[0], float(q[1]), float(q[2]) if len(q) > 2 else 2.62; t0 = time.time(); o, S = build(k, w, top); me = o.data; nm = f'P_Win_{k}_{round(w * 100)}' + ('T' if top > 2.7 else ''); m_ = lit(me, S); used = []
+        for part in ('', '_Pane'):
+            bm = bmesh.new(); bm.from_mesh(me); gl = {i for i, m in enumerate(me.materials) if MAT[m.name]['glass']}; bmesh.ops.delete(bm, geom=[f for f in bm.faces if (f.material_index in gl) != bool(part)], context='FACES')
+            if not bm.faces: bm.free(); continue
+            x = bpy.data.meshes.new(nm + part); bm.to_mesh(x); bm.free(); [x.materials.append(m) for m in me.materials]; e = bpy.data.objects.new(nm + part, x); bpy.context.scene.collection.objects.link(e); bpy.ops.object.select_all(action='DESELECT'); e.select_set(True); bpy.context.view_layer.objects.active = e; bpy.ops.object.material_slot_remove_unused(); used = [m.name for m in x.materials]
+            bpy.ops.export_scene.fbx(filepath=f'{OUT}/{nm + part}.fbx', use_selection=True, apply_unit_scale=True, apply_scale_options='FBX_SCALE_UNITS', axis_forward='-Y', axis_up='Z', mesh_smooth_type='FACE', colors_type='LINEAR', bake_anim=False); I['meshes'][nm + part] = dict(kind=k, w=w, top=top, mats=used, tris=sum(len(p.vertices) - 2 for p in x.polygons), made=int(time.time())); bpy.data.objects.remove(e); bpy.data.meshes.remove(x)
+            for m in used: d = MAT[m]; I['mats'][m] = dict(d, diff=tx(d['diff']), nor=tx(d['nor']), arm=tx(d['arm']), gl=bool(d['nor'] and 'nor_dx' not in d['nor']), rough_only=bool(d['arm'] and '_arm' not in os.path.basename(d['arm'])))
+        bpy.data.objects.remove(o); bpy.data.meshes.remove(me); json.dump(I, open(J, 'w'), indent=0); print('EXPORTED', nm, I['meshes'][nm]['tris'], 'triangles', len(I['meshes'][nm]['mats']), 'materials, light', round(m_, 3), round(time.time() - t0), 's', flush=True)
+if EXPORT: export(ARG[1:]); print('GOODS DONE')
+if ARG[0] == 'shop':      # a whole shop from the street: -- shop <out.png> <kind:width:depth:front(black|marble)>
+    k, w, D, fr = ARG[2].split(':'); w, D = float(w), float(D); sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.samples = int(os.environ.get('SAMPLES', 110)); sc.cycles.use_denoising = True; sc.cycles.transparent_max_bounces = 16; sc.cycles.max_bounces = 7
+    try: pf = bpy.context.preferences.addons['cycles'].preferences; pf.compute_device_type = 'METAL'; pf.get_devices(); [setattr(d, 'use', True) for d in pf.devices]; sc.cycles.device = 'GPU'
+    except Exception as e: print('CPU', e)
+    o, S = build(k, w, 3.0, D); S, LD = list(S), list(LED); FZ = .16; o.location.z = FZ
+    for p, d in S: l = bpy.data.lights.new('s', 'SPOT'); l.energy = 190; l.color = (1, .91, .78); l.spot_size = 1.3; l.spot_blend = .7; l.shadow_soft_size = .03; q = bpy.data.objects.new('s', l); sc.collection.objects.link(q); q.location = p + o.location; q.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
+    for x0, x1, y0, y1, z in LD:
+        if z > 2.5: f = bpy.data.lights.new('f', 'AREA'); f.shape = 'RECTANGLE'; f.size, f.size_y = x1 - x0, y1 - y0; f.energy = 75 * max(x1 - x0, y1 - y0); f.color = (1, .96, .9); q = bpy.data.objects.new('f', f); sc.collection.objects.link(q); q.location = ((x0 + x1) / 2, (y0 + y1) / 2, z + FZ - .004)
+    OUT_.clear(); M_ = mard() if fr == 'marble' else black(); W2_ = w / 2; board(M_, -W2_ - .55, -W2_, -.30, .06, 0, 3.9, False, .006); board(M_, W2_, W2_ + .55, -.30, .06, 0, 3.9, False, .006); board(M_, -W2_, W2_, -.30, .06, FZ + 3.0, 3.9, False, .006); board(surf('granite_tile', .6), -W2_ - .55, W2_ + .55, -.5, .02, 0, FZ, False, .006); text(NAME_S[k] + (' CASA' if fr != 'marble' else ''), 0, -.34, FZ + 3.16, .34, lacq() if fr != 'marble' else brass(), deep=.05, font='Supplemental/Futura.ttc'); wall = surf('painted_plaster_wall', .5); board(wall, -9, -W2_ - .55, -.1, .2, 0, 6, False, 0); board(wall, W2_ + .55, 9, -.1, .2, 0, 6, False, 0); board(wall, -W2_ - .55, W2_ + .55, -.1, .2, 3.9, 6, False, 0); board(surf('square_concrete_pavers', .5), -9, 9, -7, -.1, -.03, 0, False, 0)
+    board(wall, -14, 14, -16, -15.6, 0, 11, False, 0)
+    for me, m in OUT_: q = bpy.data.objects.new('w', me); q.matrix_world = m; sc.collection.objects.link(q)
+    wd = bpy.data.worlds.new('w'); wd.use_nodes = True; b = wd.node_tree.nodes['Background']; b.inputs[0].default_value = (.62, .74, .92, 1); b.inputs[1].default_value = 1.1; sc.world = wd
+    V_ = json.loads(os.environ.get('CAM', 'null')) or [[[.9, -4.6, 1.65], [-.1, 0, 1.72], 26]]
+    for i, (e, t, f) in enumerate(V_): c = bpy.data.cameras.new('c'); c.lens = f; q = bpy.data.objects.new('c', c); sc.collection.objects.link(q); q.location = e; q.rotation_euler = (Vector(t) - Vector(e)).to_track_quat('-Z', 'Y').to_euler(); sc.camera = q; sc.render.resolution_x, sc.render.resolution_y = 1600, 1000; sc.view_settings.view_transform = 'AgX'; sc.view_settings.exposure = float(os.environ.get('EXPO', .2)); sc.render.filepath = ARG[1].replace('.png', f'_{i}.png'); bpy.ops.render.render(write_still=True)
+    print('SHOP DONE')
