@@ -5,7 +5,7 @@ os.environ['R2_ONLY'] = 'none'; HERE_ = os.path.dirname(os.path.abspath(__file__
 exec(open(__file__).read())      # helpers only: import, material and instance functions
 PLACE = os.environ['PLACE']; P = json.load(open(HERE + '/places.json'))[PLACE]; KP = f'{ROOT}/kit/places/{PLACE}'; L = json.load(open(KP + '/layout.json')); STEPS = os.environ.get('PLACE_STEPS', 'tex,mat,mesh,level').split(','); DST = '/Game/Places/' + PLACE; TAG = PLACE
 if 'tex' in STEPS:
-    fs = [f for f in sorted(os.listdir(ROOT + '/textures')) if f.startswith(('asphalt_', 'concrete_pavement', 'painted_plaster', 'cirrus', 'yellow_plaster', 'white_plaster_02', 'square_concrete', 'denim', 'cotton_jersey', 'stretch_poplin', 'jogging', 'caban', 'crepe', 'palm_bark', 'mall_', 'leafy_grass', 'cine_', 'mkt_', 'home_', 'tram_', 'street_')) and not f.endswith('_rough.jpg') and not EAL.does_asset_exist('/Game/Textures/T_' + f[:-4])]
+    fs = [f for f in sorted(os.listdir(ROOT + '/textures')) if f.startswith(('asphalt_', 'concrete_pavement', 'painted_plaster', 'cirrus', 'yellow_plaster', 'white_plaster_02', 'square_concrete', 'denim', 'cotton_jersey', 'stretch_poplin', 'jogging', 'caban', 'crepe', 'palm_bark', 'mall_', 'leafy_grass', 'cine_', 'mkt_', 'home_', 'tram_', 'street_', 'mosq_')) and not f.endswith('_rough.jpg') and not EAL.does_asset_exist('/Game/Textures/T_' + f[:-4])]
     AT.import_asset_tasks([imp(f'{ROOT}/textures/{f}', '/Game/Textures', 'T_' + f[:-4]) for f in fs])
     for f in fs:
         t = ue.load_asset('/Game/Textures/T_' + f[:-4])
@@ -133,13 +133,14 @@ if 'cars' in STEPS:      # the five vehicles from blender/cars.py
         s = ue.load_asset(f'/Game/Shared/{n}_glass')
         if s: slots(s, lambda x: x); log('GLASS', n, [str(x.material_slot_name) for x in s.static_materials]); ns = s.get_editor_property('nanite_settings'); ns.set_editor_property('enabled', False); SES.set_nanite_settings(s, ns, True); SES.remove_collisions(s); EAL.save_loaded_asset(s)
 MEN = json.load(open(HERE + '/men.json'))
-if PLACE in ('lkora_mall', 'cinegrama', 'marche_central', 'bab_marrakech', 'boulevard_mohammed_v', 'rue_guedj'): exec(open(HERE + '/ue_mall.py').read())
+if PLACE in ('lkora_mall', 'cinegrama', 'marche_central', 'bab_marrakech', 'boulevard_mohammed_v', 'rue_guedj', 'hassan2'): exec(open(HERE + '/ue_mall.py').read())
 else: CLEAR = set()
 if PLACE == 'cinegrama': exec(open(HERE + '/ue_cinema.py').read())
 if PLACE == 'marche_central': exec(open(HERE + '/ue_market.py').read())
 if PLACE == 'bab_marrakech': exec(open(HERE + '/ue_gate.py').read())
 if PLACE in ('boulevard_mohammed_v', 'rue_guedj'): exec(open(HERE + '/ue_avenue.py').read())
 if PLACE == 'rue_guedj': exec(open(HERE + '/ue_home.py').read())
+if PLACE == 'hassan2': exec(open(HERE + '/ue_mosque.py').read())
 if 'mall' in STEPS: mall_materials()
 if 'mall' in STEPS or 'mallout' in STEPS: mall_outside_materials()
 if 'wear' in STEPS:      # everyday clothes from blender/streetwear.py
@@ -191,7 +192,7 @@ if 'mesh' in STEPS:
         if SG: json.dump(HAVE, open(DONE, 'w'))
         log('IMPORTED', min(i + 40, len(NEW)), 'of', len(NEW)); ue.SystemLibrary.collect_garbage()
 if 'mesh' in STEPS:      # pieces imported before their material existed carry the grey checkerboard: give them the right one
-    GROUND = {'M_MktPave', 'M_Paving', 'M_Asphalt', 'M_RoadPaint', 'M_CinePave', 'M_CineBand', 'M_RedPaving', 'M_OasisFloor', 'M_MallFloor'}
+    GROUND = {'M_MktPave', 'M_Paving', 'M_Asphalt', 'M_RoadPaint', 'M_CinePave', 'M_CineBand', 'M_RedPaving', 'M_OasisFloor', 'M_MallFloor', 'M_MosPave', 'M_StreetPave'}
     for n, mat in L['meshes'].items():
         s = ue.load_asset(f'{DST}/{n}')
         if not s: continue
@@ -214,7 +215,7 @@ if 'level' in STEPS:
             if k: a.static_mesh_component.set_material(next(j for j, x in enumerate(a.static_mesh_component.static_mesh.static_materials) if str(x.material_slot_name).startswith('body')), ue.load_asset(f'/Game/Materials/M_Body_{n[2:]}_{k[i % len(k)]}')); [a.static_mesh_component.set_material(j, ue.load_asset(f'/Game/Materials/M_Plate_{(i * 7 + 3) % 32}')) for j, x in enumerate(a.static_mesh_component.static_mesh.static_materials) if str(x.material_slot_name).startswith('M_CarPlate')]
             if n.startswith('X_') and EAL.does_asset_exist(f'/Game/Shared/{n}_glass'): g_ = spawn(ue.load_asset(f'/Game/Shared/{n}_glass'), a.get_actor_location(), a.get_actor_rotation(), f'{part}_{i}_glass', 'Street'); g_.set_actor_scale3d(a.get_actor_scale3d()); g_.static_mesh_component.set_editor_property('cast_shadow', False); g_.attach_to_actor(a, '', ue.AttachmentRule.KEEP_WORLD, ue.AttachmentRule.KEEP_WORLD, ue.AttachmentRule.KEEP_WORLD, False)
         hp = dict(X_sedan=(-.37, -.06, .50), X_taxi_b=(-.37, -.16, .54), X_taxi_a=(-.33, -.20, .47), X_van=(-.37, -.06, .60)).get(n)      # hip points from blender/cars_inside.py; every taxi has its driver, of the other cars every third
-        if hp and z > -1 and ('taxi' in n or i % 3 == 0) and EAL.does_asset_exist('/Game/Shared/X_driver0'): r_ = math.radians(rz); dj = (2, 0, 3, 1)[i * 7 % 4] if 'taxi' not in n else (2, 0)[i % 2]; d_ = spawn(ue.load_asset(f'/Game/Shared/X_driver{dj}'), U(x + math.cos(r_) * hp[0] - math.sin(r_) * hp[1], y + math.sin(r_) * hp[0] + math.cos(r_) * hp[1], z + hp[2]), ue.Rotator(roll=0, pitch=0, yaw=-rz), f'Driver_{i}', 'Street')
+        if hp and z > -1 and ('taxi' in n or i % 3 == 0) and EAL.does_asset_exist('/Game/Shared/X_driver0'): r_ = math.radians(rz); dj = (2, 0, 3, 1)[i * 7 % 4] if 'taxi' not in n else (0, 2, 3)[sum('taxi' in q[0] for q in L['props'][:i]) % 3]; d_ = spawn(ue.load_asset(f'/Game/Shared/X_driver{dj}'), U(x + math.cos(r_) * hp[0] - math.sin(r_) * hp[1], y + math.sin(r_) * hp[0] + math.cos(r_) * hp[1], z + hp[2]), ue.Rotator(roll=0, pitch=0, yaw=-rz), f'Driver_{i}', 'Street')
     VIEWS = [L['shots'][k] for k in os.environ['PLACE_VIEW'].split(',')] if os.environ.get('PLACE_VIEW') else list(L.get('shots', {}).values()); SHOTS = json.loads(os.environ.get('PLACE_SHOTS', '[]')); EVS = [] if SHOTS else [v.get('ev') for v in VIEWS]; WTS = [] if SHOTS else [v.get('temp') for v in VIEWS]; SHOTS = SHOTS or [[v['eye'], v['look'], v['focal'], v.get('vshift', 0)] for v in VIEWS]; E0 = G(P['eye']) if 'eye' in P else SHOTS[0][0]; WALK = []; EYES = [s_[0] for s_ in SHOTS] or [E0]      # shots: [[eye], [look], focal] in scene metres
     for j, (w, x, y, z, rz) in enumerate(L.get('people', [])):      # MetaHumans frozen at a moment of their walk, each in the clothes draped for that moment
         w = str(w); c = MEN[w]; rot = ue.Rotator(roll=0, pitch=0, yaw=-rz)

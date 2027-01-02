@@ -1,0 +1,10 @@
+# The Hassan II Mosque's own materials; run by ue_place.py after ue_mall.py (step `mosque`). Textures: scripts/mosque_textures.py
+def mosque_materials():
+    sm, fl = [ue.load_asset('/Game/Materials/' + n) for n in ('M_ScanMaster', 'M_Flat')]; tx = lambda n: dict(Color=n + '_diff', Normal=n + '_nor_dx', ARM=n + '_arm')
+    for n, t, w, tint, kw in (('Stone', 'mosq_stone', 4., (1., .97, .92), dict(Desat=.12, VarLo=.90, VarHi=1.04, MacroLo=.84, MacroHi=1.08, NormalAmt=.8, Spec=.4)), ('Carved', 'mkt_carvedwhite', .95, (.98, .90, .80), dict(Desat=.25, VarLo=.9, VarHi=1.05, MacroLo=.84, MacroHi=1.06, NormalAmt=1.5, Spec=.3)),
+        ('Teal', 'mosq_teal', .9, (1., 1., 1.), dict(Desat=.08, VarLo=.9, VarHi=1.05, MacroLo=.8, MacroHi=1.1, Spec=.6)), ('Rosette', 'mosq_rosette', 12.7, (1., 1., 1.), dict(Desat=.10, VarLo=1, VarHi=1, MacroLo=.85, MacroHi=1.1, Spec=.6)), ('Zellige', 'mosq_rosette', 4.4, (1., 1., 1.), dict(Desat=.10, VarLo=1, VarHi=1, MacroLo=.85, MacroHi=1.1, Spec=.6)),
+        ('Dado', 'mosq_dado', 1.0, (1., 1., 1.), dict(Desat=.08, VarLo=1, VarHi=1, MacroLo=.8, MacroHi=1.1, Spec=.6)), ('Screen', 'mosq_screen', 2.2, (.95, .92, .85), dict(Desat=.15, VarLo=1, VarHi=1, MacroLo=.85, MacroHi=1.08, NormalAmt=1.2, Spec=.5)), ('Bronze', 'mosq_bronze', 1.15, (.95, .95, .95), dict(Desat=.1, VarLo=1, VarHi=1, MacroLo=.8, MacroHi=1.15, Metal=.55, NormalAmt=1.2)),
+        ('Ceiling', 'mosq_ceiling', 3.0, (.92, .80, .66), dict(Desat=.15, VarLo=1, VarHi=1, MacroLo=.85, MacroHi=1.08, NormalAmt=1.4, Spec=.3)), ('Roof', 'mosq_roof', 2.0, (1., 1., 1.), dict(Desat=.12, VarLo=1, VarHi=1, MacroLo=.7, MacroHi=1.2, NormalAmt=1.2, Spec=.55)), ('Pave', 'mosq_pave', 14., (.95, .93, .90), dict(Desat=.15, VarLo=1, VarHi=1, MacroLo=.78, MacroHi=1.1, NormalAmt=.8, Spec=.45, RoughMul=.9))):
+        inst('M_Mos' + n, sm, dict(TileU=1 / w, TileV=1 / w, **kw), dict(Tint=tint), tx(t))
+    inst('M_MosWhite', fl, dict(Rough=.55, VarLo=.95, VarHi=1.02, MacroLo=.88), dict(Tint=(.66, .60, .51))); inst('M_MosGold', fl, dict(Rough=.30, Metal=.9, VarLo=1, VarHi=1, MacroLo=.85), dict(Tint=(.80, .52, .17)))
+if 'mosque' in STEPS: mosque_materials()

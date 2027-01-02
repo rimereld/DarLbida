@@ -224,7 +224,8 @@
   ]
  },
  "lkora_mall": {
-  "lumenq": 1.0, "lampk": 2.0,
+  "lumenq": 1.0,
+  "lampk": 2.0,
   "name": "Lkora Mall (after Morocco Mall, Ain Diab)",
   "center": [
    0,
@@ -258,7 +259,22 @@
   "ev": 13.4,
   "temp": 6600.0,
   "contrast": 1.1,
-  "shots": {"palms": {"eye": [259.5, -15.6, 1.7], "look": [243, -12.2, 4.6], "focal": 24, "ev": 11.8, "temp": 6800}, 
+  "shots": {
+   "palms": {
+    "eye": [
+     259.5,
+     -15.6,
+     1.7
+    ],
+    "look": [
+     243,
+     -12.2,
+     4.6
+    ],
+    "focal": 24,
+    "ev": 11.8,
+    "temp": 6800
+   },
    "aquarium": {
     "eye": [
      164.6,
@@ -424,6 +440,76 @@
      3.2
     ],
     "focal": 28
+   },
+   "foyer": {
+    "eye": [
+     -17,
+     4.6,
+     1.7
+    ],
+    "look": [
+     8,
+     -4.5,
+     1.9
+    ],
+    "focal": 20,
+    "ev": 6.5
+   },
+   "corridor": {
+    "eye": [
+     16,
+     0.5,
+     1.7
+    ],
+    "look": [
+     29,
+     -1.0,
+     2.0
+    ],
+    "focal": 20,
+    "ev": 6
+   },
+   "hall_big": {
+    "eye": [
+     -31,
+     -10.6,
+     6.9
+    ],
+    "look": [
+     -9,
+     -20,
+     3.4
+    ],
+    "focal": 20,
+    "ev": 5
+   },
+   "hall_4d": {
+    "eye": [
+     6.2,
+     -20.3,
+     2.0
+    ],
+    "look": [
+     17,
+     -13,
+     3.3
+    ],
+    "focal": 20,
+    "ev": 5
+   },
+   "hall_red": {
+    "eye": [
+     42.3,
+     -16.4,
+     3.75
+    ],
+    "look": [
+     26,
+     -16.9,
+     4.1
+    ],
+    "focal": 22,
+    "ev": 5
    }
   }
  },
@@ -833,5 +919,113 @@
    }
   },
   "evmin": 11.3
+ },
+ "hassan2": {
+  "lumenq": 1.0,
+  "seed": 5,
+  "name": "Hassan II Mosque on the sea",
+  "center": [
+   0,
+   0
+  ],
+  "sun": [
+   158,
+   40
+  ],
+  "axis": {
+   "origin": [
+    -13.5,
+    -38.35
+   ],
+   "dir": [
+    0.9983453873517365,
+    -0.05750206564560194
+   ]
+  },
+  "cirrus": true,
+  "fog": 0.012,
+  "falloff": 0.05,
+  "lux": 95000,
+  "sky": 1.0,
+  "mie": 0.01,
+  "skylum": [
+   1.75,
+   2.0,
+   2.1
+  ],
+  "ev": 13.6,
+  "temp": 6000.0,
+  "contrast": 1.08,
+  "evmin": 11.0,
+  "photos": "Proportions measured on free photos from Wikimedia Commons (articles on the Hassan II Mosque)",
+  "shots": {
+   "photo": {
+    "eye": [
+     60,
+     -182,
+     1.7
+    ],
+    "look": [
+     14,
+     0,
+     1.7
+    ],
+    "focal": 17,
+    "vshift": 6.6
+   },
+   "minaret": {
+    "eye": [
+     52,
+     -96,
+     1.7
+    ],
+    "look": [
+     4,
+     0,
+     62
+    ],
+    "focal": 19
+   },
+   "gallery": {
+    "eye": [
+     10.3,
+     -53.4,
+     1.7
+    ],
+    "look": [
+     43,
+     -34,
+     3.6
+    ],
+    "focal": 20,
+    "ev": 11.6
+   },
+   "portal": {
+    "eye": [
+     70,
+     -27,
+     1.7
+    ],
+    "look": [
+     70.3,
+     8,
+     10.5
+    ],
+    "focal": 20
+   },
+   "sea": {
+    "eye": [
+     -215,
+     -150,
+     2.0
+    ],
+    "look": [
+     0,
+     40,
+     38
+    ],
+    "focal": 24
+   }
+  }
  }
 }
