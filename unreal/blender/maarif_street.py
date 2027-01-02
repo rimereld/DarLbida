@@ -35,8 +35,9 @@ for w, l in MAIN:
             a, b = along(l, o, d)[0], along(l, o, d + 3)[0]; m = Point(*((a + b) / 2)); ROAD.buffer(-.6).contains(m) and not junction.contains(m) and dash(a, b)
     if not one:
         for d in np.arange(.5, l.length - 4, 4.2): a, b = along(l, 0, d)[0], along(l, 0, d + 4.1)[0]; m = Point(*((a + b) / 2)); ROAD.contains(m) and not junction.contains(m) and dash(a, b, .16)
+ZB = []
 def zebra(c, ang, width):      # bars across a road of this width; ang = direction of traffic
-    t = np.array((math.cos(ang), math.sin(ang))); n = np.array((-t[1], t[0]))
+    t = np.array((math.cos(ang), math.sin(ang))); n = np.array((-t[1], t[0])); ZB.append(LineString([np.array(c) - n * width / 2, np.array(c) + n * width / 2]).buffer(4.6, cap_style=2))
     for o in np.arange(-width / 2 + .6, width / 2 - .3, 1.05): a = np.array(c) + n * o; ROAD.buffer(-.2).contains(Point(*a)) and dash(a - t * 1.6, a + t * 1.6, .5)
 for l, d in ((L1, 42), (L2, L2.length - 40), (L1, 128), (L2, L2.length - 126), (L1, 290), (L2, L2.length - 300)): p, t = along(l, 0, d); zebra(p, math.atan2(t[1], t[0]), 14)
 MS = LineString([(-770, 67), (-655, 43), (-548, 27), (-398, 14), (-240, 13), (-107, 24), (-9, 36)]); [zebra(along(MS, 0, MS.project(Point(x, 20)))[0], .09, 20.5) for x in (-70, -128, -622)]
@@ -45,6 +46,12 @@ for n, b, m in (('ExtRoad', GR, 'M_Asphalt'), ('ExtPaintDark', PTD, 'M_VCMatte')
 exec(open(f'{ROOT}/blender/street_details.py').read()); street_details(ROAD, land.difference(BED).difference(HULL).difference(PARKS), 0, .14, (-70, 40), 70.); street_details(ROAD, land.difference(BED).difference(HULL).difference(PARKS), 0, .14, (-615, 35), 60., seed=8, tag='2')
 # ------------------------------------------------ houses: the mapped ones, and blocks of flats where the map is empty
 BIG_ = unary_union([l for w, l in MAIN]); CEN = Point(0, 10); HOT = Point(-612, 10); near_main = lambda p: p.distance(BIG_) < 36 or p.distance(CEN) < 115 or p.distance(HOT) < 75; nb = 0; KIND = ('hr', 'deco', 'hr', 'grid')
+shop0 = shop; SHOPN = (('HWAYEJ ZWINA', 'clothes'), ('SEBBAT W SAFI', 'shoes'), ('TILIFOUN SHOP', 'phones'), ('PARFUMERIE RIHA', 'perfume'), ('SSAK DYALI', 'bags'), ('HLIWAT LKHIR', 'sweets'), ('LIBRAIRIE KTABI', 'books'), ('CAFTAN LALLA', 'clothes'), ('SPORT CASA', 'shoes'), ('DHEB W LOUIZ', 'perfume')); sk = [0]
+def shop(S, x0, x1, z0, z1, r, tone):      # the shops people walk past get windows one can look into
+    m = np.array(S.p((x0 + x1) / 2, 0)[:2]); near = min(np.hypot(*(m - q)) for q in ((-60, 30), (0, 20), (-610, 20), (-170, 280))) < 78; faces_road = near and ROAD.distance(Point(*(m + S.n * 4))) < 6
+    if not faces_road or r.random() < .30 or x1 - x0 < 1.7: return shop0(S, x0, x1, z0, z1, r, tone)
+    a, b, t = x0 + .25, x1 - .25, z1 - 1.05; S.hole(FB['Wall'], x0, x1, z0, z1, a, b, z0, t, .35, (1, 0, tone)); nm, kd = SHOPN[sk[0] % 10]; sk[0] += 3 if sk[0] % 2 else 1; k = CV[int(gv.integers(len(CV)))]; S.box(FB['Frame'], a, b, z0, z0 + .4, -.45, -.28, (1, 0, .3)); [S.box(FB['Frame'], q - .03, q + .03, z0 + .4, t, -.40, -.30, (1, 0, .3)) for q in (a + .03, b - .03)]; vitrine(S, a, b, z0 + .4, t, .36, kd); S.box(TB, x0 + .1, x1 - .1, z1 - .98, z1 - .30, 0, .14, tuple(v * .8 for v in k)); lum = sum(k) / 3; write(TB, S, nm, (x0 + x1) / 2, z1 - .64, .30, .12, (.72, .69, .62) if lum < .36 else (.05, .04, .04), sk[0] % 4, (x1 - x0) * .8)
+    if r.random() < .35: w = r.uniform(.9, 1.3); q = [S.p(a, t - .30, w), S.p(b, t - .30, w), S.p(b, t + .05, .02), S.p(a, t + .05, .02)]; cc = (r.random() * .54, r.random() * .7, .5); u = [(0, 0), (b - a, 0), (b - a, w), (0, w)]; FB['Shop'].poly(q, u, cc); FB['Shop'].poly(q[::-1], u, cc); S.quad(FB['Shop'], a, b, t - .5, t - .30, w, cc)
 WALLS = {k: Buf() for k in ('White', 'Cream', 'Ochre', 'Pink')}
 def house(p, fl, sd):
     r = ccw(Polygon(p.exterior).simplify(.45).exterior.coords); r = r[np.hypot(*(r - np.roll(r, -1, 0)).T) > .5]
@@ -109,7 +116,7 @@ for _ in range(90):
 # ------------------------------------------------ traffic: jammed at the lights, as in the photos; Casablanca's red petits taxis
 CARS = []; EYES = [v['eye'] for v in P['shots'].values()]; KINDS = ('sedan', 'taxi_a', 'sedan', 'van', 'taxi_b', 'sedan', 'taxi_a')
 def car(p, a, k=None):
-    if any(np.hypot(*(p - q)) < 5.6 and abs((p - q) @ np.array((math.cos(math.radians(a)), math.sin(math.radians(a))))) > 1.9 or np.hypot(*(p - q)) < 2.3 for q in CARS) or any(math.hypot(p[0] - e[0], p[1] - e[1]) < 6.5 for e in EYES) or not ROAD.buffer(-1.2).contains(Point(*p)): return
+    if any(z.contains(Point(*p)) for z in ZB) or any(np.hypot(*(p - q)) < 5.6 and abs((p - q) @ np.array((math.cos(math.radians(a)), math.sin(math.radians(a))))) > 1.9 or np.hypot(*(p - q)) < 2.3 for q in CARS) or any(math.hypot(p[0] - e[0], p[1] - e[1]) < 6.5 for e in EYES) or not ROAD.buffer(-1.2).contains(Point(*p)): return
     CARS.append(p); put('X_' + (k or KINDS[int(g.integers(len(KINDS)))]), *p, 0, a - 90)
 for w, l in MAIN:
     one = w['oneway'] == 'yes'; z_ = l in (L1, L2) or l.equals(L1) or l.equals(L2)

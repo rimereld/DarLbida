@@ -20,7 +20,7 @@ for a, b in zip(hr_, np.roll(hr_, -1, 0)):
         u, v = i * wb, (i + 1) * wb; S.box(TD, u, u + .35, .14, G0 - .75, -.5, .05, (.05, .048, .047)); S.box(TD, v - .35, v, .14, G0 - .75, -.5, .05, (.05, .048, .047)); k = (i * 7 + int(S.l)) % 5
         if corner_: S.box(TD, u + .35, v - .35, .14, G0 - .75, -.5, -.3, (.30, .30, .29)); [S.box(TD, u + .35, v - .35, z, z + .02, -.31, -.285, (.16, .16, .155)) for z in np.arange(.3, G0 - .8, .11)]; continue
         if k == 2: [S.box(TD, u + .35, v - .35, z, z + .10, -.36, -.335 + .02, (.33, .325, .31)) for z in np.arange(.14, G0 - .8, .115)]; continue
-        S.quad(FB['Glass'], u + .35, v - .35, .5, 3.7, -.35, (1, 0, float(g.random()))); S.box(TD, u + .35, v - .35, .14, .5, -.5, -.3, (.04, .04, .04)); S.box(TB, u + .35, v - .35, 3.7, G0 - .75, -.45, -.12, [(.03, .03, .035), (.40, .03, .02), (.03, .10, .16), (.05, .05, .05), (.42, .24, .03)][k]); t = ('HOTEL SAFAR' if 2 * i == nb_ - nb_ % 2 and S.n[1] > .5 else ('QAHWA SAFAR', 'BOUTIQUE ZINA', 'PARFUMERIE RIHA', 'SPORT W SAFI', 'GLACES BERDA')[k]); write(GW, S, t, (u + v) / 2, 4.18, .42, -.12, (.78, .76, .72), 1, wb * .7)
+        vitrine(S, u + .35, v - .35, .5, 3.68, .35, 'lobby' if 2 * i == nb_ - nb_ % 2 and S.n[1] > .5 else ('cafe', 'clothes', 'shoes', 'shoes', 'sweets')[k]); S.box(TD, u + .35, v - .35, .14, .5, -.5, -.3, (.04, .04, .04)); S.box(TB, u + .35, v - .35, 3.7, G0 - .75, -.45, -.12, [(.03, .03, .035), (.40, .03, .02), (.03, .10, .16), (.05, .05, .05), (.42, .24, .03)][k]); t = ('HOTEL SAFAR' if 2 * i == nb_ - nb_ % 2 and S.n[1] > .5 else ('QAHWA SAFAR', 'BOUTIQUE ZINA', 'PARFUMERIE RIHA', 'SPORT W SAFI', 'GLACES BERDA')[k]); write(GW, S, t, (u + v) / 2, 4.18, .42, -.12, (.78, .76, .72), 1, wb * .7)
         for x in (u + .38, (u + v) / 2, v - .38): S.box(TD, x - .03, x + .03, .14, 3.7, -.37, -.29, (.06, .06, .065))
     # glass skin: tall clear panes over low smoky ones, black joints, some windows tilted open
     for f in range(5):
@@ -32,11 +32,11 @@ for a, b in zip(hr_, np.roll(hr_, -1, 0)):
     for i in range(n + 1): S.box(TD, max(0, i * w - .018), min(S.l, i * w + .018), G0, HTOP - .3, -.02, .03, (.05, .05, .055))
     S.box(TS, 0, S.l, G0 + 5 * HF, HTOP + .3, -.25, .04, cs(.5, .6))
     if corner_:      # the cut corner: name in letters, big screen, name again on the roof
-        write(GW, S, 'HOTEL SAFAR', S.l / 2, 14.2, .95, .05, (.80, .79, .77), 1, S.l * .8); z0, z1 = 15.6, HTOP + 1.6; S.box(TD, .6, S.l - .6, z0 - .2, z1 + .2, .0, .45, (.03, .03, .03)); nx, nz = 46, 36; W_ = S.l - 1.6
+        write(GW, S, 'HOTEL SAFAR', S.l / 2, 14.2, .95, .05, (.80, .79, .77), 1, S.l * .8); z0, z1 = 15.6, HTOP + 1.6; S.box(TD, .6, S.l - .6, z0 - .2, z1 + .2, .0, .45, (.03, .03, .03)); nx, nz = 120, 92; W_ = S.l - 1.6
         for i in range(nx):
             for j in range(nz):
                 u, v = (i + .5) / nx, (j + .5) / nz; q_ = (math.sin(u * 7 + 1.1 * math.sin(v * 5)) + math.cos(v * 6.3 - u * 2)) * .5; c_ = np.array((.02, .06, .34)) * (1 - v) + np.array((.60, .20, .03)) * v ** 2 + np.array((.02, .10, .10)) * max(0, q_)
-                if math.hypot((u - .68) * W_ / (z1 - z0), v - .62) < .17: c_ = np.array((.85, .55, .10))
+                if math.hypot((u - .22) * W_ / (z1 - z0), v - .46) < .13: c_ = np.array((.85, .55, .10))
                 if v < .26 + .10 * math.sin(u * 9) * math.sin(u * 4 + 1): c_ = np.array((.04, .012, .05))
                 SCR.poly([S.p(.8 + W_ * i / nx, z0 + (z1 - z0) * j / nz, .46), S.p(.8 + W_ * (i + 1) / nx, z0 + (z1 - z0) * j / nz, .46), S.p(.8 + W_ * (i + 1) / nx, z0 + (z1 - z0) * (j + 1) / nz, .46), S.p(.8 + W_ * i / nx, z0 + (z1 - z0) * (j + 1) / nz, .46)], [(0, 0)] * 4, tuple(map(float, c_)))
         write(SCR, S, 'MARHBA BIK', S.l / 2, z1 - 1.25, 1.0, .46, (.85, .84, .80), 1, W_ * .8); write(SCR, S, 'F DARLBIDA', S.l / 2, z1 - 2.6, .75, .46, (.85, .84, .80), 1, W_ * .7); write(TD, S, 'HOTEL SAFAR', S.l / 2, HTOP + 3.0, 1.1, -.3, (.10, .025, .02), 1, S.l * .75); [tube(TD, [S.p(S.l * x, HTOP, -.3), S.p(S.l * x, HTOP + 3.0, -.3)], .05, 6, (.1, .1, .1)) for x in (.2, .4, .6, .8)]

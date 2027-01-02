@@ -9,6 +9,7 @@ g = np.random.default_rng(21); MAPS = json.load(open(ROOT + '/maps/maarif.json')
 def ccw(p): p = np.asarray(p, float); p = p[:-1] if np.hypot(*(p[0] - p[-1])) < .01 else p; return p if area(p) > 0 else p[::-1]
 def part(f, a, b): s = open(f'{ROOT}/blender/{f}').read(); i = s.index(a); return s[i:s.index(b, i)]
 exec(part('market.py', '# ------------------------------------------------ drawing on a wall plane', 'def horseshoe(')); KERB = .14; exec(open(f'{ROOT}/blender/casa_facades.py').read()); rr = random.Random(21)
+exec(open(f'{ROOT}/blender/shop_windows.py').read())
 TS, TG, TF, TD, TB, GW = [Buf() for _ in range(6)]; cs = lambda a=.8, b=1.: (1, 0, float(g.uniform(a, b)))
 # ------------------------------------------------ the towers: single, double and five-storey windows, little drain notches in rows
 H, BAND, FL = 115., 5.6, 3.86
@@ -70,7 +71,7 @@ for a, b in zip(pr, np.roll(pr, -1, 0)):
     pane(S, TS, sbox(0, 0, S.l, HP).difference(unary_union([sbox(u, .16, v, 3.55) for u, v in HO] + [sbox(x, z, x + 1.1, z + 1.25) for x, z in SQ])), 0, c)
     for x, z in SQ: reveal(S, TS, [(x, z), (x, z + 1.25), (x + 1.1, z + 1.25), (x + 1.1, z), (x, z)], 0, -.42, c); S.quad(TG, x, x + 1.1, z, z + 1.25, -.4, (1, 0, float(g.uniform(0, 1)))); S.box(TF, x + .52, x + .58, z, z + 1.25, -.4, -.34, (1, 0, .4))
     for u, v in HO:      # shop windows with goods lit behind them
-        reveal(S, TS, [(u, .16), (u, 3.55), (v, 3.55), (v, .16), (u, .16)], 0, -.6, c); s_ = SN[ns % len(SN)]; ns += 1; S.quad(FB['Glass'], u, v, .55, 3.0, -.5, (1, 0, float(g.random()))); S.box(TD, u, v, .16, .55, -.6, -.45, (.05, .05, .05)); S.box(TB, u, v, 2.98, 3.55, -.55, -.12, s_[1]); write(GW, S, s_[0], (u + v) / 2, 3.27, .30, -.12, (.75, .73, .68), ns % 4, (v - u) * .8); dx = u + (v - u) * .62
+        reveal(S, TS, [(u, .16), (u, 3.55), (v, 3.55), (v, .16), (u, .16)], 0, -.6, c); s_ = SN[ns % len(SN)]; ns += 1; vitrine(S, u, v, .55, 2.98, .5, ('cafe', 'clothes', 'perfume', 'phones', 'watches', 'cafe', 'books', 'glasses', 'clothes')[(ns - 1) % 9]); S.box(TD, u, v, .16, .55, -.6, -.45, (.05, .05, .05)); S.box(TB, u, v, 2.98, 3.55, -.55, -.12, s_[1]); write(GW, S, s_[0], (u + v) / 2, 3.27, .30, -.12, (.75, .73, .68), ns % 4, (v - u) * .8); dx = u + (v - u) * .62
         for x in (u + .03, dx, dx + 1.0, v - .03): S.box(TD, x - .03, x + .03, .16, 3.0, -.52, -.44, (.07, .07, .075))
         S.box(TD, dx + .1, dx + .13, .95, 1.35, -.44, -.38, (.5, .5, .5))
     [notch(S, .8 + k * 1.2, 4.75, .2) for k in range(int((S.l - 1) / 1.2))]; S.box(TS, 0, S.l, 3.9, 4.15, 0, .35, c)
@@ -78,6 +79,7 @@ for a, b in zip(pr, np.roll(pr, -1, 0)):
 q = offset(pr, .35); TS.flat([q], HP - .9, cs(.45, .55))
 for a, b, c, d in zip(pr, np.roll(pr, -1, 0), np.roll(q, -1, 0), q): TS.poly([(*a, HP), (*b, HP), (*c, HP), (*d, HP)], [a, b, c, d], cs()); TS.poly([(*c, HP - .9), (*d, HP - .9), (*d, HP), (*c, HP)], [(0, 0), (5, 0), (5, 1), (0, 1)], cs())
 exec(open(f'{ROOT}/blender/maarif_hotel.py').read()); exec(open(f'{ROOT}/blender/maarif_street.py').read())
+vitrines_done(ext)
 for n_, b, m_, s_ in (('Stone', TS, 'M_TwinConcrete', 0), ('Glass', TG, 'M_TwinGlass', 0), ('Frame', TF, 'M_FrameWhite', 0), ('Dark', TD, 'M_VCMatte', 0), ('Band', TB, 'M_VCSatin', 0), ('Letters', GW, 'M_TwinSign', 0)): emit(n_, b, m_, s_)
 pieces('Tw', ['Stone', 'Glass', 'Frame', 'Dark', 'Band', 'Letters', 'HotelBlades', 'HotelScreen'], 30., False); pieces('Town', TOWN, 50., False); pieces('Ext', EXT, 60., False)
 finish()
