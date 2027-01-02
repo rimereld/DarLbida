@@ -1,5 +1,5 @@
 # The small things on the ground of every street: manholes, drains at the kerb, service hatches, dead leaves, paper and cigarette ends. Borrowed by the street scripts: street_details(road, pavement, height of road, height of pavement, centre, radius)
-def street_details(road, pave, zr, zp, c0, rad, seed=7, leaves=1.):
+def street_details(road, pave, zr, zp, c0, rad, seed=7, leaves=1., tag=''):
     rg = np.random.default_rng(seed); IR, LT_ = Buf(), Buf(); c0 = np.array(c0, float); U0 = [(0, 0)] * 4; iron = lambda: (.085 * rg.uniform(.8, 1.15), .080, .076)
     def flat_box(B, c, t, a0, a1, b0, b1, z0, z1, col, sides=True):      # block lying on the ground, t = its long direction
         n = np.array((-t[1], t[0])); q = [c + t * a + n * b for a, b in ((a0, b0), (a1, b0), (a1, b1), (a0, b1))]; uv = [tuple(p) for p in q]; B.poly([(*p, z1) for p in q], uv, col)
@@ -49,4 +49,4 @@ def street_details(road, pave, zr, zp, c0, rad, seed=7, leaves=1.):
         for _ in range(rg.poisson(l * 5. * leaves * (.25 + clump))): p = a + t * rg.uniform(0, l) + n * abs(rg.normal(.02, .16)); scrap(p, zr, rg.uniform(.015, .032), rg.uniform(.035, .075), LV[rg.integers(5)], .014)
         for _ in range(rg.poisson(l * .55)): p = a + t * rg.uniform(0, l) + n * rg.normal(.1, .35); scrap(p, zr if (p - a) @ n > 0 else zp, .008, .028, (.42, .36, .26) if rg.random() < .6 else (.40, .22, .09), .003)
         for _ in range(rg.poisson(l * .10)): p = a + t * rg.uniform(0, l) + n * abs(rg.normal(.05, .22)); scrap(p, zr, rg.uniform(.04, .10), rg.uniform(.06, .15), [(.42, .41, .39), (.36, .33, .28), (.08, .16, .28), (.34, .05, .04)][rg.choice(4, p=(.5, .3, .1, .1))], .03)
-    ext('ExtIron', IR, 'M_CastIron'); ext('ExtLitter', LT_, 'M_VCMatte'); print('STREET DETAILS manholes', len(M_), 'hatches', len(H_), 'edges', len(EDGE), 'faces', len(IR.f), len(LT_.f))
+    ext('ExtIron' + tag, IR, 'M_CastIron'); ext('ExtLitter' + tag, LT_, 'M_VCMatte'); print('STREET DETAILS manholes', len(M_), 'hatches', len(H_), 'edges', len(EDGE), 'faces', len(IR.f), len(LT_.f))

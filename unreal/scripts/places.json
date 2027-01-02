@@ -1051,7 +1051,7 @@
    ]
   },
   "cirrus": true,
-  "fog": 0.014,
+  "fog": 0.008,
   "falloff": 0.05,
   "lux": 88000,
   "sky": 1.15,
@@ -1062,7 +1062,7 @@
    2.1
   ],
   "ev": 13.5,
-  "temp": 6200.0,
+  "temp": 6900.0,
   "contrast": 1.08,
   "evmin": 11.0,
   "photos": "Wikimedia Commons: Maarif, Morocco panoramio (2) and (7), CC BY 3.0; Twin Center, Boulevard Mohamed Zerktouni, CC BY-SA 3.0",
@@ -1119,6 +1119,32 @@
      5
     ],
     "focal": 22
+   },
+   "hotel": {
+    "eye": [
+     -654,
+     51,
+     1.7
+    ],
+    "look": [
+     -598,
+     -3,
+     7
+    ],
+    "focal": 20
+   },
+   "blades": {
+    "eye": [
+     -556,
+     40,
+     1.7
+    ],
+    "look": [
+     -603,
+     12,
+     10
+    ],
+    "focal": 22
    }
   },
   "people": [
@@ -1145,6 +1171,18 @@
     -62,
     12.5,
     130
+   ],
+   [
+    3,
+    -622,
+    33,
+    95
+   ],
+   [
+    10,
+    -566,
+    41.5,
+    175
    ]
   ]
  }

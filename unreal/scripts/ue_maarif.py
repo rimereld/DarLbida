@@ -1,7 +1,13 @@
 # Maarif's own materials; run by ue_place.py after ue_home.py (step `maarif`)
 def maarif_materials():
     sm, fa = [ue.load_asset('/Game/Materials/' + n) for n in ('M_ScanMaster', 'M_Facade')]; tx = lambda n: dict(Color=n + '_diff', Normal=n + '_nor_dx', ARM=n + '_arm')
-    inst('M_TwinStone', fa, dict(Streaks=.34, StreakAt=.52, Gain=2.8), dict(White=(.93, .90, .835), Old=(.79, .75, .68), Dirt=(.50, .455, .385)))
+    for n, w, o, s in (('White', (.92, .88, .79), (.74, .68, .58), .30), ('Cream', (.90, .78, .57), (.70, .57, .39), .34), ('Ochre', (.80, .54, .27), (.60, .39, .20), .34), ('Pink', (.84, .60, .46), (.64, .43, .32), .36)): inst('M_Casa' + n, fa, dict(Streaks=s, StreakAt=.50, Gain=2.7, Chips=.7), dict(White=w, Old=o, Dirt=(.50, .44, .36)))
+    # the towers: smooth cream concrete panels, one tone per panel, thin joints, rain runs under the ledges
+    m = Mat('M_TwinConcrete'); vc, z, ap, flat_, P_, relief, soft, edge, w1, w2, off = worn_frame(m); mk = lambda a, **k: (lambda x: (m.link(a, x, ''), x)[1])(m.e('ComponentMask', **{**dict(r=False, g=False, b=False), **k})); px, pz = m.mul(mk(ap, r=True), 1 / 275.), m.mul(m.sub(z, 14.), 1 / 193.); fr = lambda a: (lambda x: (m.link(a, x, ''), x)[1])(m.e('Frac')); fl = lambda a: (lambda x: (m.link(a, x, ''), x)[1])(m.e('Floor'))
+    jo = m.sat(m.add(m.sat(m.mul(m.sub(.0065, fr(px)), 400.)), m.sat(m.mul(m.sub(.0095, fr(pz)), 300.)))); jo = m.mul(jo, m.sub(1., flat_)); tone = fr(m.mul(fr(m.add(m.mul(fl(px), .3719), m.mul(fl(pz), .6173))), 17.31))
+    st, st2, big, fine = m.tex('Streak', 'rough_plaster_broken_disp', m.mul(ap, k2(m, 1 / 190., 1 / 2900.))), m.tex('Streak2', 'rough_plasterbrick_05_disp', m.mul(ap, k2(m, 1 / 560., 1 / 5200.))), m.tex('Big', 'rough_plasterbrick_05_disp', m.mul(P_, 1 / 1900.)), m.tex('Fine', 'rough_plaster_broken_disp', m.mul(P_, 1 / 70.))
+    run = m.mul(m.mul(m.sat(m.mul(m.sub(.47, (st, 'R')), 3.)), m.sat(m.mul(m.sub((st2, 'R'), .38), 3.))), m.sub(1., flat_)); low = m.sat(m.sub(1., m.mul(z, 1 / 130.))); col = m.mul(m.vp('Tint', (.66, .605, .505)), m.lerp(.945, 1.03, tone)); col = m.mul(col, m.lerp(.90, 1.05, soft((big, 'R')))); col = m.mul(col, m.lerp(.96, 1.03, soft((fine, 'R'))))
+    col = m.lerp(col, m.mul(col, k3(m, .66, .60, .52)), m.mul(run, .50)); col = m.lerp(col, m.mul(col, k3(m, .60, .52, .42)), m.mul(low, .55)); col = m.mul(col, m.lerp(1., .62, jo)); m.out(col, 'BASE_COLOR'); m.out(m.sat(m.add(.66, m.mul(run, .2))), 'ROUGHNESS'); m.out(m.c(.32), 'SPECULAR'); relief([(m.tex('Relief', 'white_plaster_02_nor_dx', m.mul(P_, 1 / 240.)), .35)]); m.done()
     inst('M_TwinPave', sm, dict(TileU=.5, TileV=.5, Desat=.6, MacroLo=.68, MacroHi=1.12, VarLo=1, VarHi=1), dict(Tint=(1.15, 1.02, .88)), tx('square_concrete_pavers'))
     k3 = lambda m, *v: m.e('Constant3Vector', constant=ue.LinearColor(*v, 1))
     # office glass: blue-grey mirror, every pane a little different, one in six with a blind down, rain marks on all
