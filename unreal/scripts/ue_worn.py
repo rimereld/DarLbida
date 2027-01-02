@@ -14,11 +14,11 @@ def worn_frame(m):
     off = lambda at, e, low, k=22.: m.sat(m.mul(m.sub(m.add(loose, m.add(m.mul(edge, e), low)), at), k))
     return vc, z, ap, flat_, P_, relief, soft, edge, w1, w2, off
 def painted():
-    for n, metal in (('M_VCMatte', 0), ('M_VCSatin', 1)):
+    for n, metal, far in (('M_VCMatte', 0, 0.), ('M_VCSatin', 1, 0.), ('M_ShopFrame', 1, .13)):      # far: newer paint, chips only here and there
         m = Mat(n, two=True); vc, z, ap, flat_, P_, relief, soft, edge, w1, w2, off = worn_frame(m); ro, am = (.42, .55) if metal else (.82, 1.)
         big, fine, str_ = m.tex('Big', 'rough_plasterbrick_05_disp', m.mul(P_, 1 / 290.)), m.tex('Fine', 'rough_plaster_broken_disp', m.mul(P_, 1 / 62.)), m.tex('Streaks', 'rough_plaster_broken_disp', m.mul(ap, k2(m, 1 / 75., 1 / 900.)))
         g_, f_ = soft((big, 'R')), soft((fine, 'R'), 1.6); low = m.mul(m.mul(m.sat(m.sub(1., m.mul(z, 1 / 75.))), m.sat(m.mul(m.add(z, 40.), .05))), m.lerp(.25, 1., g_)); k = m.mul(m.lerp(1 - .20 * am, 1 + .10 * am, g_), m.lerp(1 - .14 * am, 1 + .08 * am, f_)); run = m.mul(m.sat(m.mul(m.sub(.40, (str_, 'R')), 3.)), m.sub(1., flat_)); k = m.mul(k, m.sub(1., m.mul(run, .18 * am)))
-        chip = m.mul(off(.94 if metal else .92, .46 if metal else .40, m.mul(low, .08)), m.sp('Chips', .9)); k = m.mul(k, m.lerp(1., .74, (w1, 'B'))); col = m.mul((vc, ''), k)
+        chip = m.mul(off((.94 if metal else .92) + far, .46 if metal else .40, m.mul(low, .08)), m.sp('Chips', .9)); k = m.mul(k, m.lerp(1., .74, (w1, 'B'))); col = m.mul((vc, ''), k)
         if metal:      # dust film on dark paint, rust where it has come off, a rusty run below
             rust = m.lerp(k3(m, .050, .020, .009), k3(m, .175, .070, .024), f_); col = m.lerp(col, k3(m, .175, .150, .118), m.mul((w2, 'B'), m.sp('DustFilm', .17))); col = m.lerp(col, rust, m.mul(run, .22)); under = m.lerp(rust, k3(m, .26, .25, .235), m.mul(edge, soft((w2, 'R'), 3.)))
         else: under = m.lerp((vc, ''), k3(m, .300, .262, .215), .72); col = m.mul(col, m.sub(1., m.mul((w1, 'G'), .55)))

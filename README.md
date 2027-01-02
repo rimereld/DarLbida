@@ -104,6 +104,10 @@ The Twin Center towers on Boulevard Zerktouni, and the hotel with the orange bla
 
 ![Boulevard Zerktouni and the two towers](unreal/renders/readme/maarif_boulevard.jpg)
 
+The shops along the pavement are whole rooms, built after photos of real shops in Casablanca:
+
+![Clock shop, pastry shop, shoe shop and clothes shop](unreal/renders/readme/maarif_shops.jpg)
+
 | The towers | The hotel |
 |---|---|
 | ![People crossing below the towers](unreal/renders/readme/maarif_twin.jpg) | ![The hotel with the orange blades](unreal/renders/readme/maarif_hotel.jpg) |

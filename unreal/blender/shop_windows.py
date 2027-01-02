@@ -13,8 +13,9 @@ def shutter(S, a, b, z0, z1, d):      # roller shutter down: curved slats, side 
         for (q0, y0), (q1, y1) in zip(((0, 0), (.02, .012), (.055, .012), (.075, 0)), ((.02, .012), (.055, .012), (.075, 0), (.085, -.004))): VF.poly([S.p(a, z + q0, -d + y0), S.p(b, z + q0, -d + y0), S.p(b, z + q1, -d + y1), S.p(a, z + q1, -d + y1)], [(0, 0)] * 4, k)
     S.box(VF, a, b, z0, z0 + .10, -d - .02, -d + .025, c); [S.box(VF, x, x + .07, z0, z1, -d - .03, -d + .04, tuple(v * .8 for v in c)) for x in (a, b - .07)]; S.box(VF, a, b, z1 - .02, z1, -d - .2, -d + .05, tuple(v * .7 for v in c)); m = (a + b) / 2; S.box(VF, m - .05, m + .05, z0 + .03, z0 + .08, -d + .02, -d + .05, (.10, .10, .10))
 def vitrine(S, a, b, z0, z1, d, kind, inside=None):
-    w = b - a; t = S.t; pick = None; f = lambda x, y: tuple(S.p(x, 0, -y)[:2])
-    for k, D in rooms(w, kind):
+    w = b - a; t = S.t; pick = None; inside = inside and inside.buffer(-d - .03, join_style=2)      # stay clear of the windows and shutters round the corner
+    f = lambda x, y: tuple(S.p(x, 0, -y)[:2])
+    for k, D in sorted(rooms(w, kind), key=lambda q: -q[1] if min(a, S.l - b) < 6.5 else 0):      # near a corner the short room first: it leaves space for the shops of the other street
         D = -D; R_ = Polygon([f(a - .03, d + .05), f(b + .03, d + .05), f(b + .03, d + D + .08), f(a - .03, d + D + .08)])
         if (inside is None or R_.difference(inside).area < .05) and not any(R_.intersection(q).area > .01 for q in TAKEN): pick = k; TAKEN.append(R_.buffer(-.01)); break
     SIZES.append((kind, float(w), float(z1 - z0), bool(pick)))
@@ -29,4 +30,4 @@ def vitrine(S, a, b, z0, z1, d, kind, inside=None):
     for x0, x1, h0, h1, y in G: P_ = lambda x, h: S.p(a + x, z0 + h, -d - y); VG.poly([P_(x0, h0), P_(x1, h0), P_(x1, h1), P_(x0, h1)], [(x0, h0), (x1, h0), (x1, h1), (x0, h1)], (1, r, .5))
     return pick
 def vitrines_done(ext):
-    print('SHOPS', len(VT), 'shutters down', len(SIZES) - len(VT), {k: sum(v[1] == k for v in VT) for k in GOODS}); json.dump(VT, open(OUT + '/windows.json', 'w')); emit('ShopGlassV', VG, 'M_WindowPane'); VG.f and pieces('ShopGlassV', ['ShopGlassV'], 40., False); emit('ShopFrameV', VF, 'M_VCSatin'); VF.f and pieces('ShopFrameV', ['ShopFrameV'], 40., False)
+    print('SHOPS', len(VT), 'shutters down', len(SIZES) - len(VT), {k: sum(v[1] == k for v in VT) for k in GOODS}); json.dump(VT, open(OUT + '/windows.json', 'w')); emit('ShopGlassV', VG, 'M_WindowPane'); VG.f and pieces('ShopGlassV', ['ShopGlassV'], 40., False); emit('ShopFrameV', VF, 'M_ShopFrame'); VF.f and pieces('ShopFrameV', ['ShopFrameV'], 40., False)

@@ -11,7 +11,7 @@ def emit(name, b, mat, smooth=0, world=False):      # local -> scene metres; smo
     raw(name, b, mat); me = meshes[name][0].data
     if mat in WORN and not smooth and not name.startswith('P_'): worn(me, *WORN[mat])
     if smooth: bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=.002); bm.to_mesh(me); bm.free(); me.shade_smooth(); me.set_sharp_from_angle(angle=smooth)
-WORN = dict(M_VCMatte=(.009, 2), M_VCSatin=(.005, 2), M_FencePaint=(.004, 1), M_AvStone=(.016, 2), M_AvWhite=(.014, 2), M_AvDark=(.014, 2), M_HomeWhite=(.014, 2), M_HomeGround=(.014, 2), M_HomeWall=(.016, 2), M_CineConcrete=(.014, 2), M_CinePlaster=(.014, 2), M_MktWall=(.016, 2), M_MktStone=(.016, 2), M_MktCarved=(.006, 1), M_TramMetal=(.004, 2), M_WhitePaint=(.006, 2), M_RailSteel=(.004, 1))
+WORN = dict(M_VCMatte=(.009, 2), M_VCSatin=(.005, 2), M_ShopFrame=(.003, 2), M_FencePaint=(.004, 1), M_AvStone=(.016, 2), M_AvWhite=(.014, 2), M_AvDark=(.014, 2), M_HomeWhite=(.014, 2), M_HomeGround=(.014, 2), M_HomeWall=(.016, 2), M_CineConcrete=(.014, 2), M_CinePlaster=(.014, 2), M_MktWall=(.016, 2), M_MktStone=(.016, 2), M_MktCarved=(.006, 1), M_TramMetal=(.004, 2), M_WhitePaint=(.006, 2), M_RailSteel=(.004, 1))
 def worn(me, w, n, top=7.):      # no perfect right angles: outer edges that one can see from the street are rounded and run a little crooked; the rounded faces carry 0 in the fourth colour channel, where paint and plaster come off first
     bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=.0006); col = bm.loops.layers.float_color['Col']; rr = random.Random(len(me.polygons)); span = {}
     def wide(f, e):      # how far the face reaches away from this edge

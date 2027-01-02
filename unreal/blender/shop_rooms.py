@@ -2,7 +2,7 @@
 # black ceiling with lines of light and spots, tall glass in thin black frames with the sliding door left open. Run by shop_goods.py. x across, +y into the shop, z 0 = floor.
 LED, RNG = [], g; HT = [3.0]
 def led(x0, x1, y0, y1, z, w_=6.): LED.append((x0, x1, y0, y1, z)); board(material('MG_led', tint=(1., .95, .86), glow=w_), x0, x1, y0, y1, z, z + .012, bev=0)
-black = lambda: material('MG_blackmetal', TEX + 'tram_metal2_diff.png', TEX + 'tram_metal2_nor_dx.png', TEX + 'tram_metal2_arm.png', (.09, .09, .095), 1.5); blackp = lambda: surf('white_plaster_02', .4, (.045, .045, .05)); paint = lambda n, t, k=.3: material('MG_paint_' + n, TEX + 'white_plaster_02_diff.jpg', TEX + 'white_plaster_02_nor_dx.jpg', TEX + 'white_plaster_02_arm.jpg', t, k, grey=gain('white_plaster_02')); whitep = lambda: paint('white', (1., .99, .96), .35); marb = lambda: material('MG_marblewhite', TEX + 'goods_marblewhite_diff.jpg', rough=.16, scale=.42); mard = lambda: surf('marble_01', .5, (.30, .30, .31))
+black = lambda: material('MG_blackmetal', TEX + 'tram_metal2_diff.png', TEX + 'tram_metal2_nor_dx.png', TEX + 'tram_metal2_arm.png', (.09, .09, .095), 1.5); blackp = lambda: surf('white_plaster_02', .4, (.045, .045, .05)); paint = lambda n, t, k=.3: material('MG_wall_' + n, TEX + 'goods_softplaster_diff.jpg', TEX + 'white_plaster_02_nor_dx.jpg', TEX + 'white_plaster_02_arm.jpg', t, k, grey=gain('goods_softplaster')); whitep = lambda: paint('white', (1., .99, .96), .35); marb = lambda: material('MG_marblewhite', TEX + 'goods_marblewhite_diff.jpg', rough=.16, scale=.42); mard = lambda: surf('marble_01', .5, (.30, .30, .31))
 oakl = lambda: surf('laminate_floor_02', .55, (1.25, 1.1, .92)); lacq = lambda: material('MG_lacquerwhite', TEX + 'goods_lacquer_diff.jpg', tint=(1.02, 1.01, .99), scale=.8, rough=.28)
 def text(txt, x, y, z, h, mat, a=0., deep=.02, font='Supplemental/Futura.ttc', wmax=99):
     cu = bpy.data.curves.new('t', 'FONT'); cu.body = txt; cu.font = bpy.data.fonts.load('/System/Library/Fonts/' + font, check_existing=True); cu.align_x = 'CENTER'; cu.extrude = deep / 2; cu.size = 1; o = bpy.data.objects.new('t', cu); bpy.context.scene.collection.objects.link(o); bpy.context.view_layer.update(); me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(o); co = np.array([v.co for v in me.vertices]); k = min(h / np.ptp(co[:, 1]), wmax / np.ptp(co[:, 0])); me.transform(Matrix.Diagonal((k, k, 1, 1)) @ Matrix.Translation((-(co[:, 0].min() + np.ptp(co[:, 0]) / 2), -co[:, 1].min(), 0))); me.materials.clear(); me.materials.append(mat); [me.uv_layers.remove(q) for q in list(me.uv_layers)]; me.uv_layers.new(name='UVMap')
@@ -82,7 +82,7 @@ def worn_(key, f, trim=None, tris=12000, flat=None):      # one piece of clothin
     if flat: o.data.transform(Matrix.Diagonal((.86, flat, 1, 1)))
     finish_mesh(o, nm, tris); co = np.array([v.co for v in LIB[nm][0].vertices]); LIB[nm] += (keep, z0); return nm
 def dummy_man(who, x, y, z, a, top, legs, shoe=4, trim=None):      # a white glossy figure, dressed: all parts share the place they had on the body
-    sx = dict(zip('45678', (.90, .76, .84, .86, .90)))[who]; M_ = Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(a), 4, 'Z') @ Matrix.Diagonal((sx, sx * .96, 1, 1))      # shop figures are slimmer than people
+    sx = dict(zip('45678', (.80, .70, .75, .76, .76)))[who]; M_ = Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(a), 4, 'Z') @ Matrix.Diagonal((sx, sx * .96, 1, 1))      # shop figures are slimmer than people
     for key, f in ((f'Man_{who}M', None), (f'Top_{who}M', top), (f'Legs_{who}M', legs), (f'Shoes_{who}M', shoe)):
         nm = f'dm_{key}_{f}'
         if nm not in LIB:
@@ -116,7 +116,7 @@ def r_clothes(w, D, name):      # New Balance and Alcott: pale stone floor, blac
             elif j % 3 == 0: rail(X - side * .30, y + .03, y1 - .03, 1.92, side, tops)
             else: rail(X - side * .30, y + .03, y1 - .03, 2.0, side, tops[3:]); rail(X - side * .30, y + .03, y1 - .03, .98, side, legs)
             board(lacq(), *sorted((X, X - side * .36)), y, y1, 2.18, 2.205, False, .003); led(*sorted((X - side * .30, X - side * .315)), y + .03, y1 - .03, 2.172, 3.); [folded(X - side * .18, q, 2.205, 90, int(g.integers(2, 5)), TW) for q in np.arange(y + .25, y1 - .1, .5) if g.random() < .7]; y = y1 + .03; j += 1
-    figs = [('7', 11, 2, 11), ('6', 4, 7, None), ('8', 8, 4, None), ('4', 5, 2, None), ('7', 6, 4, None), ('6', 7, 2, None)]; figs = [f for f in figs if os.path.exists(ROOT + f'/people/SM_Man_{f[0]}M.fbx')]; k = int(w * 10) % len(figs)
+    figs = [('7', 11, 2, 11), ('6', 4, 7, None), ('8', 8, 4, None), ('4', 5, 2, None), ('7', 9, 4, None), ('6', 7, 2, None)]; figs = [f for f in figs if os.path.exists(ROOT + f'/people/SM_Man_{f[0]}M.fbx')]; k = int(w * 10) % len(figs)
     spots = [(a / 2 + b / 2, b - a) for a, b, _, _ in pn[:-1]]; n = 0      # figures behind the glass beside the door
     for xc, ww in spots:
         ww = min(ww, 1.5) - .1; board(lacq(), xc - ww / 2, xc + ww / 2, .25, 1.0, 0, .22, False, .006); m_ = 2 if ww > 1.15 else 1
