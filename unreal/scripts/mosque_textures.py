@@ -53,9 +53,9 @@ if want('screen'):      # the mosaic screens over the doors: yellow flowers, bla
     im, d, W = canvas(); d.rectangle([0, 0, W, W], fill=hexc((.82, .80, .70))); G_ = 4
     for i in range(G_):
         for j in range(G_):
-            for o, (c1, c2) in enumerate((((.72, .56, .24), BLK), (GRN, (.72, .56, .24)))):
-                x, y = (i + .5 + o * .5) / G_, (j + .5 + o * .5) / G_; wrap(lambda a, b: rosette(d, W, x + a, y + b, 6, .118, ((.82, .80, .70), c1, c1, (.90, .88, .80), c2, BLK), .0060, math.pi / 6 * o))
-    glaze('screen', im, .2, 160, 5.)
+            for o, (c1, c2) in enumerate((((.74, .50, .13), BLK), ((.10, .30, .24), (.74, .50, .13)))):
+                x, y = (i + .5 + o * .5) / G_, (j + .5 + o * .5) / G_; wrap(lambda a, b: rosette(d, W, x + a, y + b, 6, .124, ((.80, .76, .62), c1, c1, (.90, .86, .74), c2, BLK), .0042, math.pi / 6 * o))
+    glaze('screen2', im, .2, 160, 5.)
 if want('teal'):      # plain glazed squares behind the carved arches; .5 m
     K = 6; a, b = (u * K) % 1, (v * K) % 1; tn = r.random((K, K))[(v * K).astype(int), (u * K).astype(int)]; e = np.minimum(np.minimum(a, 1 - a), np.minimum(b, 1 - b)) / K; j = ss(.002, .006, e); col = mix(C(.035, .33, .27), C(.09, .52, .43), np.clip(.2 + .5 * tn + .5 * (n2 - .3), 0, 1)) * (.85 + .3 * n1)[..., None]; col = mix(C(.50, .50, .42), col, j); save('teal', col, .5 * j + .12 * n2 + .1 * tn, .16 + .55 * (1 - j) + .14 * n3, 3.)
 if want('roof'):      # half-round green tiles in rows; one repeat 2 m: 8 channels, 5 courses
@@ -82,4 +82,19 @@ if want('ceiling'):      # carved and gilded plaster over the galleries; one rep
         for j in range(G_):
             x, y = (i + .5) / G_, (j + .5) / G_; wrap(lambda a, b: rosette(d, W, x + a, y + b, 20, .215, ((.5,) * 3, (.75,) * 3, (.7,) * 3, (.3,) * 3, (.8,) * 3, (.4,) * 3), .0030)); q = .5 / G_; wrap(lambda a, b: rosette(d, W, x + q + a, y + q + b, 8, .10, ((.4,) * 3, (.7,) * 3, (.6,) * 3, (.3,) * 3, (.7,) * 3, (.5,) * 3), .0030))
     h = down(im).mean(-1); col = mix(C(.40, .23, .085), C(.86, .70, .42), np.clip(h * 1.05 + .15 * (n2 - .5), 0, 1)); save('ceiling', col, h, .62 + .1 * n2, 7.)
+if want('carved'):      # carved stone in the colour of the walls: leaves and scrolls, one repeat is .95 m; the cut comes from the market's stucco
+    from PIL import ImageFilter
+    K_ = 2; W = N * K_; im = Image.new('L', (W, W), 38); d = ImageDraw.Draw(im); G_ = 2; c_ = lambda x, y: (x * W, (1 - y) * W)
+    def petal(x, y, a, r0, r1, w, v):      # a leaf from r0 to r1 along the angle a, with a cut along its middle
+        P = lambda t, s_: c_(x + math.cos(a) * (r0 + (r1 - r0) * t) - math.sin(a) * s_, y + math.sin(a) * (r0 + (r1 - r0) * t) + math.cos(a) * s_); ts = np.linspace(0, 1, 15); wd = [w * math.sin(math.pi * t ** .75) for t in ts]; d.polygon([P(t, q) for t, q in zip(ts, wd)] + [P(t, -q) for t, q in list(zip(ts, wd))[::-1]], fill=v); d.line([P(.12, 0), P(.85, 0)], fill=int(v * .45), width=int(.0035 * W))
+    def flower(x, y, n, R0, v):
+        for k in range(n): a = 2 * math.pi * k / n; petal(x, y, a, R0 * .24, R0 * .96, R0 * .155 * 8 / n, v); petal(x, y, a + math.pi / n, R0 * .46, R0 * .99, R0 * .085 * 8 / n, int(v * .8))
+        q = R0 * .2; d.ellipse([*c_(x - q, y + q), *c_(x + q, y - q)], fill=v); q *= .5; d.ellipse([*c_(x - q, y + q), *c_(x + q, y - q)], fill=70)
+    def ring(x, y, r_, w, v): d.ellipse([*c_(x - r_ - w, y + r_ + w), *c_(x + r_ + w, y - r_ - w)], outline=v, width=int(2 * w * W))
+    for i in range(G_):
+        for j in range(G_):
+            x, y = (i + .5) / G_, (j + .5) / G_; wrap(lambda a, b: flower(x + a, y + b, 12, .175, 205)); wrap(lambda a, b: flower(x + .25 + a, y + .25 + b, 8, .105, 185)); [wrap(lambda a, b: flower(x + p + a, y + q_ + b, 6, .045, 170)) for p, q_ in ((.25, 0), (0, .25))]
+    for i in range(G_):
+        for j in range(G_): x, y = (i + .5) / G_, (j + .5) / G_; wrap(lambda a, b: (ring(x + a, y + b, .200, .0085, 245), ring(x + .25 + a, y + .25 + b, .128, .0075, 235)))
+    a = np.asarray(im.filter(ImageFilter.GaussianBlur(5)).resize((N, N), Image.LANCZOS), float) / 255; a = np.clip(a * (.94 + .12 * n2) - .10 * ss(.68, .8, n3), 0, 1); col = mix(C(.60, .505, .390), C(.895, .835, .730), np.clip(a * 1.12 - .05, 0, 1) ** .75) * (.90 + .16 * n1)[..., None]; save('carved', col, a, .80 + .08 * n2, 9.)
 print('mosque textures ok')

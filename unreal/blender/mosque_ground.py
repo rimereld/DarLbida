@@ -31,12 +31,13 @@ n0 = 260; gx, gy = np.linspace(-420, -120, n0), np.linspace(-230, 120, n0 + 40);
 for k, a in ((5, .9), (11, .5), (26, .45), (61, .38), (120, .22)):
     q = r_.random((k + 2, k + 2)); yy, xx = np.meshgrid(np.linspace(0, k, len(gy)), np.linspace(0, k, len(gx)), indexing='ij'); i, j = yy.astype(int), xx.astype(int); f, h = yy % 1, xx % 1; f, h = f * f * (3 - 2 * f), h * h * (3 - 2 * h); H_ += a * ((q[i, j] * (1 - h) + q[i, j + 1] * h) * (1 - f) + (q[i + 1, j] * (1 - h) + q[i + 1, j + 1] * h) * f)
 H_ = (H_ / 2.45 - .5) * 3.4; V_ = [[(x, y, SEA - .05 + float(H_[j, i]) - max(0, cl.distance(Point(x, y)) - 45) * .04) for i, x in enumerate(gx)] for j, y in enumerate(gy)]
+def rock(q): h = float(np.mean([p[2] for p in q])) - SEA; w_ = float(g.uniform(.8, 1.15)); k = max(0., min(1., (h + .1) / 1.0)); moss = (.060, .075, .022) if (math.sin(q[0][0] * .21) + math.sin(q[0][1] * .17 + 1.3) + g.uniform(-.9, .9)) > .3 else (.085, .060, .042); return tuple(float(w_ * ((1 - k) * a + k * b)) for a, b in zip(moss, (.185, .145, .105)))      # weed on the wet parts, bare brown rock above
 for j in range(len(gy) - 1):
-    for i in range(len(gx) - 1): q = [V_[j][i], V_[j][i + 1], V_[j + 1][i + 1], V_[j + 1][i]]; (not LAND.contains(Point(*q[0][:2])) or not LAND.contains(Point(*q[2][:2]))) and max(p[2] for p in q) > SEA - .6 and RE.poly(q, [p[:2] for p in q], (1, 0, float(g.uniform(.4, 1))))
+    for i in range(len(gx) - 1): q = [V_[j][i], V_[j][i + 1], V_[j + 1][i + 1], V_[j + 1][i]]; (not LAND.contains(Point(*q[0][:2])) or not LAND.contains(Point(*q[2][:2]))) and max(p[2] for p in q) > SEA - .6 and RE.poly(q, [p[:2] for p in q], rock(q))
 for i in range(-10, 10):
     for j in range(-3, 16): x, y = i * 400., j * 400.; SE_.poly([(x, y, SEA), (x + 400, y, SEA), (x + 400, y + 400, SEA), (x, y + 400, SEA)], [(x, y), (x + 400, y), (x + 400, y + 400), (x, y + 400)])
 FAR = Buf(); big(FAR, sbox(-3000, -2600, 3000, -555).union(sbox(-3000, -2600, -615, -560)).union(sbox(635, -2600, 3000, -100)), -.3, 400.)
-for n_, b, m_ in (('ExtPlaza', PL, 'M_MosPave'), ('ExtPave', GP, 'M_StreetPave'), ('ExtRoad', GR, 'M_Asphalt'), ('ExtLawn', GL, 'M_Lawn'), ('ExtKerb', KB, 'M_CineConcrete'), ('ExtSeaWall', SW_, 'M_MosStone')): ext(n_, b, m_)
+for n_, b, m_ in (('ExtPlaza', PL, 'M_MosPave'), ('ExtPave', GP, 'M_StreetPave'), ('ExtRoad', GR, 'M_Asphalt'), ('ExtLawn', GL, 'M_Lawn'), ('ExtKerb', KB, 'M_CineConcrete'), ('ExtSeaWall', SW_, 'M_MosTravertine')): ext(n_, b, m_)
 emit('ExtReef', RE, 'M_Reef', 1.2); emit('ExtSea', SE_, 'M_Sea'); emit('ExtFar', FAR, 'M_Paving')
 # ------------------------------------------------ star basins, lamps, benches
 AQ = Buf()

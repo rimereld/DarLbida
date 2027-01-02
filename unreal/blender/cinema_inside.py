@@ -24,8 +24,8 @@ TF = Buf(); TF.poly([(9.5, YE - .1, FZ), (-9.5, YE - .1, FZ), (-9.5, 3.6, FZ), (
 CP.poly([(-9.5, .6, FZ), (9.5, .6, FZ), (9.5, 3.6, FZ), (-9.5, 3.6, FZ)], [(0, 0)] * 4, (.014, .012, .013))
 for j, y in enumerate(np.arange(.85, 3.5, .36)):
     for x in np.arange(-8.9 + (j % 3) * .55, 9.0, 1.65):
-        V, F, w, hh = letters('CINEGRAMA', 1); k = .098 / hh
-        if abs(x) + w * k / 2 < 9.45: [CP.poly([(x - V[a][0] * k, y - V[a][1] * k, FZ + .002) for a in f], [(0, 0)] * len(f), (.10, .085, .080)) for f in F]
+        V, F, w, hh = letters('CINEGRAMA', 1); F = [f for f in F if min(V[a][2] for a in f) > .01]; k = .098 / hh
+        if abs(x) + w * k / 2 < 9.45: [CP.poly([(x - V[a][0] * k, y - V[a][1] * k, FZ + .008) for a in f], [(0, 0)] * len(f), (.10, .085, .080)) for f in F]
 ST0, ST1 = -22.4, -14.84      # the stairs: foot and head along x
 well = sbox(-20.4, 4.7, ST1, FY1); cel = sbox(-FX, FY0, FX, FY1).union(sbox(-9.5, FY1 - .01, 9.5, YE)).difference(well)
 XC = 10.; cor = sbox(XC, FY0, FX, FY1); ent = sbox(*EN[:1], EN[2], EN[1], YE); slab(LW, cel.difference(cor).difference(ent), CH, down=True, c=CBLU); slab(LW, ent.intersection(cel), CH, down=True, c=(.007, .007, .008)); slab(LW, cor, CH, down=True, c=(.007, .007, .008))      # past XC the corridor: black ceiling, light strips
@@ -106,7 +106,7 @@ for x, y, a in ((28.6, 2.4, 180), (28.6, .9, 180), (28.6, -.9, 180), (28.6, -2.4
     ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a)); T5 = lambda p, x=x, y=y, ca=ca, sa=sa: (x + p[0] * ca - p[1] * sa, y + p[0] * sa + p[1] * ca, FZ + p[2]); col = (.33, .020, .014)
     rbox(LW, (0, 0, .25), (.80, 1.0, .30), .05, col, T5); rbox(LW, (.05, 0, .44), (.66, .70, .14), .06, col, T5); rbox(LW, (-.34, 0, .55), (.18, 1.0, .62), .07, col, T5); [rbox(LW, (0, s * .43, .42), (.80, .16, .44), .06, col, T5) for s in (-1, 1)]
 for x, y in ((9.2, -6.2), (-9.9, -6.3), (-16., -6.4), (12., 6.3)): lathe(LW, (x, y), [(0, FZ), (.24, FZ), (.27, FZ + .72), (.285, FZ + .74), (.285, FZ + .80), (.25, FZ + .82), (.20, FZ + .80), (.18, FZ + .5), (0, FZ + .5)], 28, (.010, .010, .011))
-for x in (-12., 4., 18.): box(LW, (x, .6), .9, .06, CH - .34, CH - .06, 0, CDK); [write(LS, Side((x + f * .4, .6 - f * .03), (x - f * .4, .6 - f * .03)), 'KHROJ' if f > 0 else 'SORTIE', .4, CH - .20, .13, .0, (.35, 1, .45), 0) for f in (1, -1)]
+for x in (-12., 4., 18.): box(LW, (x, .6), .9, .06, CH - .34, CH - .06, 0, CDK); [write(LS, Side((x + f * .4, .6 + f * .03), (x - f * .4, .6 + f * .03)), 'KHROJ' if f > 0 else 'SORTIE', .4, CH - .20, .13, .0, (.35, 1, .45), 0) for f in (1, -1)]
 for x0_, x1_ in ((-9.3, -4.6), (-4.6, -.95), (.95, 4.6), (4.6, 9.3)):      # red rope between posts, open in the middle
     for x in {x0_, x1_}: lathe(ST, (x, 3.72), [(0, FZ), (.16, FZ), (.16, FZ + .025), (.028, FZ + .05), (.028, FZ + .95), (.045, FZ + .96), (.045, FZ + 1.0), (0, FZ + 1.02)], 20)
     tube(LW, [(x0_ + (x1_ - x0_) * t, 3.72, FZ + .90 - .22 * 4 * t * (1 - t)) for t in np.linspace(0, 1, 15)], .019, 8, (.26, .010, .012))
@@ -127,7 +127,7 @@ def seat_red(B, y):      # plain red cloth seat with a round top
     K, K2 = (.235, .007, .012), (.275, .009, .015); T = tilt_(-.20, .46, 12); rbox(B, (.05, y, .42), (.52, .49, .15), .06, K2); rbox(B, (.03, y, .27), (.40, .42, .18), .02, CDK); rbox(B, (-.235, y, .80), (.13, .535, .66), .062, K, T)
 def arm_red(B, y): rbox(B, (.0, y, .38), (.44, .06, .50), .02, (.010, .010, .011)); rbox(B, (.03, y, .655), (.48, .085, .05), .022, (.016, .015, .016))
 for nm, n, pit_, f_, h_ in (('P_SeatsRed', 5, .62, seat_red, arm_red), ('P_SeatsBig', 5, .66, seat_big, arm_big), ('P_Seats4D', 3, .72, seat_4d, arm_4d)):
-    B = Buf(); [f_(B, (i - (n - 1) / 2) * pit_) for i in range(n)]; [h_(B, (i - n / 2) * pit_) for i in range(n + 1)]; emit(nm, B, 'M_VCSatin', .9, world=True)
+    B = Buf(); [f_(B, (i - (n - 1) / 2) * pit_) for i in range(n)]; [h_(B, (i - n / 2) * pit_) for i in range(n + 1)]; emit(nm, B, 'M_CineVelvet' if nm == 'P_SeatsRed' else 'M_CineLeather', .9, world=True)
 def hall(x0, x1, y0, y1, zc, rows, pit_, rise, xr, fwd, seats, ng, wg, cw, cc, led=None):      # shell, steps and seats; fwd = way the seats look; x0 < x1
     S_ = dict(l=Side((x0, y1), (x1, y1)), r=Side((x1, y0), (x0, y0)), a=Side((x0, y0), (x0, y1)), b=Side((x1, y1), (x1, y0))); xs, xb = (x1, x0) if fwd > 0 else (x0, x1)
     S_ = {k: Side(S.p(S.l, 0)[:2], S.p(0, 0)[:2]) if (S.n @ (np.array(((x0 + x1) / 2, (y0 + y1) / 2)) - S.a)) < 0 else S for k, S in S_.items()}
@@ -182,12 +182,12 @@ side_wall(H3['l'], H3['l'].a[0], EZ, RD3, (27., 29.)); side_wall(H3['r'], H3['r'
 for k in range(3): x = 27.05 + k * .55 if 0 else 26.9 - k * .5; LW.poly([(EX0, -23.4, FZ + .2 * (k + 1)), (x, -23.4, FZ + .2 * (k + 1)), (x, -10.1, FZ + .2 * (k + 1)), (EX0, -10.1, FZ + .2 * (k + 1))], [(0, 0)] * 4, (.014, .010, .011)); LW.poly([(x, -23.4, FZ + .2 * k), (x, -10.1, FZ + .2 * k), (x, -10.1, FZ + .2 * (k + 1)), (x, -23.4, FZ + .2 * (k + 1))], [(0, 0)] * 4, (.012, .008, .009)); [LG.poly([(x + .003, y, FZ + .2 * (k + 1) - .03), (x + .003, y + .9, FZ + .2 * (k + 1) - .03), (x + .003, y + .9, FZ + .2 * (k + 1) - .012), (x + .003, y, FZ + .2 * (k + 1) - .012)], [(0, 0)] * 4, (.16, .006, .006)) for y in np.arange(-23.2, -11, 1.2)]
 def film_frame(u, v):      # our own film: evening sea off the Corniche, low sun, lighthouse and palms; u, v from 0 to 1, colour of light
     hz = .40; du, dv = (u - .63) * 2.35, v - .50; d = math.hypot(du, dv)
-    if v > hz: t = (v - hz) / (1 - hz); c = np.array((1., .36, .10)) * (1 - t) ** 1.6 + np.array((.14, .17, .42)) * t; c = c + np.array((1.5, .75, .25)) * math.exp(-(d / .20) ** 2) * .8; c = c * (1 + .22 * math.sin(u * 9 + 2.5 * math.sin(v * 17)) * math.exp(-((t - .45) / .25) ** 2)); c = np.array((3., 2.2, 1.1)) if d < .085 else c
-    else: t = v / hz; c = np.array((.10, .11, .20)) * (1 - t) + np.array((.55, .24, .12)) * t; c = c + np.array((1.6, .8, .3)) * math.exp(-(du / (.10 + .22 * (1 - t))) ** 2) * (.45 + .55 * (math.sin(v * 190 + 6 * math.sin(u * 40)) > .1))
+    if v > hz: t = (v - hz) / (1 - hz); c = np.array((1., .36, .10)) * (1 - t) ** 1.6 + np.array((.14, .17, .42)) * t; c = c + np.array((1.5, .75, .25)) * math.exp(-(d / .20) ** 2) * .8; c = c * (1 + .22 * math.sin(u * 9 + 2.5 * math.sin(v * 17)) * math.exp(-((t - .45) / .25) ** 2)); k_ = max(0., min(1., (.092 - d) / .012)); c = c * (1 - k_) + np.array((3., 2.2, 1.1)) * k_
+    else: t = v / hz; c = np.array((.10, .11, .20)) * (1 - t) + np.array((.55, .24, .12)) * t; c = c + np.array((1.6, .8, .3)) * math.exp(-(du / (.10 + .22 * (1 - t))) ** 2) * (.45 + .55 * (.5 + .5 * math.sin(v * 190 + 6 * math.sin(u * 40))))
     return c
-SC = lambda u, v, o=0.: (EX0 + .55 + 1.15 * (2 * u - 1) ** 2 + o, EY1 - 1.1 - u * (EY1 - EY0 - 2.2), 1.75 + 5.9 * v); nu, nv = 120, 52; lit = .085
+SC = lambda u, v, o=0.: (EX0 + .55 + 1.15 * (2 * u - 1) ** 2 + o, EY1 - 1.1 - u * (EY1 - EY0 - 2.2), 1.75 + 5.9 * v); nu, nv = 300, 150; lit = .085
 for i in range(nu):
-    for j in range(nv): a, b, d, e = i / nu, (i + 1) / nu, j / nv, (j + 1) / nv; LG.poly([SC(a, d), SC(a, e), SC(b, e), SC(b, d)], [(0, 0)] * 4, tuple(lit * film_frame((a + b) / 2, (d + e) / 2)))
+    for j in range(nv): a, b, d, e = i / nu, (i + 1) / nu, j / nv, (j + 1) / nv; LG.poly([SC(a, d), SC(a, e), SC(b, e), SC(b, d)], [(0, 0)] * 4, (0, 0, 0)); LG.c[-4:] = [(*(lit * film_frame(*q)), 1) for q in ((a, d), (a, e), (b, e), (b, d))]
 def shade(P_, c=(.0010, .0007, .0009)): LG.poly([SC(u, v, .012) for u, v in P_], [(0, 0)] * len(P_), c)
 hill = lambda u: .36 + .07 * math.exp(-((u - .12) / .16) ** 2) + .012 * math.sin(u * 60); us = np.linspace(0, .42, 30); [shade([(a, 0), (b, 0), (b, hill(b) * (1 - max(0, (b - .34) / .08)) + 1e-3), (a, hill(a) * (1 - max(0, (a - .34) / .08)) + 1e-3)]) for a, b in zip(us, us[1:])]
 shade([(.172, .40), (.198, .40), (.193, .70), (.177, .70)]); shade([(.170, .70), (.200, .70), (.200, .712), (.170, .712)]); shade([(.178, .712), (.192, .712), (.192, .75), (.185, .775), (.178, .75)]); shade([(.180, .722), (.190, .722), (.190, .742), (.180, .742)], (.30, .22, .10))

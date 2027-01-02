@@ -10,14 +10,14 @@ def ccw(p): p = np.asarray(p, float); p = p[:-1] if np.hypot(*(p[0] - p[-1])) < 
 def part(f, a, b): s = open(f'{ROOT}/blender/{f}').read(); i = s.index(a); return s[i:s.index(b, i)]
 PEEL, W = Buf(), Buf(); exec(part('market.py', '# ------------------------------------------------ drawing on a wall plane', 'CB = [('))
 # ------------------------------------------------ sets of buffers, one for each material
-MATS = dict(St=('M_MosStone', 0), Cv=('M_MosCarved', 0), Te=('M_MosTeal', 0), Ro=('M_MosRosette', 0), Ze=('M_MosZellige', 0), Da=('M_MosDado', 0), Sc=('M_MosScreen', 0), Br=('M_MosBronze', 0), Ce=('M_MosCeiling', 0), Rf=('M_MosRoof', 0), Ma=('M_GreenMarble', .8), Wh=('M_MosWhite', .8), Dk=('M_DarkInside', 0), Wd=('M_Cedar', 0), Go=('M_MosGold', .9))
+MATS = dict(St=('M_MosTravertine', 0), Cv=('M_MosCarved', 0), Te=('M_MosTeal', 0), Ro=('M_MosRosette', 0), Ze=('M_MosZellige', 0), Da=('M_MosDado', 0), Sc=('M_MosScreen', 0), Br=('M_MosBronze', 0), Ce=('M_MosCeiling', 0), Rf=('M_MosRoof', 0), Ma=('M_MosColumn', .8), Wh=('M_MosWhite', .8), Dk=('M_DarkInside', 0), Wd=('M_Cedar', 0), Go=('M_MosGold', .9))
 class Set:
     def __init__(s): s.b = {}
     def __getattr__(s, k): return s.b.setdefault(k, Buf()) if k in MATS else object.__getattribute__(s, k)
-MODS = {}
+MODS, NEAR = {}, ('Arc', 'Pier', 'Cross', 'PavFace', 'Portal', 'Blind')      # parts one can walk up to: their edges are rounded and a little crooked
 def mod(name, s):      # a building part that is used many times
     for k, b in s.b.items():
-        if b.f: emit(f'P_{name}_{k}', b, MATS[k][0], MATS[k][1], world=True); MODS.setdefault(name, []).append(f'P_{name}_{k}')
+        if b.f: emit(f'P_{name}_{k}', b, MATS[k][0], MATS[k][1], world=True); MODS.setdefault(name, []).append(f'P_{name}_{k}'); k == 'St' and name in NEAR and worn(meshes[f'P_{name}_{k}'][0].data, .018, 2, 16.)
 def place(name, x, y, z=0., rz=0., s=1.): [put(n, x, y, z, rz, s) for n in MODS[name]]
 T_ = lambda: (1, 0, float(g.uniform(.3, .9))); ST_ = (1, 0, .6)
 # ------------------------------------------------ flat shapes, cut reliefs, arches on a wall plane
