@@ -1,0 +1,5 @@
+"""Weaves djellaba stripes into the photo of linen: groups of thin brown and black threads on cream. python3 scripts/striped_wool.py <textures dir>"""
+import sys, shutil, numpy as np; from PIL import Image
+T = sys.argv[1] + '/'; im = np.asarray(Image.open(T + 'rough_linen_diff.jpg').convert('RGB'), 'f') / 255; g = im.mean(2, keepdims=True); g = g / g.mean(); n = im.shape[1]; x = np.arange(n) / n; r = np.random.default_rng(3); c = np.ones((n, 3)) * (.80, .74, .62)
+for a, w, k in [(.06, .012, 0), (.085, .004, 1), (.10, .004, 1), (.12, .012, 0), (.31, .05, 2), (.37, .004, 1), (.56, .012, 0), (.585, .004, 1), (.60, .004, 1), (.62, .012, 0), (.81, .05, 2), (.87, .004, 1)]: c[(x > a) & (x < a + w)] = [(.36, .22, .12), (.10, .08, .07), (.62, .48, .32)][k]
+j = (np.arange(n)[None] + np.cumsum(r.normal(0, .12, im.shape[0]))[:, None].round().astype(int)) % n; o = np.clip(c[j] * g ** 1.6, 0, 1); Image.fromarray((o * 255).astype('uint8')).save(T + 'goods_stripes_diff.jpg', quality=93); [shutil.copy(T + f'rough_linen_{s}.jpg', T + f'goods_stripes_{s}.jpg') for s in ('nor_dx', 'arm')]
