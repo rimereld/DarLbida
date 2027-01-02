@@ -31,13 +31,17 @@ Three floors, 228 shops and a giant aquarium, by the sea in Ain Diab. It runs at
 | ![The big hall with escalators](unreal/renders/readme/lkora_mall_hall.jpg) | ![The silver dome](unreal/renders/readme/lkora_mall_dome.jpg) |
 
 ### CINEGRAMA
-The white cinema of the corniche, with its round porch, its winding ramp and eight invented films on the walls. The lobby inside is built too. It runs at 50 to 58 frames per second on the same Mac.
+The white cinema of the corniche, with its round porch, its winding ramp and eight invented films on the walls. Inside are the foyer, a corridor and three halls with real carpet, leather and velvet. It runs at 50 to 66 frames per second on the same Mac.
 
 ![CINEGRAMA from the boulevard](unreal/renders/readme/cinegrama_front.jpg)
 
 | The lobby | The posters |
 |---|---|
 | ![The ticket and popcorn counter](unreal/renders/readme/cinegrama_lobby.jpg) | ![Cars parked under the film posters](unreal/renders/readme/cinegrama_wing.jpg) |
+
+| The foyer | The big hall | The red hall |
+|---|---|---|
+| ![The foyer with the name on the carpet](unreal/renders/readme/cinegrama_foyer.jpg) | ![The big hall with its screen](unreal/renders/readme/cinegrama_big_hall.jpg) | ![The red velvet hall](unreal/renders/readme/cinegrama_red_hall.jpg) |
 
 ### Marché Central
 The market on Boulevard Mohammed V, with its carved gate, a courtyard full of fruit, vegetable and flower stalls, the round fish hall and the tram street outside. It runs at 54 to 64 frames per second on the same Mac.
@@ -82,6 +86,28 @@ Simo's street: white balconies, the tiled door of his building, the shops, the p
 |---|---|---|
 | ![The carved door and its tiles](unreal/renders/readme/home_door.jpg) | ![Simo's flat](unreal/renders/readme/home_flat.jpg) | ![The garage under the balconies](unreal/renders/readme/home_garage.jpg) |
 
+The grocer on the corner is open too, with its shelves, scales and water bottles.
+
+![The corner grocer](unreal/renders/readme/home_epicerie.jpg)
+
+### Hassan II Mosque
+The minaret, the prayer hall, the arches and the esplanade, standing over the sea on its wall, at real size. It runs at 62 to 75 frames per second on the same Mac.
+
+![The mosque from the esplanade](unreal/renders/readme/mosque_front.jpg)
+
+| Under the arches | The doors | From the sea |
+|---|---|---|
+| ![Green marble columns and mosaics](unreal/renders/readme/mosque_gallery.jpg) | ![The carved doors](unreal/renders/readme/mosque_portal.jpg) | ![The mosque over the reef at low tide](unreal/renders/readme/mosque_sea.jpg) |
+
+### Maarif
+The Twin Center towers on Boulevard Zerktouni, and the hotel with the orange blades further along Boulevard Al Massira. It runs at 64 to 70 frames per second on the same Mac.
+
+![Boulevard Zerktouni and the two towers](unreal/renders/readme/maarif_boulevard.jpg)
+
+| The towers | The hotel |
+|---|---|
+| ![People crossing below the towers](unreal/renders/readme/maarif_twin.jpg) | ![The hotel with the orange blades](unreal/renders/readme/maarif_hotel.jpg) |
+
 ### The medina alley
 The first test of the look: old walls, zellige and the first people.
 
@@ -96,14 +122,14 @@ The first test of the look: old walls, zellige and the first people.
 - [x] Place des Nations Unies
 - [x] Lkora Mall
 - [x] CINEGRAMA
-- [ ] The inside of CINEGRAMA: entrance, foyer, corridor and three halls
+- [x] The inside of CINEGRAMA: entrance, foyer, corridor and three halls
 - [x] Marché Central
 - [x] Bab Marrakech and the edge of the old medina
 - [x] The arcades of Boulevard Mohammed V
 - [x] The tram and its first stop (riding it comes with walking)
 - [x] Rue Felix et Max Guedj, with Simo's flat and the garage
-- [ ] Hassan II Mosque and its esplanade
-- [ ] Maarif, with the Twin Center towers and the Onomo hotel
+- [x] Hassan II Mosque and its esplanade
+- [ ] Maarif, with the Twin Center towers and the Onomo hotel (built, shop windows still empty)
 - [ ] Anfa
 - [ ] CFC (Casablanca Finance City)
 - [ ] The seven main characters
