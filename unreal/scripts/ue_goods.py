@@ -30,7 +30,8 @@ def goods():
     DN = KG + '/imported.json'; HV = json.load(open(DN)) if os.path.exists(DN) else {}; SES = ue.get_editor_subsystem(ue.StaticMeshEditorSubsystem)
     for n, d in GD['meshes'].items():
         if HV.get(n) == d['made'] and EAL.does_asset_exist('/Game/Goods/' + n): continue
-        AT.import_asset_tasks([imp(f'{KG}/{n}.fbx', '/Game/Goods', n, fbx_())]); s = ue.load_asset('/Game/Goods/' + n)
+        o = fbx_(); q_ = o.static_mesh_import_data; q_.set_editor_property('build_nanite', not n.endswith('_Pane')); q_.set_editor_property('distance_field_resolution_scale', 0.)      # lit by its own lamps: no distance field, which took minutes for each shop
+        AT.import_asset_tasks([imp(f'{KG}/{n}.fbx', '/Game/Goods', n, o)]); s = ue.load_asset('/Game/Goods/' + n)
         if not s: log('MISSING MESH', n); continue
-        slots(s, lambda x: x); ns = s.get_editor_property('nanite_settings'); ns.set_editor_property('enabled', not n.endswith('_Pane')); SES.set_nanite_settings(s, ns, True); SES.remove_collisions(s); EAL.save_loaded_asset(s); HV[n] = d['made']; json.dump(HV, open(DN, 'w')); log('GOODS', n, d['tris'], s.get_bounding_box().min, s.get_bounding_box().max); ue.SystemLibrary.collect_garbage()
+        slots(s, lambda x: x); s.set_editor_property('max_lumen_mesh_cards', 0) if 0 else None; SES.remove_collisions(s); EAL.save_loaded_asset(s); HV[n] = d['made']; json.dump(HV, open(DN, 'w')); log('GOODS', n, d['tris'], s.get_bounding_box().min, s.get_bounding_box().max); ue.SystemLibrary.collect_garbage()
 if 'goods' in STEPS: goods()

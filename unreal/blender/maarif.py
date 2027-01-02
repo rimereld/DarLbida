@@ -71,9 +71,7 @@ for a, b in zip(pr, np.roll(pr, -1, 0)):
     pane(S, TS, sbox(0, 0, S.l, HP).difference(unary_union([sbox(u, .16, v, 3.55) for u, v in HO] + [sbox(x, z, x + 1.1, z + 1.25) for x, z in SQ])), 0, c)
     for x, z in SQ: reveal(S, TS, [(x, z), (x, z + 1.25), (x + 1.1, z + 1.25), (x + 1.1, z), (x, z)], 0, -.42, c); S.quad(TG, x, x + 1.1, z, z + 1.25, -.4, (1, 0, float(g.uniform(0, 1)))); S.box(TF, x + .52, x + .58, z, z + 1.25, -.4, -.34, (1, 0, .4))
     for u, v in HO:      # shop windows with goods lit behind them
-        reveal(S, TS, [(u, .16), (u, 3.55), (v, 3.55), (v, .16), (u, .16)], 0, -.6, c); s_ = SN[ns % len(SN)]; ns += 1; vitrine(S, u, v, .55, 2.98, .5, ('cakes', 'clothes', 'decor', 'shoes', 'watches', 'cakes', 'books', 'glasses', 'clothes')[(ns - 1) % 9]); S.box(TD, u, v, .16, .55, -.6, -.45, (.05, .05, .05)); S.box(TB, u, v, 2.98, 3.55, -.55, -.12, s_[1]); write(GW, S, s_[0], (u + v) / 2, 3.27, .30, -.12, (.75, .73, .68), ns % 4, (v - u) * .8); dx = u + (v - u) * .62
-        for x in (u + .03, dx, dx + 1.0, v - .03): S.box(TD, x - .03, x + .03, .16, 3.0, -.52, -.44, (.07, .07, .075))
-        S.box(TD, dx + .1, dx + .13, .95, 1.35, -.44, -.38, (.5, .5, .5))
+        reveal(S, TS, [(u, .16), (u, 3.55), (v, 3.55), (v, .16), (u, .16)], 0, -.6, c); s_ = SN[ns % len(SN)]; ns += 1; vitrine(S, u, v, .16, 2.98, .5, ('cakes', 'clothes', 'decor', 'shoes', 'watches', 'cakes', 'books', 'glasses', 'clothes')[(ns - 1) % 9], POD); S.box(TB, u, v, 2.98, 3.55, -.55, -.12, s_[1]); write(GW, S, s_[0], (u + v) / 2, 3.27, .30, -.12, (.75, .73, .68), ns % 4, (v - u) * .8)
     [notch(S, .8 + k * 1.2, 4.75, .2) for k in range(int((S.l - 1) / 1.2))]; S.box(TS, 0, S.l, 3.9, 4.15, 0, .35, c)
     if out and S.l > 40: write(TD, S, 'GALERIE JOUJ LBRAJ', S.l * .16, 15.35, .85, .08, (.30, .05, .02), 1, 12)
 q = offset(pr, .35); TS.flat([q], HP - .9, cs(.45, .55))

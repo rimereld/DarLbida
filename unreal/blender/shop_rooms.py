@@ -2,8 +2,8 @@
 # black ceiling with lines of light and spots, tall glass in thin black frames with the sliding door left open. Run by shop_goods.py. x across, +y into the shop, z 0 = floor.
 LED, RNG = [], g; HT = [3.0]
 def led(x0, x1, y0, y1, z, w_=6.): LED.append((x0, x1, y0, y1, z)); board(material('MG_led', tint=(1., .95, .86), glow=w_), x0, x1, y0, y1, z, z + .012, bev=0)
-black = lambda: material('MG_blackmetal', TEX + 'tram_metal2_diff.png', TEX + 'tram_metal2_nor_dx.png', TEX + 'tram_metal2_arm.png', (.09, .09, .095), 1.5); blackp = lambda: surf('white_plaster_02', .4, (.045, .045, .05)); paint = lambda n, t, k=.3: material('MG_paint_' + n, TEX + 'white_plaster_02_diff.jpg', TEX + 'white_plaster_02_nor_dx.jpg', TEX + 'white_plaster_02_arm.jpg', t, k, grey=gain('white_plaster_02')); whitep = lambda: paint('white', (1., .99, .96), .35); marb = lambda: material('MG_marblewhite', TEX + 'goods_marblewhite_diff.jpg', rough=.16, scale=.42); mard = lambda: material('MG_marbledark', TEX + 'goods_marbledark_diff.jpg', rough=.14, scale=.26)
-oakl = lambda: surf('laminate_floor_02', .55, (1.25, 1.1, .92)); lacq = lambda: paint('lacquer', (1.02, 1.01, .99), .12)
+black = lambda: material('MG_blackmetal', TEX + 'tram_metal2_diff.png', TEX + 'tram_metal2_nor_dx.png', TEX + 'tram_metal2_arm.png', (.09, .09, .095), 1.5); blackp = lambda: surf('white_plaster_02', .4, (.045, .045, .05)); paint = lambda n, t, k=.3: material('MG_paint_' + n, TEX + 'white_plaster_02_diff.jpg', TEX + 'white_plaster_02_nor_dx.jpg', TEX + 'white_plaster_02_arm.jpg', t, k, grey=gain('white_plaster_02')); whitep = lambda: paint('white', (1., .99, .96), .35); marb = lambda: material('MG_marblewhite', TEX + 'goods_marblewhite_diff.jpg', rough=.16, scale=.42); mard = lambda: surf('marble_01', .5, (.30, .30, .31))
+oakl = lambda: surf('laminate_floor_02', .55, (1.25, 1.1, .92)); lacq = lambda: material('MG_lacquerwhite', TEX + 'goods_lacquer_diff.jpg', tint=(1.02, 1.01, .99), scale=.8, rough=.28)
 def text(txt, x, y, z, h, mat, a=0., deep=.02, font='Supplemental/Futura.ttc', wmax=99):
     cu = bpy.data.curves.new('t', 'FONT'); cu.body = txt; cu.font = bpy.data.fonts.load('/System/Library/Fonts/' + font, check_existing=True); cu.align_x = 'CENTER'; cu.extrude = deep / 2; cu.size = 1; o = bpy.data.objects.new('t', cu); bpy.context.scene.collection.objects.link(o); bpy.context.view_layer.update(); me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(o); co = np.array([v.co for v in me.vertices]); k = min(h / np.ptp(co[:, 1]), wmax / np.ptp(co[:, 0])); me.transform(Matrix.Diagonal((k, k, 1, 1)) @ Matrix.Translation((-(co[:, 0].min() + np.ptp(co[:, 0]) / 2), -co[:, 1].min(), 0))); me.materials.clear(); me.materials.append(mat); [me.uv_layers.remove(q) for q in list(me.uv_layers)]; me.uv_layers.new(name='UVMap')
     for p in me.polygons: p.material_index = 0
@@ -19,7 +19,7 @@ def shell(w, D, floor, left, right, back, fs=.5, ls=1., ceil=None):      # floor
     if have_ph('security_camera_01'): ph('security_camera_01', tris=3000); put('ph_security_camera_01', w / 2 - .3, D - .3, H - .22, 0)
 have_ph = lambda k: bool(glob.glob(SRC + 'ph_' + k + '/*.gltf'))
 def front(w, door=None, leaf=True):      # thin black frames, glass to the floor, sliding door half open
-    H = HT[0]; B, G_ = black(), material('MG_frontglass', tint=(.9, .95, .93), glass=True); dw = 1.5 if w > 3.3 else .95; dx = (0 if w > 3.3 else w / 2 - dw / 2 - .06) if door is None else door; T = 2.35; d0, d1 = dx - dw / 2, dx + dw / 2; F_ = lambda x0, x1, z0, z1, y0=.0, y1=.07: board(B, x0, x1, y0, y1, z0, z1, bev=.003)
+    H = HT[0]; DOOR[:] = [0, 0]; B, G_ = black(), material('MG_frontglass', tint=(.9, .95, .93), glass=True); dw = 1.5 if w > 3.3 else .95; dx = (0 if w > 3.3 else w / 2 - dw / 2 - .06) if door is None else door; T = 2.35; d0, d1 = dx - dw / 2, dx + dw / 2; DOOR[:] = [d0 / w, d1 / w]; k0_ = len(OUT_); F_ = lambda x0, x1, z0, z1, y0=.0, y1=.07: board(B, x0, x1, y0, y1, z0, z1, bev=.003)
     F_(-w / 2, w / 2, H - .07, H); [F_(x, x + .05, 0, H) for x in (-w / 2, w / 2 - .05)]; [F_(a, b, 0, .09) for a, b in ((-w / 2, d0), (d1, w / 2)) if b - a > .1]; [F_(x - .025, x + .025, 0, H) for x in (d0, d1)]; F_(d0, d1, T, T + .12, -.02, .10); pn = []
     for a, b in ((-w / 2 + .05, d0 - .025), (d1 + .025, w / 2 - .05)):
         if b - a > .1: pn.append((a, b, .09, H - .07)); b - a > 1.9 and F_((a + b) / 2 - .015, (a + b) / 2 + .015, .09, H - .07)
@@ -27,7 +27,9 @@ def front(w, door=None, leaf=True):      # thin black frames, glass to the floor
     if leaf:      # one leaf slid behind the window
         lw = dw / 2; x0 = d0 - lw + .12 if w > 3.3 else d0 - lw * 1.2
         for x in ([x0, d1 - .12] if w > 3.3 else [x0]): board(G_, x + .04, x + lw - .04, .095, .103, .10, T - .04, False, 0); [board(B, a, b, .085, .113, c, d, bev=.003) for a, b, c, d in ((x, x + .04, .02, T), (x + lw - .04, x + lw, .02, T), (x, x + lw, .02, .10), (x, x + lw, T - .05, T))]
-    board(surf('tram_floor2', 1., (.35, .35, .36)) if 0 else surf('rough_linen', 3., (.07, .07, .075)), d0 + .1, d1 - .1, .25, 1.15, 0, .012, False, .003); return d0, d1, pn      # door mat
+    board(surf('tram_floor2', 1., (.35, .35, .36)) if 0 else surf('rough_linen', 3., (.07, .07, .075)), d0 + .1, d1 - .1, .25, 1.15, 0, .012, False, .003)
+    if EXPORT: del OUT_[k0_:-1]      # in the game the frames are made to measure by shop_windows.py
+    return d0, d1, pn      # door mat
 def wallput(name, x, y, z, side, s=1., jit=5., mirror=False): put(name, x, y, z, (90 if side < 0 else -90) + g.uniform(-jit, jit), s, mirror=mirror)      # facing the middle of the shop
 def counter(w, D, name, x=None, L=1.5, top=None, face=None):      # till with the name on its front
     x = 0 if x is None else x; y = D - 1.15; board(face or marb(), x - L / 2, x + L / 2, y, y + .55, 0, .98, False, .006); board(top or oakl(), x - L / 2 - .04, x + L / 2 + .04, y - .04, y + .62, .98, 1.03, False, .006); text(name, x, y - .004, .50, .13, black(), wmax=L * .7)
@@ -46,7 +48,7 @@ def boxes(x, y, z, a, n, cols):      # shoe boxes with lids, a little crooked
         for j in range(k0, len(OUT_)): me, q = OUT_[j]; OUT_[j] = (me, T_ @ q)
     return z + n * .118
 def r_shoes(w, D, name):      # Ma Chaussure: white marble and pale shelves on the left over oak drawers, oak slats with single shoes on the right, boots and boxes in the middle
-    oak = oakl(); shell(w, D, surf('laminate_floor_02', .45, (.80, .78, .76)), marb(), marb(), marb()); H = HT[0]; L_ = -w / 2; R_ = w / 2; A, B, C, E_ = kind_of(SHOE_K), kind_of(DRESS_K), kind_of(BOOT_K), kind_of(LADY_K); d0, d1, pn = front(w); ye = D - 1.5
+    oak = oakl(); shell(w, D, surf('laminate_floor_02', .45, (.80, .78, .76)), marb(), marb(), marb()); H = HT[0]; L_ = -w / 2; R_ = w / 2; A, B, C, E_ = kind_of(SHOE_K), kind_of(DRESS_K), kind_of(BOOT_K), kind_of(LADY_K); d0, d1, pn = front(w); stickers(w, pn, 2); ye = D - 1.5
     board(oak, L_, L_ + .46, 1.0, ye, .08, .72, False, .004); board(black(), L_, L_ + .49, .98, ye + .02, .72, .745, False, .003); [board(black(), L_ + .46, L_ + .464, y, y + .004, .10, .70, bev=0) for y in np.arange(1.9, ye, .9)]; [board(black(), L_ + .46, L_ + .475, y + .3, y + .6, z, z + .014, bev=.003) for y in np.arange(1.0, ye - .5, .9) for z in (.36, .64)]; board(black(), L_, L_ + .42, 1.0, ye, 0, .08, bev=0); wallrow(A, L_ + .30, 1.0, ye, .745, -1, (.22, .26), .5)
     for j, z in enumerate((1.08, 1.38, 1.68, 1.98)): board(oak, L_, L_ + .30, 1.0, ye, z - .025, z, False, .003); led(L_ + .262, L_ + .276, 1.02, ye - .02, z - .033, 2.5); wallrow((A, E_, A, E_)[j], L_ + .15, 1.0, ye, z, -1, (.23, .27), .35)
     [board(black(), L_, L_ + .012, y - .01, y + .01, .75, 2.3, bev=.002) for y in np.arange(1.0, ye + .1, (ye - 1.0) / max(2, round((ye - 1) / 1.1)))]
@@ -64,7 +66,7 @@ def r_shoes(w, D, name):      # Ma Chaussure: white marble and pale shelves on t
         for x in (-rw / 2, rw / 2): [rod(black(), (x, y + q, 0), (x, y + q, 1.5), .012, 8) for q in (0, .42)]
         for j, z in enumerate((.18, .58, 1.0, 1.42)):
             board(oak, -rw / 2, rw / 2, y, y + .42, z - .025, z, False, .003)
-            for q in (.12, .31): x = -rw / 2 + .17; [(pair('gso_' + (C if j < 3 else B)[(j * 5 + i * 3 + (q > .2)) % len(C if j < 3 else B)], x + i * (rw - .34) / max(1, int((rw - .1) / .27) - 1), y + q, z, 0 if q < .2 else 180, .11)) for i in range(int((rw - .1) / .27))]
+            for q in (.12, .31): x = -rw / 2 + .17; [(pair('gso_' + (C if j < 3 else B)[(j * 5 + i * 3 + (q > .2)) % len(C if j < 3 else B)], x + i * (rw - .34) / max(1, int((rw - .06) / .27) - 1), y + q, z, 0 if q < .2 else 180, .11)) for i in range(int((rw - .06) / .27))]
     board(marb(), L_, R_, D - 1.9 if D > 5 else D - .02, D, 2.25, H, False, .002); text(name, 0, (D - 1.9 if D > 5 else D - .02) - .012, 2.25 + (H - 2.25) * .36, .20, black(), wmax=w * .6); led(L_ + .1, R_ - .1, D - 1.86, D - 1.84, 2.24, 4.)
     for z in (1.15, 1.5, 1.85): board(oak, L_ + .02, R_ - .02, D - .30, D, z - .02, z, False, .003); led(L_ + .05, R_ - .05, D - .27, D - .255, z - .028, 3.); x = L_ + .3; [pair('gso_' + C[i % len(C)] if LIB['gso_' + C[i % len(C)]][1][2] < .3 else 'gso_' + B[i % len(B)], L_ + .3 + i * .30, D - .14, z, 0, .10) for i in range(int((w - .4) / .30))]
     counter(w, D, name, 0 if w > 3 else -.1, min(1.6, w * .5))
@@ -104,7 +106,7 @@ def rail(x, y0, y1, z, side, kinds, depth=.30):      # a black rail along the wa
         i += 1 + int(g.integers(2))
 def folded(x, y, z, a, n, L_): return pile(L_, x, y, z, a, n)
 def r_clothes(w, D, name):      # New Balance and Alcott: pale stone floor, black ceiling, figures on a white block by the glass, rails on both walls, oak on one side, folded things on a table
-    fl = surf('large_floor_tiles_02', .5, (1.15, 1.13, 1.08)); oak = oakl(); shell(w, D, fl, whitep(), oak, whitep()); H = HT[0]; L_, R_ = -w / 2, w / 2; d0, d1, pn = front(w); ye = D - 1.5; TW = [k for k in LINEN if glob.glob(SRC + f'gso_{k}*/meshes/model.obj')] + ['Threshold_Textured_Damask']; TW = [k for k in TW if glob.glob(SRC + f'gso_{k}*/meshes/model.obj')]; [gso(k, tris=2500) for k in TW]
+    fl = surf('large_floor_tiles_02', .5, (1.15, 1.13, 1.08)); oak = oakl(); shell(w, D, fl, whitep(), oak, whitep()); H = HT[0]; L_, R_ = -w / 2, w / 2; d0, d1, pn = front(w); stickers(w, pn, 3 if int(w * 10) % 2 else None); ye = D - 1.5; TW = [k for k in LINEN if glob.glob(SRC + f'gso_{k}*/meshes/model.obj')] + ['Threshold_Textured_Damask']; TW = [k for k in TW if glob.glob(SRC + f'gso_{k}*/meshes/model.obj')]; [gso(k, tris=2500) for k in TW]
     HAVE_ = lambda L0: [q for q in L0 if os.path.exists(ROOT + f'/people/SM_{q[0]}.fbx')]; tops = [('Top_7M', 0), ('Top_5M', 3), ('Top_4M', 5), ('Top_6M', 4), ('Top_5M', 10), ('Top_7M', 11), ('Top_6M', 7), ('Top_8M', 8), ('Top_7M', 6), ('Top_5M', 13), ('Top_4M', 9), ('Top_7M', 12)]; legs = [('Legs_5M', 2), ('Legs_7M', 4), ('Legs_6M', 7), ('Legs_4M', 9)]; tops, legs = HAVE_(tops), HAVE_(legs)
     for side, X in ((-1, L_), (1, R_)):
         y = 1.25; j = 0

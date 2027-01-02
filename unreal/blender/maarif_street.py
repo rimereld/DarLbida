@@ -50,10 +50,12 @@ shop0 = shop; sk = [0]; last_ = []
 def shop(S, x0, x1, z0, z1, r, tone):      # the shops people walk past get windows one can look into
     m = np.array(S.p((x0 + x1) / 2, 0)[:2]); near = min(np.hypot(*(m - q)) for q in ((-60, 30), (0, 20), (-610, 20), (-170, 280))) < 78; faces_road = near and ROAD.distance(Point(*(m + S.n * 4))) < 6
     if not faces_road or r.random() < .30 or x1 - x0 < 1.7: return shop0(S, x0, x1, z0, z1, r, tone)
-    a, b, t = x0 + .25, x1 - .25, z1 - 1.05; S.hole(FB['Wall'], x0, x1, z0, z1, a, b, z0, t, .35, (1, 0, tone)); kd = kind_for(b - a, t - z0 - .4, int(gv.integers(99)), last_[-2:]); last_.append(kd); nm = NAMES_V[kd][sk[0] % len(NAMES_V[kd])]; sk[0] += 1; k = CV[int(gv.integers(len(CV)))]; S.box(FB['Frame'], a, b, z0, z0 + .4, -.45, -.28, (1, 0, .3)); [S.box(FB['Frame'], q - .03, q + .03, z0 + .4, t, -.40, -.30, (1, 0, .3)) for q in (a + .03, b - .03)]; vitrine(S, a, b, z0 + .4, t, .36, kd); S.box(TB, x0 + .1, x1 - .1, z1 - .98, z1 - .30, 0, .14, tuple(v * .8 for v in k)); lum = sum(k) / 3; write(TB, S, nm, (x0 + x1) / 2, z1 - .64, .30, .12, (.72, .69, .62) if lum < .36 else (.05, .04, .04), sk[0] % 4, (x1 - x0) * .8)
+    a, b, t = x0 + .25, x1 - .25, min(z1 - 1.05, z0 + 3.06); S.hole(FB['Wall'], x0, x1, z0, z1, a, b, z0, t, .35, (1, 0, tone)); kd = kind_for(b - a, t - z0, int(gv.integers(99)), last_[-2:]); last_.append(kd); nm = NAMES_V[kd][sk[0] % len(NAMES_V[kd])]; sk[0] += 1; k = CV[int(gv.integers(len(CV)))]; vitrine(S, a, b, z0, t, .30, kd, INS[0]); S.box(TB, x0 + .1, x1 - .1, z1 - .98, z1 - .30, 0, .14, tuple(v * .8 for v in k)); lum = sum(k) / 3; write(TB, S, nm, (x0 + x1) / 2, z1 - .64, .30, .12, (.72, .69, .62) if lum < .36 else (.05, .04, .04), sk[0] % 4, (x1 - x0) * .8)
     if r.random() < .35: w = r.uniform(.9, 1.3); q = [S.p(a, t - .30, w), S.p(b, t - .30, w), S.p(b, t + .05, .02), S.p(a, t + .05, .02)]; cc = (r.random() * .54, r.random() * .7, .5); u = [(0, 0), (b - a, 0), (b - a, w), (0, w)]; FB['Shop'].poly(q, u, cc); FB['Shop'].poly(q[::-1], u, cc); S.quad(FB['Shop'], a, b, t - .5, t - .30, w, cc)
 WALLS = {k: Buf() for k in ('White', 'Cream', 'Ochre', 'Pink')}
+INS = [None]
 def house(p, fl, sd):
+    INS[0] = p.buffer(.05)
     r = ccw(Polygon(p.exterior).simplify(.45).exterior.coords); r = r[np.hypot(*(r - np.roll(r, -1, 0)).T) > .5]
     if len(r) < 3: return 0
     FB['Wall'] = WALLS[('White', 'Cream', 'White', 'Cream', 'Ochre', 'White', 'Pink')[int(g.integers(7))]]
