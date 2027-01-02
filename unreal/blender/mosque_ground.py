@@ -7,7 +7,7 @@ def big(B, q_, z, cell=60., uv=1.):
 of = lambda *k: [w['id'] for w in MAPS if w['kind'] in k]; BOX = sbox(-620, -560, 640, 420); cl = linemerge([LineString(way[i]) for i in of('coast')]); cl = max(rings(cl), key=lambda l: l.length).intersection(BOX); cl = max(rings(cl), key=lambda l: l.length); LAND = next(q for q in split(BOX, cl).geoms if q.contains(Point(0, -40)))
 bd = LineString([p for i in (57899737,) for p in way[i]]); t = np.array(bd.coords[-1]) - np.array(bd.coords[0]); t /= np.hypot(*t); e0, e1 = np.array(bd.coords[0]) - t * 900, np.array(bd.coords[-1]) + t * 900
 HALF = next(q for q in split(BOX, LineString([e0, e1])).geoms if q.contains(Point(0, -20))); wide = dict(trunk=7.2, primary=6.2, secondary=5., tertiary=4.2, residential=3.4, living_street=3., unclassified=3.4, trunk_link=3.6, primary_link=3.6)
-ROAD = unary_union([LineString(way[w['id']]).buffer(wide[w['kind']], quad_segs=4) for w in MAPS if w['kind'] in wide]).buffer(1.5).buffer(-1.5).intersection(LAND); CLEAR = sbox(-112, -175, 168, 125); ROAD = ROAD.difference(CLEAR); GRASS = [Polygon(way[i]).buffer(0) for i in of('grass') if len(way[i]) > 3]; GRASS = [q for q in GRASS if q.area > 40 and not q.intersects(ROAD) and q.distance(hall) > 20 and q.intersection(LAND).area > q.area * .9]
+ROAD = unary_union([LineString(way[w['id']]).buffer(wide[w['kind']], quad_segs=4) for w in MAPS if w['kind'] in wide]).buffer(1.5).buffer(-1.5).intersection(LAND); CLEAR = sbox(-112, -175, 168, 125); ROAD = ROAD.difference(CLEAR); print('ROADS NEAR', [(round(q.area), [round(v) for v in q.bounds]) for q in rings(ROAD) if q.distance(Point(60, -182)) < 60]); GRASS = [Polygon(way[i]).buffer(0) for i in of('grass') if len(way[i]) > 3]; GRASS = [q for q in GRASS if q.area > 40 and not q.intersects(ROAD) and q.distance(hall) > 20 and q.intersection(LAND).area > q.area * .9]
 PLAZA = LAND.intersection(HALF).intersection(sbox(-215, -300, 260, 130)).difference(ROAD.buffer(.3)); GRS = unary_union(GRASS); PL, GP, GR, GL, KB, SW_, SE_, RE = [Buf() for _ in range(8)]
 big(PL, PLAZA.difference(GRS), 0.); big(GR, ROAD, -.14); big(GP, LAND.difference(ROAD).difference(PLAZA).difference(GRS), 0.)
 for q in GRASS:      # lawns behind low walls in green tile, good to sit on
@@ -27,18 +27,23 @@ for a, b in zip(C_, C_[1:]):
     if l < .05: continue
     S.quad(SW_, 0, l, SEA - 2.5, 0, 0, (1, 0, .5)); S.box(SW_, -.05, l + .05, -.5, 0, 0, .55, (1, 0, .8)); near = min(np.hypot(*a), np.hypot(*b)) < 330
     if near: S.box(SW_, 0, l, 0, 1.0, -.45, 0, (1, 0, .7)); S.box(SW_, -.04, l + .04, 1.0, 1.14, -.55, .10, (1, 0, .9)); n = max(1, round(l / 2.6)); [S.box(SW_, (k + .5) * l / n - .55, (k + .5) * l / n + .55, SEA - 2.5, -.5, 0, .5, (1, 0, .6)) for k in range(n) if l > 1.4]
-n0 = 260; gx, gy = np.linspace(-420, -120, n0), np.linspace(-230, 120, n0 + 40); r_ = np.random.default_rng(3); H_ = np.zeros((len(gy), len(gx)))      # the rocky shelf west of the mosque, dry at low tide
-for k, a in ((5, .9), (11, .5), (26, .45), (61, .38), (120, .22)):
-    q = r_.random((k + 2, k + 2)); yy, xx = np.meshgrid(np.linspace(0, k, len(gy)), np.linspace(0, k, len(gx)), indexing='ij'); i, j = yy.astype(int), xx.astype(int); f, h = yy % 1, xx % 1; f, h = f * f * (3 - 2 * f), h * h * (3 - 2 * h); H_ += a * ((q[i, j] * (1 - h) + q[i, j + 1] * h) * (1 - f) + (q[i + 1, j] * (1 - h) + q[i + 1, j + 1] * h) * f)
-H_ = (H_ / 2.45 - .5) * 3.4; V_ = [[(x, y, SEA - .05 + float(H_[j, i]) - max(0, cl.distance(Point(x, y)) - 45) * .04) for i, x in enumerate(gx)] for j, y in enumerate(gy)]
-def rock(q): h = float(np.mean([p[2] for p in q])) - SEA; w_ = float(g.uniform(.8, 1.15)); k = max(0., min(1., (h + .1) / 1.0)); moss = (.060, .075, .022) if (math.sin(q[0][0] * .21) + math.sin(q[0][1] * .17 + 1.3) + g.uniform(-.9, .9)) > .3 else (.085, .060, .042); return tuple(float(w_ * ((1 - k) * a + k * b)) for a, b in zip(moss, (.185, .145, .105)))      # weed on the wet parts, bare brown rock above
+n0 = 430; gx, gy = np.linspace(-420, -120, n0), np.linspace(-230, 120, n0 + 70); r_ = np.random.default_rng(3); GY, GX = np.meshgrid(gy, gx, indexing='ij')      # the rocky shelf west of the mosque, dry at low tide
+def field(k):
+    q = r_.random((k + 2, k + 2)); yy, xx = np.meshgrid(np.linspace(0, k, len(gy)), np.linspace(0, k, len(gx)), indexing='ij'); i, j = yy.astype(int), xx.astype(int); f, h = yy % 1, xx % 1; f, h = f * f * (3 - 2 * f), h * h * (3 - 2 * h); return (q[i, j] * (1 - h) + q[i, j + 1] * h) * (1 - f) + (q[i + 1, j] * (1 - h) + q[i + 1, j + 1] * h) * f
+H_ = sum(a * field(k) for k, a in ((5, .9), (11, .5), (26, .45), (61, .38), (120, .22))); H_ = (H_ / 2.45 - .5) * 3.4
+rid = sum(a * (1 - 2 * np.abs(field(k) - .5)) for k, a in ((34, .55), (78, .38), (160, .24))); H_ += (rid - .78) * np.clip((H_ + .35) * 1.6, .25, 1.3)      # sharp ledges and gullies, higher where the rock is dry
+cd = shapely.distance(shapely.points(GX, GY), cl); ZZ = SEA - .05 + H_ - np.maximum(0, cd - 45) * .04; LD = shapely.contains_xy(LAND, GX, GY)
+weed, tone = field(40) + .6 * field(110), field(16) * .5 + field(90) * .5; k_ = np.clip((ZZ - SEA + .05) / .95, 0, 1)[..., None]; w_ = np.clip((weed - .78) * 5, 0, 1)[..., None]; wet = w_ * np.array((.060, .075, .022)) + (1 - w_) * np.array((.070, .052, .038)); CC = ((1 - k_) * wet + k_ * np.array((.185, .150, .112))) * (.72 + .56 * tone)[..., None]      # weed on the wet parts, bare brown rock above
 for j in range(len(gy) - 1):
-    for i in range(len(gx) - 1): q = [V_[j][i], V_[j][i + 1], V_[j + 1][i + 1], V_[j + 1][i]]; (not LAND.contains(Point(*q[0][:2])) or not LAND.contains(Point(*q[2][:2]))) and max(p[2] for p in q) > SEA - .6 and RE.poly(q, [p[:2] for p in q], rock(q))
+    for i in range(n0 - 1):
+        c = ((j, i), (j, i + 1), (j + 1, i + 1), (j + 1, i))
+        if (LD[j, i] and LD[j + 1, i + 1]) or max(ZZ[q] for q in c) < SEA - .6: continue
+        RE.poly([(float(gx[b]), float(gy[a]), float(ZZ[a, b])) for a, b in c], [(float(gx[b]), float(gy[a])) for a, b in c]); RE.c[-4:] = [(*map(float, CC[q]), 1) for q in c]
 for i in range(-10, 10):
     for j in range(-3, 16): x, y = i * 400., j * 400.; SE_.poly([(x, y, SEA), (x + 400, y, SEA), (x + 400, y + 400, SEA), (x, y + 400, SEA)], [(x, y), (x + 400, y), (x + 400, y + 400), (x, y + 400)])
 FAR = Buf(); big(FAR, sbox(-3000, -2600, 3000, -555).union(sbox(-3000, -2600, -615, -560)).union(sbox(635, -2600, 3000, -100)), -.3, 400.)
 for n_, b, m_ in (('ExtPlaza', PL, 'M_MosPave'), ('ExtPave', GP, 'M_StreetPave'), ('ExtRoad', GR, 'M_Asphalt'), ('ExtLawn', GL, 'M_Lawn'), ('ExtKerb', KB, 'M_CineConcrete'), ('ExtSeaWall', SW_, 'M_MosTravertine')): ext(n_, b, m_)
-emit('ExtReef', RE, 'M_Reef', 1.2); emit('ExtSea', SE_, 'M_Sea'); emit('ExtFar', FAR, 'M_Paving')
+emit('ExtReef', RE, 'M_MosRock', 1.2); emit('ExtSea', SE_, 'M_Sea'); emit('ExtFar', FAR, 'M_Paving')
 # ------------------------------------------------ star basins, lamps, benches
 AQ = Buf()
 for x, y in ((34, -138), (-48, -128)):

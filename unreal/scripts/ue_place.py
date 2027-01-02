@@ -133,14 +133,15 @@ if 'cars' in STEPS:      # the five vehicles from blender/cars.py
         s = ue.load_asset(f'/Game/Shared/{n}_glass')
         if s: slots(s, lambda x: x); log('GLASS', n, [str(x.material_slot_name) for x in s.static_materials]); ns = s.get_editor_property('nanite_settings'); ns.set_editor_property('enabled', False); SES.set_nanite_settings(s, ns, True); SES.remove_collisions(s); EAL.save_loaded_asset(s)
 MEN = json.load(open(HERE + '/men.json'))
-if PLACE in ('lkora_mall', 'cinegrama', 'marche_central', 'bab_marrakech', 'boulevard_mohammed_v', 'rue_guedj', 'hassan2'): exec(open(HERE + '/ue_mall.py').read())
+if PLACE in ('lkora_mall', 'cinegrama', 'marche_central', 'bab_marrakech', 'boulevard_mohammed_v', 'rue_guedj', 'hassan2', 'maarif'): exec(open(HERE + '/ue_mall.py').read())
 else: CLEAR = set()
 if PLACE == 'cinegrama': exec(open(HERE + '/ue_cinema.py').read())
 if PLACE == 'marche_central': exec(open(HERE + '/ue_market.py').read())
 if PLACE == 'bab_marrakech': exec(open(HERE + '/ue_gate.py').read())
-if PLACE in ('boulevard_mohammed_v', 'rue_guedj'): exec(open(HERE + '/ue_avenue.py').read())
-if PLACE == 'rue_guedj': exec(open(HERE + '/ue_home.py').read())
+if PLACE in ('boulevard_mohammed_v', 'rue_guedj', 'maarif'): exec(open(HERE + '/ue_avenue.py').read())
+if PLACE in ('rue_guedj', 'maarif'): exec(open(HERE + '/ue_home.py').read())
 if PLACE == 'hassan2': exec(open(HERE + '/ue_mosque.py').read())
+if PLACE == 'maarif': exec(open(HERE + '/ue_maarif.py').read())
 if 'mall' in STEPS: mall_materials()
 if 'mall' in STEPS or 'mallout' in STEPS: mall_outside_materials()
 if 'wear' in STEPS:      # everyday clothes from blender/streetwear.py
@@ -192,7 +193,7 @@ if 'mesh' in STEPS:
         if SG: json.dump(HAVE, open(DONE, 'w'))
         log('IMPORTED', min(i + 40, len(NEW)), 'of', len(NEW)); ue.SystemLibrary.collect_garbage()
 if 'mesh' in STEPS:      # pieces imported before their material existed carry the grey checkerboard: give them the right one
-    GROUND = {'M_MktPave', 'M_Paving', 'M_Asphalt', 'M_RoadPaint', 'M_CinePave', 'M_CineBand', 'M_RedPaving', 'M_OasisFloor', 'M_MallFloor', 'M_MosPave', 'M_StreetPave'}
+    GROUND = {'M_MktPave', 'M_Paving', 'M_Asphalt', 'M_RoadPaint', 'M_CinePave', 'M_CineBand', 'M_RedPaving', 'M_OasisFloor', 'M_MallFloor', 'M_MosPave', 'M_StreetPave', 'M_TwinPave'}
     for n, mat in L['meshes'].items():
         s = ue.load_asset(f'{DST}/{n}')
         if not s: continue

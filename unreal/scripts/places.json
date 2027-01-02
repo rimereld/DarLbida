@@ -1027,5 +1027,125 @@
     "focal": 24
    }
   }
+ },
+ "maarif": {
+  "lumenq": 1.0,
+  "seed": 14,
+  "name": "Maarif and the Twin Center",
+  "center": [
+   0,
+   0
+  ],
+  "sun": [
+   246,
+   40
+  ],
+  "axis": {
+   "origin": [
+    0,
+    0
+   ],
+   "dir": [
+    1,
+    0
+   ]
+  },
+  "cirrus": true,
+  "fog": 0.014,
+  "falloff": 0.05,
+  "lux": 88000,
+  "sky": 1.15,
+  "mie": 0.012,
+  "skylum": [
+   1.75,
+   2.0,
+   2.1
+  ],
+  "ev": 13.5,
+  "temp": 6200.0,
+  "contrast": 1.08,
+  "evmin": 11.0,
+  "photos": "Wikimedia Commons: Maarif, Morocco panoramio (2) and (7), CC BY 3.0; Twin Center, Boulevard Mohamed Zerktouni, CC BY-SA 3.0",
+  "shots": {
+   "photo": {
+    "eye": [
+     -166,
+     305,
+     2.3
+    ],
+    "look": [
+     -10,
+     -3,
+     2.3
+    ],
+    "focal": 37,
+    "vshift": 5.5
+   },
+   "place": {
+    "eye": [
+     -78,
+     43,
+     1.7
+    ],
+    "look": [
+     -38,
+     0,
+     14
+    ],
+    "focal": 20
+   },
+   "towers": {
+    "eye": [
+     14,
+     30,
+     1.7
+    ],
+    "look": [
+     13,
+     -10,
+     36
+    ],
+    "focal": 16
+   },
+   "podium": {
+    "eye": [
+     -74,
+     15,
+     1.7
+    ],
+    "look": [
+     -30,
+     -30,
+     5
+    ],
+    "focal": 22
+   }
+  },
+  "people": [
+   [
+    4,
+    -71,
+    37.9,
+    200
+   ],
+   [
+    7,
+    -72.8,
+    37.6,
+    190
+   ],
+   [
+    2,
+    -66,
+    39.5,
+    20
+   ],
+   [
+    9,
+    -62,
+    12.5,
+    130
+   ]
+  ]
  }
 }
